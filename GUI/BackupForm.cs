@@ -19,6 +19,8 @@ namespace GUI
         public BackupForm()
         {
             InitializeComponent();
+            CrearBotonInicial();
+            Redisenar();
             this.Controls.Add(UI.Encabezado("Backup y Restauración",
                 "Copias de seguridad cifradas (.ehbak) y restauración de la base de datos.",
                 "eh.frm.backup", "eh.bak.header.desc"));
@@ -29,30 +31,77 @@ namespace GUI
             base.OnLoad(e);   // ícono + identidad visual SUNSET + preferencias, vía FormBase
             GestorIdioma.SuscribirObservador(this);
 
-            // RF-06 — Botón "Backup de instalación limpia". Se ubica debajo de la fila de
-            // restauración y se agranda el formulario para no solapar la nota informativa.
-            this.ClientSize = new System.Drawing.Size(this.ClientSize.Width, this.ClientSize.Height + 44);
-            lblInfo.Top += 44;
-            _btnInicial = new Button
-            {
-                Tag       = "btn.backup.inicial",
-                Text      = "Backup de instalación limpia",
-                Size      = new System.Drawing.Size(btnCrear.Width, 32),
-                Location  = new System.Drawing.Point(btnCrear.Left, btnExterno.Bottom + 8),
-                FlatStyle = btnCrear.FlatStyle,
-                BackColor = System.Drawing.Color.FromArgb(70, 110, 90),
-                ForeColor = System.Drawing.Color.White,
-                Font      = btnCrear.Font,
-                Cursor    = Cursors.Hand
-            };
-            _btnInicial.FlatAppearance.BorderSize = 0;
-            _btnInicial.Click += btnInicial_Click;
-            (btnCrear.Parent ?? this).Controls.Add(_btnInicial);
-            _btnInicial.BringToFront();
-
             Traducir(GestorIdioma.IdiomaActual);
             lblRuta.Text = DirBackups;
             CargarLista();
+        }
+
+        // RF-06 — Botón "Backup de instalación limpia" (se crea antes del OnLoad para que tome el estilo global).
+        private void CrearBotonInicial()
+        {
+            _btnInicial = new Button
+            {
+                Tag = "btn.backup.inicial", Text = "Backup de instalación limpia",
+                AccessibleDescription = "rol:secundario", FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand
+            };
+            _btnInicial.Click += btnInicial_Click;
+        }
+
+        // Rediseño 12/2026 (sin tocar el Designer): pantalla integrada al área de trabajo, con la lista
+        // de copias en una tarjeta y las acciones en una columna a la derecha. Antes era un diálogo
+        // de 500 px con un segundo título y los botones cortados.
+        private void Redisenar()
+        {
+            this.FormBorderStyle = FormBorderStyle.Sizable;
+            this.ClientSize = new System.Drawing.Size(900, 560);
+            this.BackColor = Estilo.Lienzo;
+            pnlMain.BackColor = Estilo.Lienzo;
+            pnlMain.Padding = new Padding(UI.GapXL, UI.Gap, UI.GapXL, UI.GapL);
+            lblTitulo.Visible = false;
+            pnlMain.Controls.Clear();
+
+            // Lista de copias
+            lblRutaLabel.AutoSize = false; lblRutaLabel.Dock = DockStyle.Top; lblRutaLabel.Height = 26;
+            lblRutaLabel.Font = Estilo.SemiBold(10.5f); lblRutaLabel.ForeColor = Estilo.AzulOscuro;
+            lblRuta.AutoSize = false; lblRuta.Dock = DockStyle.Top; lblRuta.Height = 26; lblRuta.AutoEllipsis = true;
+            lblRuta.ForeColor = Estilo.Gris700; lblRuta.Font = Estilo.Normal(8.5f);
+            lstBackups.Dock = DockStyle.Fill; lstBackups.BorderStyle = BorderStyle.None;
+            lblConteo.AutoSize = false; lblConteo.Dock = DockStyle.Bottom; lblConteo.Height = 26; lblConteo.ForeColor = Estilo.Gris700;
+            var tarjetaLista = new TarjetaPanel { Dock = DockStyle.Fill, Radio = 10, BackColor = System.Drawing.Color.White, Padding = new Padding(16, 12, 16, 8) };
+            tarjetaLista.Controls.Add(lstBackups);
+            tarjetaLista.Controls.Add(lblConteo);
+            tarjetaLista.Controls.Add(lblRuta);
+            tarjetaLista.Controls.Add(lblRutaLabel);
+
+            // Acciones
+            var tarjetaAcc = new TarjetaPanel { Dock = DockStyle.Right, Width = 316, Radio = 10, BackColor = System.Drawing.Color.White, AutoScroll = true };
+            var titAcc = new Label { Text = I18n.T("eh.bak.acciones", "Acciones"), Location = new System.Drawing.Point(16, 14), AutoSize = true,
+                                     Font = Estilo.SemiBold(10.5f), ForeColor = Estilo.AzulOscuro };
+            tarjetaAcc.Controls.Add(titAcc);
+            int y = 46;
+            foreach (var par in new (Button B, string Rol)[] {
+                (btnCrear, "rol:primario"), (btnRestaurar, "rol:secundario"), (btnExterno, "rol:secundario"),
+                (_btnInicial, "rol:secundario"), (btnEliminar, "rol:peligro") })
+            {
+                par.B.AccessibleDescription = par.Rol;
+                par.B.Location = new System.Drawing.Point(16, y);
+                par.B.Size = new System.Drawing.Size(282, 38);
+                par.B.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+                tarjetaAcc.Controls.Add(par.B);
+                y += par.B == btnCrear ? 54 : 46;
+            }
+            lblInfo.AutoSize = false;
+            lblInfo.Location = new System.Drawing.Point(16, y + 6);
+            lblInfo.Size = new System.Drawing.Size(282, 70);
+            lblInfo.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            lblInfo.ForeColor = Estilo.Gris700;
+            lblInfo.Font = Estilo.Normal(8.5f);
+            tarjetaAcc.Controls.Add(lblInfo);
+
+            var sep = new Panel { Dock = DockStyle.Right, Width = UI.GapL, BackColor = Estilo.Lienzo };
+            pnlMain.Controls.Add(tarjetaLista);
+            pnlMain.Controls.Add(sep);
+            pnlMain.Controls.Add(tarjetaAcc);
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)

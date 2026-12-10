@@ -136,11 +136,12 @@ namespace GUI.Planificacion
         {
             switch (estado)
             {
+                case 0: return I18n.T("eh.pln.estado.0", "Pendiente");   // antes caía en "?"
                 case 1: return I18n.T("eh.pln.estado.1", "Confirmada");
                 case 2: return I18n.T("eh.pln.estado.2", "Cancelada");
                 case 3: return I18n.T("eh.pln.estado.3", "Asistió");
                 case 4: return I18n.T("eh.pln.estado.4", "No asistió");
-                default: return "?";
+                default: return I18n.T("eh.pln.estado.otro", "Otro");
             }
         }
 
@@ -148,6 +149,7 @@ namespace GUI.Planificacion
         {
             switch (estado)
             {
+                case 0: return Estilo.Amarillo;
                 case 1: return Estilo.AzulDeSeleccion;
                 case 2: return Estilo.Coral;
                 case 3: return Estilo.Verde;

@@ -23,7 +23,15 @@ namespace GUI
         public static readonly Color Amarillo     = Hex("#FFD166"); // badges / advertencia suave
         public static readonly Color AzulOscuro   = Hex("#243B53"); // TEXTO, headers de grilla, títulos
         public static readonly Color BlancoCalido = Hex("#FFFDF9"); // superficie de forms/tarjetas
-        public static readonly Color Lienzo       = Hex("#F8F9FF"); // fondo del área de trabajo (MDI)
+        public static readonly Color Lienzo       = Hex("#FFFDF9"); // fondo del área de trabajo (MDI): blanco cálido
+        // Rediseño 12/2026 — tonos de ACCIÓN con contraste accesible (texto blanco ≥ 4.5:1).
+        // El coral #FF6B6B queda para acentos (franjas, barras); los botones usan CoralAccion.
+        public static readonly Color CoralAccion      = Hex("#D63C3C"); // botón primario
+        public static readonly Color CoralAccionHover = Hex("#C93A36"); // hover del primario
+        public static readonly Color CoralTexto       = Hex("#B93A2E"); // texto/ícono coral sobre fondo claro
+        public static readonly Color Durazno          = Hex("#FFF1EC"); // selección y ítem activo del menú
+        public static readonly Color VerdeAccion      = Hex("#1F7A44"); // botón/estado positivo accesible
+        public static readonly Color GrisEncabezado   = Hex("#F8F9FA"); // encabezado de grilla claro
         public static readonly Color Gris100      = Hex("#F1F5F9");
         public static readonly Color Gris200      = Hex("#E2E8F0"); // bordes (outline-variant)
         public static readonly Color AzulClaro    = Hex("#D6E4F5"); // selección neutra de grilla (no es alerta)
@@ -206,6 +214,7 @@ namespace GUI
                 {
                     case Button b:            EstilizarBoton(b); break;
                     case DataGridView g:      EstilizarGrid(g); break;
+                    case TabControl tc:       EstilizarPestanias(tc); break;
                     case TextBox tb:          tb.BorderStyle = BorderStyle.FixedSingle; tb.BackColor = Color.White; tb.ForeColor = AzulOscuro; break;
                     case ComboBox cb:         cb.FlatStyle = FlatStyle.Flat; cb.BackColor = Color.White; cb.ForeColor = AzulOscuro; break;
                     case NumericUpDown nud:   nud.BorderStyle = BorderStyle.FixedSingle; nud.BackColor = Color.White; nud.ForeColor = AzulOscuro; break;
@@ -254,9 +263,9 @@ namespace GUI
             switch (rol)
             {
                 case RolBoton.Secundario: bordeSize = 1; bg = Color.White; fg = AzulOscuro;  bgHover = Gris100;        borde = Gris200; break; // neutro → outline
-                case RolBoton.Peligro:    bordeSize = 0; bg = Rojo;        fg = Color.White; bgHover = Hex("#C83A3F"); borde = Rojo;    break; // destructiva → rojo
-                case RolBoton.Exito:      bordeSize = 0; bg = Verde;       fg = Color.White; bgHover = Hex("#278A4E"); borde = Verde;   break; // positiva → verde
-                default:                  bordeSize = 0; bg = Coral;       fg = Color.White; bgHover = Naranja;        borde = Coral;   break; // principal → coral
+                case RolBoton.Peligro:    bordeSize = 1; bg = Color.White; fg = CoralTexto;  bgHover = Durazno;        borde = Hex("#F3C4BF"); break; // destructiva → contorno rojo (no compite con el primario)
+                case RolBoton.Exito:      bordeSize = 0; bg = VerdeAccion; fg = Color.White; bgHover = Hex("#19663A"); borde = VerdeAccion; break; // positiva → verde accesible
+                default:                  bordeSize = 0; bg = CoralAccion; fg = Color.White; bgHover = CoralAccionHover; borde = CoralAccion; break; // principal → coral accesible
             }
             b.FlatAppearance.BorderSize = bordeSize;
 
@@ -340,22 +349,22 @@ namespace GUI
             g.RowHeadersVisible = false;
             g.AllowUserToAddRows = false;
             g.AllowUserToResizeRows = false;
-            g.RowTemplate.Height = 32;
+            g.RowTemplate.Height = 36;
             g.ColumnHeadersHeight = 40;
             g.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             g.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
 
-            g.ColumnHeadersDefaultCellStyle.BackColor = AzulOscuro;   // header azul oscuro (Stitch)
-            g.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+            g.ColumnHeadersDefaultCellStyle.BackColor = GrisEncabezado; // header claro (rediseño 12/2026)
+            g.ColumnHeadersDefaultCellStyle.ForeColor = Gris700;
             g.ColumnHeadersDefaultCellStyle.Font = Bold(9.5f);
             g.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
             g.ColumnHeadersDefaultCellStyle.Padding = new Padding(8, 0, 0, 0);
-            g.ColumnHeadersDefaultCellStyle.SelectionBackColor = AzulOscuro;
+            g.ColumnHeadersDefaultCellStyle.SelectionBackColor = GrisEncabezado;
 
             g.DefaultCellStyle.BackColor = Color.White;
             g.DefaultCellStyle.ForeColor = AzulOscuro;
             g.DefaultCellStyle.Font = Normal(9.5f);
-            g.DefaultCellStyle.SelectionBackColor = AzulClaro;        // selección NEUTRA (azul claro); el coral queda reservado para acciones/alertas
+            g.DefaultCellStyle.SelectionBackColor = Durazno;          // selección durazno suave (rediseño 12/2026)
             g.DefaultCellStyle.SelectionForeColor = AzulOscuro;
             g.DefaultCellStyle.Padding = new Padding(8, 4, 8, 4);
             g.AlternatingRowsDefaultCellStyle.BackColor = Color.White; // filas blancas (sin alternado)
@@ -363,6 +372,179 @@ namespace GUI
             // Declutter automático: oculta columnas técnicas (Id*, _*, DVH) al bindear datos.
             g.DataBindingComplete -= OcultarColumnasTecnicas;
             g.DataBindingComplete += OcultarColumnasTecnicas;
+
+            // Estados como etiquetas de color ("chips") en las columnas de estado/situación.
+            g.CellPainting -= PintarChipEstado;
+            g.CellPainting += PintarChipEstado;
+
+            // Estados guardados como bool (catálogos): "True"/"False" → "Activo"/"Inactivo".
+            g.CellFormatting -= FormatearEstadoBool;
+            g.CellFormatting += FormatearEstadoBool;
+
+            // Encabezados completos: ninguna columna queda más angosta que su título (antes se leía
+            // "Intent", "Antigüed"…, y más en inglés). Se ajusta al pintar, así cubre también los
+            // títulos que cambian después (traducción, renombres por código).
+            g.CellPainting -= AsegurarAnchoEncabezado;
+            g.CellPainting += AsegurarAnchoEncabezado;
+        }
+
+        private static void AsegurarAnchoEncabezado(object sender, DataGridViewCellPaintingEventArgs e)
+        {
+            if (e.RowIndex != -1 || e.ColumnIndex < 0) return;
+            var g = (DataGridView)sender;
+            var col = g.Columns[e.ColumnIndex];
+            var f = g.ColumnHeadersDefaultCellStyle.Font ?? g.Font;
+            int necesario = Math.Min(180, TextRenderer.MeasureText(col.HeaderText ?? "", f).Width
+                                          + g.ColumnHeadersDefaultCellStyle.Padding.Horizontal + 14);
+            if (col.MinimumWidth >= necesario) return;   // solo agranda: respeta un mínimo mayor puesto por la pantalla
+            // Fuera del pintado: cambiar el ancho mínimo re-acomoda la grilla.
+            g.BeginInvoke((Action)(() =>
+            {
+                var dg = col.DataGridView;
+                if (dg != null && !dg.IsDisposed) col.MinimumWidth = Math.Max(2, necesario);
+            }));
+        }
+
+        private static void FormatearEstadoBool(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0 || !(e.Value is bool b)) return;
+            var col = ((DataGridView)sender).Columns[e.ColumnIndex];
+            // Una casilla (CheckBoxColumn) espera un bool como valor formateado: esas se resuelven al pintar.
+            if (col is DataGridViewCheckBoxColumn) return;
+            string n = col.DataPropertyName ?? col.Name ?? "";
+            if (!_columnasChip.Contains(n) && !_columnasChip.Contains(col.Name ?? "")
+                && !n.Equals("Activo", StringComparison.OrdinalIgnoreCase)) return;
+            e.Value = b ? I18n.T("eh.estado.activo", "Activo") : I18n.T("eh.estado.inactivo", "Inactivo");
+            e.FormattingApplied = true;
+        }
+
+        // ── Pestañas (rediseño 12/2026): texto plano y subrayado coral en la activa ──────────
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<TabControl, object> _tabsEstilizados =
+            new System.Runtime.CompilerServices.ConditionalWeakTable<TabControl, object>();
+        private static Font _fTab, _fTabSel;
+
+        public static void EstilizarPestanias(TabControl tc)
+        {
+            if (tc == null || _tabsEstilizados.TryGetValue(tc, out _)) return;
+            _tabsEstilizados.Add(tc, null);
+            if (_fTab == null) { _fTab = Normal(10f); _fTabSel = SemiBold(10f); }
+
+            int ancho = 120;
+            foreach (TabPage p in tc.TabPages)
+            {
+                ancho = Math.Max(ancho, TextRenderer.MeasureText(p.Text ?? "", _fTabSel).Width + 36);
+                p.BackColor = Lienzo;
+                p.UseVisualStyleBackColor = false;
+            }
+            tc.DrawMode = TabDrawMode.OwnerDrawFixed;
+            tc.SizeMode = TabSizeMode.Fixed;
+            tc.ItemSize = new Size(Math.Min(ancho, 280), 36);
+            tc.DrawItem += DibujarPestania;
+            tc.ControlAdded += (s, e) => { if (e.Control is TabPage p) { p.BackColor = Lienzo; p.UseVisualStyleBackColor = false; } };
+        }
+
+        private static void DibujarPestania(object sender, DrawItemEventArgs e)
+        {
+            var tc = (TabControl)sender;
+            if (e.Index < 0 || e.Index >= tc.TabPages.Count) return;
+            var r = tc.GetTabRect(e.Index);
+            bool sel = e.Index == tc.SelectedIndex;
+            var fondo = Rectangle.Inflate(r, 2, 2);
+            using (var b = new SolidBrush(Lienzo)) e.Graphics.FillRectangle(b, fondo);
+            TextRenderer.DrawText(e.Graphics, tc.TabPages[e.Index].Text, sel ? _fTabSel : _fTab, r,
+                sel ? CoralTexto : Gris700,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+            if (sel)
+                using (var b = new SolidBrush(CoralAccion))
+                    e.Graphics.FillRectangle(b, r.X + 10, r.Bottom - 3, r.Width - 20, 3);
+        }
+
+        // ── Chips de estado en grillas (rediseño 12/2026) ─────────────────────
+        // Se aplica solo a columnas cuyo nombre indica un estado; el texto se conserva tal cual y el
+        // color sale de palabras clave (o del ForeColor que la pantalla haya puesto a la celda).
+        private static readonly HashSet<string> _columnasChip = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            { "Estado", "Situacion", "Situación", "Cuenta", "Decision", "Decisión", "Criticidad", "EstadoTexto" };
+        private static readonly HashSet<string> _columnasCategoria = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            { "Categoria", "Categoría", "NombreCategoria" };
+        private static Font _fuenteChip;
+
+        // Oscurece un color (para que el texto del chip tenga contraste sobre su fondo claro).
+        private static Color Oscurecer(Color c, double cuanto) => Mezclar(c, Color.Black, cuanto);
+
+        private static void PintarChipEstado(object sender, DataGridViewCellPaintingEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+            var g = sender as DataGridView;
+            if (g == null) return;
+            var col = g.Columns[e.ColumnIndex];
+            bool esCategoria = _columnasCategoria.Contains(col.Name ?? "") || _columnasCategoria.Contains(col.DataPropertyName ?? "");
+            if (!esCategoria && !_columnasChip.Contains(col.Name ?? "") && !_columnasChip.Contains(col.DataPropertyName ?? "")) return;
+            string txt = e.Value is bool bEstado
+                ? (bEstado ? I18n.T("eh.estado.activo", "Activo") : I18n.T("eh.estado.inactivo", "Inactivo"))
+                : Convert.ToString(e.FormattedValue);
+            if (string.IsNullOrWhiteSpace(txt) || txt == "—" || txt == "-") return;
+
+            // Categoría: el color de la categoría (misma paleta que las tarjetas de experiencias).
+            Color explicito = esCategoria ? Oscurecer(Categoria(txt).Color, 0.35)
+                                          : g.Rows[e.RowIndex].Cells[e.ColumnIndex].Style.ForeColor;
+            var (fg, bg) = TonoChip(txt, explicito);
+            if (_fuenteChip == null) _fuenteChip = SemiBold(8.5f);
+
+            e.PaintBackground(e.CellBounds, (e.State & DataGridViewElementStates.Selected) != 0);
+            var flags = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding;
+            Size med = TextRenderer.MeasureText(e.Graphics, txt, _fuenteChip, new Size(int.MaxValue, int.MaxValue), flags);
+            int alto = Math.Min(24, e.CellBounds.Height - 8);
+            int ancho = Math.Min(med.Width + 20, e.CellBounds.Width - 12);
+            if (ancho < 24 || alto < 12) return;   // celda demasiado chica: se pinta normal
+            var r = new Rectangle(e.CellBounds.X + 8, e.CellBounds.Y + (e.CellBounds.Height - alto) / 2, ancho, alto);
+
+            var modoPrevio = e.Graphics.SmoothingMode;
+            e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            using (var path = Redondeado(r, alto / 2))
+            using (var brocha = new SolidBrush(bg))
+                e.Graphics.FillPath(brocha, path);
+            e.Graphics.SmoothingMode = modoPrevio;
+            TextRenderer.DrawText(e.Graphics, txt, _fuenteChip, r, fg, flags);
+            e.Handled = true;
+        }
+
+        private static (Color fg, Color bg) TonoChip(string texto, Color explicito)
+        {
+            if (!explicito.IsEmpty && explicito.ToArgb() != AzulOscuro.ToArgb())
+                return (explicito, Mezclar(explicito, Color.White, 0.86));
+            string t = QuitarAcentos(texto.ToLowerInvariant());
+            if (Contiene(t, "no asist", "sin suscrip", "cancel", "bloque", "vencid", "rechaz", "comprom", "incompat", "invalid", "fall",
+                         // EN / PT (la grilla puede mostrar el estado traducido)
+                         "declin", "expired", "fail", "blocked", "no-show", "not attend", "recus", "expirad", "bloquead"))
+                return (CoralTexto, Hex("#FFE4E1"));
+            if (Contiene(t, "inactiv", "desactiv", "de baja", "archivad", "inativ", "deactiv", "archiv"))   // antes que "activ"
+                return (Gris700, Hex("#F3F4F6"));
+            if (Contiene(t, "pendient", "por vencer", "quedan", "espera", "complet", "suspend", "oferta",
+                         "pend", "expiring", "waiting", "full", "offer", "aguard", "lotad"))
+                return (Hex("#8A5A00"), Hex("#FFF4D6"));
+            if (Contiene(t, "activ", "confirm", "disponib", "pagad", "asisti", "integr", "aprob", "vigente", "formaliz", "ejecutad", "calificad",
+                         "ativ", "paid", "pago", "attend", "approv", "valid", "availab", "rated", "formaliz", "execut"))
+                return (VerdeAccion, Hex("#EAF6EC"));
+            return (Gris700, Hex("#F3F4F6"));
+        }
+
+        private static Color Mezclar(Color a, Color b, double haciaB)
+        {
+            int M(int x, int y) => (int)Math.Round(x + (y - x) * haciaB);
+            return Color.FromArgb(M(a.R, b.R), M(a.G, b.G), M(a.B, b.B));
+        }
+
+        /// <summary>Rectángulo redondeado (para chips y tarjetas pintadas a mano).</summary>
+        public static System.Drawing.Drawing2D.GraphicsPath Redondeado(Rectangle r, int radio)
+        {
+            int d = Math.Max(1, Math.Min(radio * 2, Math.Min(r.Width, r.Height)));
+            var path = new System.Drawing.Drawing2D.GraphicsPath();
+            path.AddArc(r.Left, r.Top, d, d, 180, 90);
+            path.AddArc(r.Right - d, r.Top, d, d, 270, 90);
+            path.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
+            path.AddArc(r.Left, r.Bottom - d, d, d, 90, 90);
+            path.CloseFigure();
+            return path;
         }
 
         private static void OcultarColumnasTecnicas(object sender, DataGridViewBindingCompleteEventArgs e)
@@ -388,10 +570,13 @@ namespace GUI
         /// </summary>
         public static void TraducirEncabezados(DataGridView g)
         {
-            if (g == null || g.DataSource is System.Data.DataTable || g.DataSource is System.Data.DataView)
-                return;
+            if (g == null) return;
+            // Grillas con DataTable: solo se traducen las columnas cuyo encabezado sigue siendo el
+            // nombre de la columna (no se pisa un encabezado que la pantalla ya haya puesto a mano).
+            bool tabla = g.DataSource is System.Data.DataTable || g.DataSource is System.Data.DataView;
             foreach (DataGridViewColumn col in g.Columns)
-                if (_encabezados.TryGetValue(col.Name ?? "", out var meta))
+                if (_encabezados.TryGetValue(col.Name ?? "", out var meta)
+                    && (!tabla || string.Equals(col.HeaderText, col.Name, StringComparison.Ordinal)))
                     col.HeaderText = I18n.T(meta.Key, meta.Es);
         }
 
@@ -436,6 +621,30 @@ namespace GUI
                 // Lista de espera
                 { "Posicion",          ("col.eh.posicion",          "Posición") },
                 { "FechaIngreso",      ("col.eh.fechaingreso",      "Fecha de ingreso") },
+                // Rediseño 12/2026: columnas que mostraban el nombre interno del dato o quedaban en español.
+                { "FechaOferta",       ("col.eh.fechaoferta",       "Ofrecida") },
+                { "Cliente",           ("col.eh.cliente",           "Cliente") },
+                { "Experiencia",       ("col.eh.experiencia",       "Experiencia") },
+                { "Categoria",         ("col.eh.categoria",         "Categoría") },
+                { "Ciudad",            ("col.eh.ciudad",            "Ciudad") },
+                { "DNI",               ("col.eh.dni",               "DNI") },
+                { "Plan",              ("col.eh.plan",              "Plan") },
+                { "Tipo",              ("col.eh.tipo",              "Tipo") },
+                { "Importe",           ("col.eh.importe",           "Importe") },
+                { "Precio",            ("col.eh.precio",            "Precio") },
+                { "Numero",            ("col.eh.numero",            "N.º") },
+                { "Comprobante",       ("col.eh.comprobante",       "Comprobante") },
+                { "Intentos",          ("col.eh.intentos",          "Intentos") },
+                { "Antiguedad",        ("col.eh.antiguedad",        "Antigüedad") },
+                { "FechaPago",         ("col.eh.fechapago",         "Fecha de pago") },
+                { "Situacion",         ("col.eh.situacion",         "Situación") },
+                { "Puntaje",           ("col.eh.puntaje",           "Puntaje") },
+                { "Cupo",              ("col.eh.cupo",              "Cupo") },
+                { "ReservasMes",       ("col.eh.reservasmes",       "Reservas / mes") },
+                { "FechaHoraExperiencia", ("col.eh.fechahora",      "Fecha y hora") },
+                { "Ocupacion",         ("col.eh.ocupacion",         "Ocupación") },
+                { "EnEspera",          ("col.eh.enespera",          "En espera") },
+                { "LugaresReservados", ("col.eh.lugares",           "Lugares reservados") },
             };
 
         // ── Mensajes elegantes (reemplazo de MessageBox) ──────────────────────
@@ -448,6 +657,9 @@ namespace GUI
 
         public static DialogResult Mensaje(IWin32Window owner, string titulo, string mensaje, Tono tono)
         {
+            // Mensajes escritos en español en el código: se muestran en el idioma activo si están en el corpus.
+            titulo = I18n.PorTexto(titulo);
+            mensaje = I18n.PorTexto(mensaje);
             Color acento; string icono;
             switch (tono)
             {
@@ -471,7 +683,7 @@ namespace GUI
                 var lblMsg = new Label { Text = mensaje, Font = Normal(10f), ForeColor = Gris700,
                     AutoSize = false, Location = new Point(96, 66), Size = new Size(300, 70) };
 
-                var ok = new Button { Text = tono == Tono.Pregunta ? "Confirmar" : "Aceptar", DialogResult = DialogResult.OK,
+                var ok = new Button { Text = tono == Tono.Pregunta ? I18n.T("eh.btn.confirmar", "Confirmar") : I18n.T("eh.btn.aceptar", "Aceptar"), DialogResult = DialogResult.OK,
                     Size = new Size(120, 36), Location = new Point(dlg.Width - 140, dlg.Height - 52) };
                 EstilizarBoton(ok);
 
@@ -481,7 +693,7 @@ namespace GUI
 
                 if (tono == Tono.Pregunta)
                 {
-                    var cancel = new Button { Text = "Cancelar", DialogResult = DialogResult.Cancel, Tag = "secundario",
+                    var cancel = new Button { Text = I18n.T("eh.btn.cancelar", "Cancelar"), DialogResult = DialogResult.Cancel, Tag = "secundario",
                         Size = new Size(110, 36), Location = new Point(dlg.Width - 258, dlg.Height - 52) };
                     EstilizarBoton(cancel);
                     dlg.Controls.Add(cancel);

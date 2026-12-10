@@ -38,6 +38,8 @@ namespace GUI
     {
         // Timer de verificación periódica de integridad (C — background check)
         private System.Windows.Forms.Timer _timerIntegridad;
+        // Menú lateral (rediseño 12/2026): se arma a partir de menuStrip1, que queda oculto.
+        private MenuLateral _lateral;
 
         // Barra de idioma con un DROPDOWN (reemplaza los botones). Soporta idiomas dinámicos de BD.
         private ToolStrip _tsIdioma;
@@ -51,7 +53,6 @@ namespace GUI
         private ToolStripMenuItem _adminUsuariosItem;
         // Submenús de "Administrar" (reorganización): "Usuarios ▸" y "Sistema ▸".
         private ToolStripMenuItem _grpUsuarios, _grpSistema;
-        private ToolStripMenuItem _miSeedDev, _miSeedLimpiar;   // acciones de datos de prueba (solo-admin, DEV)
         // Helper de traducción con fallback (para ítems creados por código).
         private static string Tx(string key, string fallback)
         {
@@ -156,14 +157,8 @@ namespace GUI
             _grpSistema.DropDownItems.Add(idiomasToolStripMenuItem);
             _grpSistema.DropDownItems.Add(backupToolStripMenuItem);
             _grpSistema.DropDownItems.Add(integridadToolStripMenuItem);
-            // Datos de prueba (DEV) — solo-admin. Siembran/limpian por los flujos de negocio (marca [SEED]).
-            _miSeedDev     = new ToolStripMenuItem(Tx("mnu.seed.sembrar", "Sembrar datos de prueba (DEV)")) { Tag = "mnu.seed.sembrar" };
-            _miSeedDev.Click += SeedSembrar_Click;
-            _miSeedLimpiar = new ToolStripMenuItem(Tx("mnu.seed.limpiar", "Limpiar datos de prueba (DEV)")) { Tag = "mnu.seed.limpiar" };
-            _miSeedLimpiar.Click += SeedLimpiar_Click;
-            _grpSistema.DropDownItems.Add(new ToolStripSeparator());
-            _grpSistema.DropDownItems.Add(_miSeedDev);
-            _grpSistema.DropDownItems.Add(_miSeedLimpiar);
+            // (12/2026) Se quitaron del menú "Sembrar / Limpiar datos de prueba (DEV)": eran herramientas
+            // de desarrollo y no deben estar al alcance en la versión que se entrega.
 
             // Reconstruir el dropdown de "Administrar": Usuarios ▸, Perfiles, ──── , Sistema ▸.
             gestionToolStripMenuItem.DropDownItems.Clear();
@@ -396,53 +391,11 @@ namespace GUI
         /// </summary>
         private bool ConfirmarCerrarSesion()
         {
+            // Mismo diálogo de confirmación del sistema (antes era un Form armado a mano, sin el estilo).
             var t = Traductor.ObtenerTraducciones(GestorIdioma.IdiomaActual);
             string T(string key, string fallback) => t.ContainsKey(key) ? t[key].Texto : fallback;
-
-            using (var dlg = new Form())
-            {
-                dlg.Text            = T("dlg.cerrarsesion.titulo", "Cerrar Sesión");
-                dlg.ClientSize      = new Size(340, 126);
-                dlg.FormBorderStyle = FormBorderStyle.FixedDialog;
-                dlg.StartPosition   = FormStartPosition.CenterParent;
-                dlg.MaximizeBox     = false;
-                dlg.MinimizeBox     = false;
-
-                var lbl = new Label
-                {
-                    Text      = T("dlg.cerrarsesion.msg", "¿Está seguro que desea cerrar la sesión?"),
-                    Left = 16, Top = 20, Width = 308, Height = 44,
-                    Font      = new System.Drawing.Font("Segoe UI", 9.5f),
-                    TextAlign = System.Drawing.ContentAlignment.MiddleCenter
-                };
-
-                var btnSi = new Button
-                {
-                    Text         = T("btn.si", "Sí"),
-                    Left = 84, Top = 76, Width = 76, Height = 30,
-                    DialogResult = DialogResult.Yes,
-                    BackColor    = Color.FromArgb(255, 140, 66),
-                    ForeColor    = Color.White,
-                    FlatStyle    = FlatStyle.Flat
-                };
-                btnSi.FlatAppearance.BorderSize = 0;
-
-                var btnNo = new Button
-                {
-                    Text         = T("btn.no", "No"),
-                    Left = 176, Top = 76, Width = 76, Height = 30,
-                    DialogResult = DialogResult.No,
-                    FlatStyle    = FlatStyle.Flat
-                };
-
-                dlg.Controls.AddRange(new Control[] { lbl, btnSi, btnNo });
-                dlg.AcceptButton = btnSi;
-                dlg.CancelButton = btnNo;
-
-                try { PreferenciasUI.Aplicar(dlg); } catch { }   // Montserrat + preferencias del usuario
-
-                return dlg.ShowDialog(this) == DialogResult.Yes;
-            }
+            return Estilo.Confirmar(this, T("dlg.cerrarsesion.titulo", "Cerrar Sesión"),
+                                          T("dlg.cerrarsesion.msg", "¿Está seguro que desea cerrar la sesión?"));
         }
 
         // Ítems de los módulos de catálogo/negocio (construidos por código). Se ubican luego en los
@@ -672,6 +625,29 @@ namespace GUI
             menuStrip1.Renderer  = new MenuRendererModerno();
             if (_tsIdioma != null) { _tsIdioma.BackColor = Estilo.Gris100; }
             if (_lblIdioma != null) { _lblIdioma.ForeColor = Estilo.Gris700; }
+
+            // Menú lateral por rol: reutiliza los ítems del MenuStrip (permisos, textos e
+            // eventos Click) y los muestra como navegación vertical. El MenuStrip queda oculto.
+            try
+            {
+                panelControlToolStripMenuItem.Tag  = "mnu.inicio";
+                panelControlToolStripMenuItem.Text = Tx("mnu.inicio", "Inicio");
+                _lateral = new MenuLateral(menuStrip1, panelControlToolStripMenuItem, usuarioToolStripMenuItem,
+                                           _usuarioActivo?.Username, _usuarioActivo?.Perfil ?? _usuarioActivo?.Rol);
+                Controls.Add(_lateral);
+                _lateral.SendToBack();          // se acopla primero → ocupa todo el alto a la izquierda
+                menuStrip1.Visible = false;
+                EstilizarBarraSuperior();
+                _lateral.Reconstruir();
+                AbrirInicio();
+            }
+            catch (Exception ex)
+            {
+                // Si algo falla, se vuelve al MenuStrip de siempre: la navegación nunca queda inaccesible.
+                System.Diagnostics.Trace.TraceError("[Menu.MenuLateral] " + ex.Message);
+                menuStrip1.Visible = true;
+                if (_lateral != null) { Controls.Remove(_lateral); _lateral.Dispose(); _lateral = null; }
+            }
 
             // 2. Observer + timer de integridad
             GestorIdioma.SuscribirObservador(this);

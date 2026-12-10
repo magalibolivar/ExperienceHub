@@ -99,16 +99,7 @@ namespace GUI
             _cboPlan.SelectedIndexChanged += (s, e) => AplicarFiltro();
 
             _cboSituacion = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
-            _cboSituacion.Items.AddRange(new object[]
-            {
-                I18n.T("eh.nva.sit.todos",      "Todas las situaciones"),
-                I18n.T("eh.nva.sit.activa",     "Suscripción activa"),
-                I18n.T("eh.nva.sit.porvencer",  "Por vencer"),
-                I18n.T("eh.nva.sit.vencida",    "Vencida"),
-                I18n.T("eh.nva.sit.suspendida", "Suspendida"),
-                I18n.T("eh.nva.sit.sinsus",     "Sin suscripción"),
-            });
-            _cboSituacion.SelectedIndex = 0;
+            PoblarComboSituacion();
             _cboSituacion.SelectedIndexChanged += (s, e) => AplicarFiltro();
 
             _cboCiudad = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
@@ -128,6 +119,27 @@ namespace GUI
             fila.Controls.Add(_btnExportar);
 
             panelTop.Controls.Add(fila);
+        }
+
+        // Opciones de situación en el idioma activo (conserva la posición elegida al retraducir).
+        private void PoblarComboSituacion()
+        {
+            if (_cboSituacion == null) return;
+            int sel = Math.Max(0, _cboSituacion.SelectedIndex);
+            bool cargando = _cargando;
+            _cargando = true;
+            _cboSituacion.Items.Clear();
+            _cboSituacion.Items.AddRange(new object[]
+            {
+                I18n.T("eh.nva.sit.todos",      "Todas las situaciones"),
+                I18n.T("eh.nva.sit.activa",     "Suscripción activa"),
+                I18n.T("eh.nva.sit.porvencer",  "Por vencer"),
+                I18n.T("eh.nva.sit.vencida",    "Vencida"),
+                I18n.T("eh.nva.sit.suspendida", "Suspendida"),
+                I18n.T("eh.nva.sit.sinsus",     "Sin suscripción"),
+            });
+            _cboSituacion.SelectedIndex = Math.Min(sel, _cboSituacion.Items.Count - 1);
+            _cargando = cargando;
         }
 
         // Puebla Plan y Ciudad con los valores reales de la lista (en memoria, sobre el DNI ya descifrado).
@@ -263,9 +275,21 @@ namespace GUI
         public void UpdateLanguage(Idioma idioma)
         {
             Traducir(idioma);
+            // Combos de filtro y mensaje de estado en el nuevo idioma (se armaban una sola vez).
+            bool cargando = _cargando;
+            _cargando = true;
+            PoblarComboSituacion();
+            PoblarCombosFiltro();
+            _cargando = cargando;
             // Refrescar grilla para que los headers y "Sin plan" reflejen el nuevo idioma
             if (_clientes.Count > 0 || dgvClientes.Rows.Count > 0)
+            {
                 AplicarFiltro();
+                var t = Traductor.ObtenerTraducciones(_idioma);
+                string fmt = t.ContainsKey("msg.cli.cargados") ? t["msg.cli.cargados"].Texto : "{0} cliente(s) registrado(s).";
+                MostrarOk(string.Format(fmt, _clientes.Count));
+            }
+            MostrarSuscripcion();
         }
 
         private void Traducir(Idioma idioma)
@@ -303,6 +327,7 @@ namespace GUI
             RH("MetodoPago", "col.cli.metodopago", "Método de Pago");
             RH("Alta",        "col.cli.alta",        "Alta");
             RH("Vencimiento", "col.cli.vencimiento", "Vencimiento");
+            RH("Ciudad",      "eh.cli.filtro.ciudad", "Ciudad");
         }
 
         private static void Aplicar(Control c, IDictionary<string, Traduccion> t)
@@ -367,7 +392,11 @@ namespace GUI
             else
             {
                 var est = _susActual.EstadoVigenciaCalculado(DateTime.Today);
-                _susEstado.Text = $"{Tx("eh.cli.sus.estado", "Estado")}: {est}";
+                string estTxt = est == BE.EstadoSuscripcion.Activa     ? Tx("eh.sus.est.activa", "Activa")
+                              : est == BE.EstadoSuscripcion.Suspendida ? Tx("eh.nva.sit.suspendida", "Suspendida")
+                              : est == BE.EstadoSuscripcion.Vencida    ? Tx("eh.nva.sit.vencida", "Vencida")
+                              : est.ToString();
+                _susEstado.Text = $"{Tx("eh.cli.sus.estado", "Estado")}: {estTxt}";
                 _susEstado.ForeColor = _susActual.EstaVigente() ? Estilo.Verde : Estilo.Rojo;
                 _susPlan.Text  = $"{Tx("eh.cli.sus.plan", "Plan")}: {_susActual.NombrePlan}";
                 _susVence.Text = $"{Tx("eh.cli.sus.vence", "Vence")}: " +
@@ -514,7 +543,7 @@ namespace GUI
                     c.IdCliente,
                     c.Nombre,
                     c.Apellido,
-                    c.DNI,
+                    UI.EnmascararDni(c.DNI),
                     c.Email ?? "—",
                     sus?.NombrePlan ?? sinPlan,
                     reservas,
@@ -616,7 +645,7 @@ namespace GUI
 
             var confirmacion = MessageBox.Show(
                 string.Format(T("conf.baja.cli.msg", "¿Dar de baja a {0} (DNI {1})?\n\nEsta acción no se puede deshacer."),
-                    cliente.NombreCompleto, cliente.DNI),
+                    cliente.NombreCompleto, UI.EnmascararDni(cliente.DNI)),
                 T("conf.baja.cli.titulo", "Confirmar Baja"),
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Warning,

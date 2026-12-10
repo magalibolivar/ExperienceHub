@@ -178,14 +178,14 @@ namespace GUI
 
             _cardNombre    = new Label { Dock = DockStyle.Top, AutoSize = false, Height = 30, Font = Estilo.SemiBold(13f),
                                          ForeColor = Estilo.AzulOscuro, AutoEllipsis = true, Text = "—" };
-            _cardDni       = FilaDato("DNI —");
-            _cardCiudad    = FilaDato("Ciudad —");
-            _cardEmail     = FilaDato("Email —");
+            _cardDni       = FilaDato(I18n.T("eh.cli.dato.dni", "DNI") + " —");
+            _cardCiudad    = FilaDato(I18n.T("eh.lbl.ciudad", "Ciudad") + " —");
+            _cardEmail     = FilaDato(I18n.T("eh.cli.dato.email", "Email") + " —");
             var sep        = new Panel { Dock = DockStyle.Top, Height = 1, Margin = new Padding(0, 6, 0, 6), BackColor = Estilo.Gris200 };
             var tSus       = UI.TituloSeccion("Suscripción", "eh.cli.sec.suscripcion");
             _cardEstadoSus = new Label { Dock = DockStyle.Top, AutoSize = false, Height = 24, Font = Estilo.Bold(10f),
                                          ForeColor = Estilo.Gris700, Text = "—" };
-            _cardVence     = FilaDato("Vence —");
+            _cardVence     = FilaDato(I18n.T("eh.cli.dato.vence", "Vence") + " —");
             _cardAlertaLbl = new Label { Dock = DockStyle.Fill, AutoSize = false, Font = Estilo.Normal(9f),
                                          ForeColor = Estilo.Rojo, Padding = new Padding(8, 6, 8, 6), TextAlign = ContentAlignment.MiddleLeft };
             _cardAlerta    = new Panel { Dock = DockStyle.Top, Height = 54, Visible = false, Margin = new Padding(0, 6, 0, 0),
@@ -417,7 +417,7 @@ namespace GUI
             foreach (var c in lista)
             {
                 var cat = CategoriaDe(c);
-                t.Rows.Add(c.NombreCompleto, c.DNI, c.NombreCiudad ?? "—", EtiquetaSituacion(cat), c.IdCliente, (int)cat);
+                t.Rows.Add(c.NombreCompleto, UI.EnmascararDni(c.DNI), c.NombreCiudad ?? "—", EtiquetaSituacion(cat), c.IdCliente, (int)cat);
             }
             _gridCli.DataSource = t;
             UI.Columnas(_gridCli, ("Nombre", 32), ("DNI", 18), ("Ciudad", 20), ("Situacion", 30));
@@ -514,9 +514,9 @@ namespace GUI
             {
                 _cardNombre.Text    = I18n.T("eh.nva.cli.ninguno", "Ningún cliente seleccionado");
                 _cardNombre.ForeColor = Estilo.Gris400;
-                _cardDni.Text = "DNI —"; _cardCiudad.Text = "Ciudad —"; _cardEmail.Text = "Email —";
+                _cardDni.Text = I18n.T("eh.cli.dato.dni", "DNI") + " —"; _cardCiudad.Text = I18n.T("eh.lbl.ciudad", "Ciudad") + " —"; _cardEmail.Text = I18n.T("eh.cli.dato.email", "Email") + " —";
                 _cardEstadoSus.Text = "—"; _cardEstadoSus.ForeColor = Estilo.Gris700;
-                _cardVence.Text = "Vence —";
+                _cardVence.Text = I18n.T("eh.cli.dato.vence", "Vence") + " —";
                 _cardAlerta.Visible = false;
                 _susResumen = "—";
                 ActualizarNav();
@@ -526,7 +526,7 @@ namespace GUI
             // Datos básicos
             _cardNombre.Text    = cli.NombreCompleto;
             _cardNombre.ForeColor = Estilo.AzulOscuro;
-            _cardDni.Text    = $"DNI {cli.DNI}";
+            _cardDni.Text    = $"DNI {UI.EnmascararDni(cli.DNI)}";
             _cardCiudad.Text = $"Ciudad: {cli.NombreCiudad ?? "—"}";
             _cardEmail.Text  = $"Email: {cli.Email ?? "—"}";
 

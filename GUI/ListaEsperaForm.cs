@@ -69,32 +69,21 @@ namespace GUI
             var cont = new Panel { Dock = DockStyle.Fill, BackColor = Estilo.Lienzo };
             cont.Controls.Add(card);
             Controls.Add(cont);
+            // Encabezado estándar (mismo que el resto de las pantallas), con la ayuda contextual.
+            Controls.Add(UI.Encabezado(I18n.T("eh.le.gtitulo", "Gestión de lista de espera"),
+                I18n.T("eh.le.gsub", "Consultá las listas y gestioná las ofertas disponibles."),
+                "eh.le.gtitulo", "eh.le.gsub", "pn02.listaespera"));
         }
 
+        // El título y la ayuda van en el encabezado estándar de la pantalla (ver arriba); dentro de la
+        // tarjeta solo queda la acción «Actualizar», alineada a la derecha.
         private Panel ConstruirCabecera()
         {
-            var p = new Panel { Dock = DockStyle.Top, Height = 54, BackColor = Color.White };
-            var txt = new Panel { Dock = DockStyle.Fill, BackColor = Color.White };
-            var tit = new Label { Dock = DockStyle.Top, Height = 28, Text = I18n.T("eh.le.gtitulo", "Gestión de lista de espera"),
-                                  Tag = "eh.le.gtitulo", Font = Estilo.SemiBold(15f), ForeColor = Estilo.AzulOscuro };
-            var sub = new Label { Dock = DockStyle.Top, Height = 20, Text = I18n.T("eh.le.gsub", "Consultá las listas y gestioná las ofertas disponibles."),
-                                  Tag = "eh.le.gsub", Font = Estilo.Normal(9.5f), ForeColor = Estilo.Gris700 };
-            txt.Controls.Add(sub); txt.Controls.Add(tit);
-            var btn = UI.Secundario("↻ Actualizar", "eh.btn.refrescar", (s, e) => Actualizar());
+            var p = new Panel { Dock = DockStyle.Top, Height = 44, BackColor = Color.White };
+            var btn = UI.Secundario("Actualizar", "eh.btn.refrescar", (s, e) => Actualizar());
             var der = new Panel { Dock = DockStyle.Right, Width = 150, BackColor = Color.White };
-            btn.Location = new Point(0, 8); btn.Width = 140; der.Controls.Add(btn);
-            var ayuda = new Panel { Dock = DockStyle.Right, Width = 36, BackColor = Color.White };
-            var btnAyuda = new Button
-            {
-                Text = "?", Size = new Size(28, 28), Location = new Point(2, 13),
-                Font = Estilo.SemiBold(10f), ForeColor = Estilo.Coral, BackColor = Estilo.BlancoCalido,
-                FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand, TabStop = false
-            };
-            btnAyuda.FlatAppearance.BorderColor = Estilo.Coral;
-            btnAyuda.FlatAppearance.BorderSize = 1;
-            btnAyuda.Click += (s, e) => Ayuda.AyudaDialog.Mostrar(this, "pn02.listaespera");
-            ayuda.Controls.Add(btnAyuda);
-            p.Controls.Add(txt); p.Controls.Add(ayuda); p.Controls.Add(der);
+            btn.Location = new Point(0, 4); btn.Width = 140; der.Controls.Add(btn);
+            p.Controls.Add(der);
             return p;
         }
 
@@ -156,9 +145,9 @@ namespace GUI
         {
             void Pintar(Button b, bool activo)
             {
-                b.BackColor = activo ? Estilo.AzulDeSeleccion : Color.White;
-                b.ForeColor = activo ? Color.White : Estilo.Gris700;
-                b.FlatAppearance.BorderColor = activo ? Estilo.AzulDeSeleccion : Estilo.Gris200;
+                b.BackColor = activo ? Estilo.Durazno : Color.White;
+                b.ForeColor = activo ? Estilo.CoralTexto : Estilo.Gris700;
+                b.FlatAppearance.BorderColor = activo ? Estilo.CoralAccion : Estilo.Gris200;
             }
             Pintar(_btnTabActivas, _tab == Pestania.Activas);
             Pintar(_btnTabHistorial, _tab == Pestania.Historial);
@@ -407,10 +396,18 @@ namespace GUI
             // Grilla FIFO compacta (cola activa: Esperando + Ofrecido).
             var grid = GrillaCola();
             var activos = _todas.FindAll(le => le.Estado == BE.EstadoListaEspera.Esperando || le.Estado == BE.EstadoListaEspera.Ofrecido);
+            // Las columnas se generan recién cuando la grilla entra al formulario: se curan en
+            // DataBindingComplete (antes se curaban sobre una grilla todavía vacía y quedaban todas
+            // las columnas técnicas visibles: IdListaEspera, IdExperiencia, IdCliente…).
+            Action curar = () =>
+            {
+                UI.Columnas(grid, ("Posicion", 12), ("NombreCliente", 44), ("Estado", 22), ("FechaIngreso", 22));
+                if (grid.Columns.Contains("FechaIngreso")) grid.Columns["FechaIngreso"].DefaultCellStyle.Format = "dd/MM/yyyy HH:mm";
+                HeaderCola(grid);
+            };
+            grid.DataBindingComplete += (s2, e2) => curar();
             grid.DataSource = activos;
-            UI.Columnas(grid, ("Posicion", 12), ("NombreCliente", 44), ("Estado", 22), ("FechaIngreso", 22));
-            if (grid.Columns.Contains("FechaIngreso")) grid.Columns["FechaIngreso"].DefaultCellStyle.Format = "dd/MM/yyyy HH:mm";
-            HeaderCola(grid);
+            curar();
 
             // Nota FIFO.
             var nota = new Label { Dock = DockStyle.Bottom, Height = 34, Font = Estilo.Normal(8.5f), ForeColor = Estilo.Gris700,
@@ -512,6 +509,7 @@ namespace GUI
         private DataGridView GrillaCola()
         {
             var g = UI.Grilla();
+            Estilo.EstilizarGrid(g);   // se crea después del OnLoad: no la alcanza el estilo global
             g.CellFormatting += (s, e) =>
             {
                 if (e.RowIndex < 0 || e.ColumnIndex < 0) return;

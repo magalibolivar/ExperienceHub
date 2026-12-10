@@ -36,17 +36,24 @@ namespace GUI
         private void ReporteJornadaForm_Load(object sender, EventArgs e)
         {
             try { string ico = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "icon.ico"); if (System.IO.File.Exists(ico)) this.Icon = new System.Drawing.Icon(ico); } catch { }
-            // Gradient on header panel
+            // Encabezado con el estilo estándar del rediseño (antes: franja degradé coral).
+            panelTop.BackColor = Estilo.Lienzo;
+            panelTop.Height = 64;   // los controles de abajo tienen posición fija desde y=66
+            lblTitulo.ForeColor = Estilo.AzulOscuro;
+            lblTitulo.Font = Estilo.SemiBold(15f);
+            lblTitulo.AutoSize = false;
+            lblTitulo.Location = new Point(UI.GapXL, 6);
+            lblTitulo.Size = new Size(Math.Max(400, panelTop.Width - 2 * UI.GapXL), 32);
+            lblTitulo.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            lblSubtitulo.ForeColor = Estilo.Gris700;
+            lblSubtitulo.Font = Estilo.Normal(9f);
+            lblSubtitulo.Location = new Point(UI.GapXL, 40);
+            lblSubtitulo.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             panelTop.Paint += (s, pe) =>
             {
-                using (var br = new System.Drawing.Drawing2D.LinearGradientBrush(
-                    panelTop.ClientRectangle,
-                    System.Drawing.Color.FromArgb(255, 107, 107),
-                    System.Drawing.Color.FromArgb(255, 140, 66),
-                    System.Drawing.Drawing2D.LinearGradientMode.Horizontal))
-                    pe.Graphics.FillRectangle(br, panelTop.ClientRectangle);
+                using (var pen = new Pen(Estilo.Gris200))
+                    pe.Graphics.DrawLine(pen, UI.GapXL, panelTop.Height - 1, panelTop.Width - UI.GapXL, panelTop.Height - 1);
             };
-            panelTop.Invalidate();
             GestorIdioma.SuscribirObservador(this);
             Traducir(GestorIdioma.IdiomaActual);
 
@@ -63,6 +70,7 @@ namespace GUI
             panelControles.BackColor = System.Drawing.Color.White;
             if (panelStatus != null) panelStatus.BackColor = Estilo.Lienzo;
             Estilo.Aplicar(this);
+            I18n.TraducirPorTexto(this);   // no hereda de FormBase
 
             // Reacomoda la botonera por código, colocando cada botón a continuación del anterior según
             // su ancho REAL (evita solapamientos con Montserrat o con el escalado de Windows / DPI, que
@@ -181,18 +189,31 @@ namespace GUI
             {
                 Location  = new Point(panelControles.Left, panelControles.Bottom + 4),
                 Size      = new Size(panelControles.Width, panelH),
-                BackColor = Color.White
+                BackColor = Color.White,
+                Anchor    = AnchorStyles.Top | AnchorStyles.Left
             };
+            // Rediseño 12/2026: el ancho sale SIEMPRE del área visible (con Anchor=Right se estiraba
+            // de más si el form cargaba con otro tamaño, y el último indicador quedaba cortado).
+            EventHandler ajustarAncho = (s, e) =>
+            {
+                int ancho = Math.Max(300, ClientSize.Width - banner.Left - 10);
+                banner.Width = ancho;
+                rtbReporte.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left;
+                rtbReporte.Width = Math.Max(300, ClientSize.Width - rtbReporte.Left - 10);
+            };
+            this.Resize += ajustarAncho;
+            this.Shown += ajustarAncho;
 
             banner.Paint += (s, pe) =>
             {
                 // Acento coral al borde INFERIOR del banner (bien separado de las etiquetas).
-                using (var br = new SolidBrush(Color.FromArgb(255, 107, 107)))
+                using (var br = new SolidBrush(Estilo.CoralAccion))
                     pe.Graphics.FillRectangle(br, 0, panelH - 3, banner.Width, 3);
                 // Divisores verticales suaves, sin llegar a la línea coral ni a las etiquetas.
+                int cw = banner.Width / n;
                 using (var pen = new Pen(Color.FromArgb(226, 232, 240), 1))
                     for (int i = 1; i < n; i++)
-                        pe.Graphics.DrawLine(pen, i * cellW, 12, i * cellW, panelH - 14);
+                        pe.Graphics.DrawLine(pen, i * cw, 12, i * cw, panelH - 14);
             };
 
             var valLabels = new Label[n];
@@ -229,6 +250,17 @@ namespace GUI
                 titLabels[i] = lblTit;
             }
 
+            banner.Resize += (s, e) =>
+            {
+                int cw = banner.Width / n;
+                for (int i = 0; i < n; i++)
+                {
+                    valLabels[i].SetBounds(i * cw, 10, cw, 36);
+                    titLabels[i].SetBounds(i * cw, 48, cw, 22);
+                }
+                banner.Invalidate();
+            };
+
             _kpiExperienciasVal  = valLabels[0];  _kpiExperienciasLbl  = titLabels[0];
             _kpiClientesVal = valLabels[1];  _kpiClientesLbl = titLabels[1];
             _kpiEventosVal  = valLabels[2];  _kpiEventosLbl  = titLabels[2];
@@ -247,6 +279,7 @@ namespace GUI
             // Push rtbReporte down to make room for the banner
             rtbReporte.Top    = banner.Bottom + 4;
             rtbReporte.Height = panelStatus.Top - rtbReporte.Top - 4;
+            ajustarAncho(this, EventArgs.Empty);
         }
 
         private void ActualizarKPIs(DateTime fecha)
@@ -314,7 +347,7 @@ namespace GUI
             }
             catch (Exception ex)
             {
-                Estilo.Error(this, "Error al exportar", ex.Message);
+                Estilo.Error(this, I18n.T("eh.rpt.err.exportar", "Error al exportar"), ex.Message);
             }
         }
 
@@ -339,7 +372,7 @@ namespace GUI
             }
             catch (Exception ex)
             {
-                Estilo.Error(this, "Error al imprimir", ex.Message);
+                Estilo.Error(this, I18n.T("eh.rpt.err.imprimir", "Error al imprimir"), ex.Message);
             }
         }
 
@@ -358,7 +391,7 @@ namespace GUI
             }
             catch (Exception ex)
             {
-                Estilo.Error(this, "Error", ex.Message);
+                Estilo.Error(this, I18n.T("msg.error.titulo", "Algo salió mal"), ex.Message);
             }
         }
 
@@ -401,7 +434,7 @@ namespace GUI
             }
             catch (Exception ex)
             {
-                Estilo.Error(this, "Error al exportar", ex.Message);
+                Estilo.Error(this, I18n.T("eh.rpt.err.exportar", "Error al exportar"), ex.Message);
             }
         }
 
@@ -437,7 +470,7 @@ namespace GUI
             }
             catch (Exception ex)
             {
-                Estilo.Error(this, "Error", ex.Message);
+                Estilo.Error(this, I18n.T("msg.error.titulo", "Algo salió mal"), ex.Message);
             }
         }
 
@@ -495,7 +528,7 @@ namespace GUI
             }
             catch (Exception ex)
             {
-                Estilo.Error(this, "Error", ex.Message);
+                Estilo.Error(this, I18n.T("msg.error.titulo", "Algo salió mal"), ex.Message);
             }
         }
     }

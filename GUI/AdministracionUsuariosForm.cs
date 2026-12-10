@@ -76,9 +76,9 @@ namespace GUI
             this.Text            = T("frm.adminusuarios",      "Administración de Usuarios");
             _lblTitulo.Text      = T("lbl.adminusr.titulo",    "Administración de Usuarios");
             _lblBuscar.Text      = T("lbl.adminusr.buscar",    "Buscar (nombre, apellido o email):");
-            _btnBuscar.Text      = T("btn.adminusr.buscar",    "🔍 Buscar");
-            _btnRefrescar.Text   = T("btn.adminusr.refrescar", "↻ Ver todos");
-            _btnNuevo.Text       = T("btn.adminusr.nuevo",     "➕ Nuevo usuario");
+            _btnBuscar.Text      = UI.SinIcono(T("btn.adminusr.buscar",    "🔍 Buscar"));
+            _btnRefrescar.Text   = UI.SinIcono(T("btn.adminusr.refrescar", "↻ Ver todos"));
+            _btnNuevo.Text       = UI.SinIcono(T("btn.adminusr.nuevo",     "➕ Nuevo usuario"));
             _lblDatos.Text       = T("lbl.adminusr.datos",     "Datos del usuario seleccionado");
             _lblNombre.Text      = T("lbl.adminusr.nombre",    "Nombre:");
             _lblApellido.Text    = T("lbl.adminusr.apellido",  "Apellido:");
@@ -86,10 +86,10 @@ namespace GUI
             _lblEmail.Text       = T("lbl.adminusr.email",     "Email:");
             _lblNacimiento.Text  = T("lbl.adminusr.nacimiento","Fecha de nacimiento:");
             _lblRol.Text         = T("lbl.adminusr.rol",       "Rol:");
-            _btnGuardar.Text     = T("btn.adminusr.guardar",   "💾 Guardar cambios");
-            _btnCambiarRol.Text  = T("btn.adminusr.cambiarrol","🔁 Cambiar rol");
-            _btnHistorial.Text   = T("btn.adminusr.historial", "📜 Ver historial de cambios");
-            _btnCerrar.Text      = T("btn.permisos.cerrar",    "Cerrar");
+            _btnGuardar.Text     = UI.SinIcono(T("btn.adminusr.guardar",   "💾 Guardar cambios"));
+            _btnCambiarRol.Text  = UI.SinIcono(T("btn.adminusr.cambiarrol","🔁 Cambiar rol"));
+            _btnHistorial.Text   = UI.SinIcono(T("btn.adminusr.historial", "📜 Ver historial de cambios"));
+            _btnCerrar.Text      = UI.SinIcono(T("btn.permisos.cerrar",    "Cerrar"));
             TraducirHeaders();
         }
 
@@ -170,7 +170,7 @@ namespace GUI
 
             // Seleccionar un usuario existente sale del modo alta.
             _modoAlta = false;
-            _btnGuardar.Text = T("btn.adminusr.guardar", "💾 Guardar cambios");
+            _btnGuardar.Text = UI.SinIcono(T("btn.adminusr.guardar", "💾 Guardar cambios"));
             _idSeleccionado     = u.Id;
             _txtNombre.Text     = u.Nombre   ?? "";
             _txtApellido.Text   = u.Apellido ?? "";
@@ -200,7 +200,7 @@ namespace GUI
             _dtpNacimiento.Checked = false;
             _cmbRol.SelectedIndex = -1;
             HabilitarEdicion(false);
-            if (_btnGuardar != null) _btnGuardar.Text = T("btn.adminusr.guardar", "💾 Guardar cambios");
+            if (_btnGuardar != null) _btnGuardar.Text = UI.SinIcono(T("btn.adminusr.guardar", "💾 Guardar cambios"));
         }
 
         private void HabilitarEdicion(bool on)
@@ -225,7 +225,7 @@ namespace GUI
             HabilitarEdicion(true);
             _btnCambiarRol.Enabled = false;   // el rol se elige en el alta; "cambiar rol" es para existentes
             _btnHistorial.Enabled  = false;
-            _btnGuardar.Text = T("btn.adminusr.crear", "💾 Crear usuario");
+            _btnGuardar.Text = UI.SinIcono(T("btn.adminusr.crear", "💾 Crear usuario"));
             _lblMensaje.ForeColor = System.Drawing.Color.DimGray;
             _lblMensaje.Text = T("msg.adminusr.modoalta", "Cargá los datos del nuevo usuario y presioná Crear.");
             _txtNombre.Focus();
@@ -286,7 +286,7 @@ namespace GUI
                 string ruta = _usuarioBLL.Alta(this.Text, _txtUsername.Text, rol,
                     _txtNombre.Text, _txtApellido.Text, fnac, _txtEmail.Text);
                 _modoAlta = false;
-                _btnGuardar.Text = T("btn.adminusr.guardar", "💾 Guardar cambios");
+                _btnGuardar.Text = UI.SinIcono(T("btn.adminusr.guardar", "💾 Guardar cambios"));
                 CargarUsuarios();
                 MostrarOk(string.Format(
                     T("msg.adminusr.creado", "Usuario '{0}' creado. Credenciales en: {1}"),
@@ -327,56 +327,59 @@ namespace GUI
             public override string ToString() => Label;
         }
 
-        // ── Construcción de UI ──────────────────────────────────────────────────────
+        // ── Construcción de UI (rediseño 12/2026) ───────────────────────────────────
+        // Encabezado estándar + barra de búsqueda + grilla y panel de edición como tarjetas.
+        // Todo con Dock: se adapta al área de trabajo sin barras de desplazamiento.
         private void ConstruirUI()
         {
             this.Text          = "Administración de Usuarios";
             this.Size          = new Size(900, 600);
             this.MinimumSize   = new Size(820, 540);
             this.StartPosition = FormStartPosition.CenterParent;
-            this.BackColor     = Color.White;
+            this.BackColor     = Estilo.Lienzo;
             this.Font          = new Font("Segoe UI", 9f);
 
-            // Header
-            _panelHeader = new Panel { Dock = DockStyle.Top, Height = 48, BackColor = RosaOscuro };
-            _lblTitulo = new Label { Text = "Administración de Usuarios", ForeColor = Color.White,
-                Font = new Font("Segoe UI", 13f, FontStyle.Bold), AutoSize = true, Location = new Point(16, 10),
-                BackColor = Color.Transparent };
-            _panelHeader.Controls.Add(_lblTitulo);
+            // Encabezado
+            _panelHeader = UI.Encabezado("Administración de Usuarios",
+                "Datos personales y rol de cada usuario. La contraseña nunca se edita desde acá.",
+                null, "eh.adminusr.desc");
+            _lblTitulo = TituloDe(_panelHeader);
 
-            // Búsqueda
-            _lblBuscar = new Label { Text = "Buscar (nombre, apellido o email):", Location = new Point(16, 60),
-                AutoSize = true, Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = RosaOscuro };
-            _txtBuscar = new TextBox { Location = new Point(16, 82), Size = new Size(260, 24) };
+            // Barra de búsqueda
+            var barra = new Panel { Dock = DockStyle.Top, Height = 70, Width = 900, BackColor = Estilo.Lienzo };
+            _lblBuscar = new Label { Text = "Buscar (nombre, apellido o email):", Location = new Point(UI.GapXL, 10),
+                AutoSize = true, Font = Estilo.Normal(9f), ForeColor = Estilo.Gris700 };
+            _txtBuscar = new TextBox { Location = new Point(UI.GapXL, 32), Size = new Size(280, 24) };
             _txtBuscar.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; CargarUsuarios(_txtBuscar.Text); } };
-            _btnBuscar    = MakeBtn("🔍 Buscar",  new Point(284, 81), 90,  RosaPrimario, Color.White);
+            _btnBuscar    = MakeBtn("Buscar",    new Point(UI.GapXL + 292, 28), 100, "rol:secundario");
             _btnBuscar.Click += (s, e) => CargarUsuarios(_txtBuscar.Text);
-            _btnRefrescar = MakeBtn("↻ Ver todos", new Point(380, 81), 96, Color.White, RosaOscuro, true);
+            _btnRefrescar = MakeBtn("Ver todos", new Point(UI.GapXL + 400, 28), 110, "rol:secundario");
             _btnRefrescar.Click += (s, e) => { _txtBuscar.Clear(); CargarUsuarios(); };
-            _btnNuevo = MakeBtn("➕ Nuevo usuario", new Point(482, 81), 100, RosaPrimario, Color.White);
+            _btnNuevo = MakeBtn("Nuevo usuario", new Point(900 - UI.GapXL - 170, 28), 160, "rol:primario");
+            _btnNuevo.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             _btnNuevo.Click += (s, e) => ModoAlta();
+            barra.Controls.AddRange(new Control[] { _lblBuscar, _txtBuscar, _btnBuscar, _btnRefrescar, _btnNuevo });
 
-            // Grilla
+            // Grilla (tarjeta)
             _dgv = new DataGridView
             {
-                Location = new Point(16, 116), Size = new Size(560, 410),
-                Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
+                Dock = DockStyle.Fill,
                 AllowUserToAddRows = false, AllowUserToDeleteRows = false, ReadOnly = true,
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect, MultiSelect = false,
                 RowHeadersVisible = false, AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                BackgroundColor = Color.White, BorderStyle = BorderStyle.FixedSingle
+                BackgroundColor = Color.White, BorderStyle = BorderStyle.None
             };
             _dgv.SelectionChanged += DgvSelectionChanged;
+            var tarjetaGrilla = new TarjetaPanel { Dock = DockStyle.Fill, Radio = 10, BackColor = Color.White, Padding = new Padding(1, 6, 1, 6) };
+            tarjetaGrilla.Controls.Add(_dgv);
 
-            // Panel de edición (derecha)
-            _panelEdicion = new Panel { Location = new Point(588, 116), Size = new Size(286, 410),
-                Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right, BackColor = PanelClaro,
-                BorderStyle = BorderStyle.FixedSingle, Padding = new Padding(10) };
+            // Panel de edición (tarjeta a la derecha)
+            _panelEdicion = new TarjetaPanel { Dock = DockStyle.Right, Width = 316, Radio = 10, BackColor = Color.White, Padding = new Padding(16), AutoScroll = true };
 
-            _lblDatos = new Label { Text = "Datos del usuario seleccionado", Location = new Point(10, 8),
-                AutoSize = true, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold), ForeColor = RosaOscuro };
+            _lblDatos = new Label { Text = "Datos del usuario seleccionado", Location = new Point(16, 14),
+                AutoSize = true, Font = Estilo.SemiBold(11f), ForeColor = Estilo.AzulOscuro };
 
-            int y = 38;
+            int y = 48;
             _lblNombre   = EtiquetaEd("Nombre:", ref y);
             _txtNombre   = CampoEd(ref y);
             _lblApellido = EtiquetaEd("Apellido:", ref y);
@@ -386,23 +389,24 @@ namespace GUI
             _lblEmail    = EtiquetaEd("Email:", ref y);
             _txtEmail    = CampoEd(ref y);
             _lblNacimiento = EtiquetaEd("Fecha de nacimiento:", ref y);
-            _dtpNacimiento = new DateTimePicker { Location = new Point(10, y), Size = new Size(260, 24),
-                Format = DateTimePickerFormat.Short, ShowCheckBox = true, Checked = false };
-            y += 32;
+            _dtpNacimiento = new DateTimePicker { Location = new Point(16, y), Size = new Size(266, 24),
+                Format = DateTimePickerFormat.Short, ShowCheckBox = true, Checked = false,
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
+            y += 34;
             _lblRol = EtiquetaEd("Rol:", ref y);
-            _cmbRol = new ComboBox { Location = new Point(10, y), Size = new Size(260, 24),
-                DropDownStyle = ComboBoxStyle.DropDownList };
-            y += 38;
+            _cmbRol = new ComboBox { Location = new Point(16, y), Size = new Size(266, 24),
+                DropDownStyle = ComboBoxStyle.DropDownList, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
+            y += 44;
 
-            _btnGuardar    = MakeBtn("💾 Guardar cambios", new Point(10, y), 260, RosaPrimario, Color.White); y += 38;
-            _btnCambiarRol = MakeBtn("🔁 Cambiar rol",      new Point(10, y), 260, Color.White, RosaOscuro, true); y += 38;
-            _btnHistorial  = MakeBtn("📜 Ver historial de cambios", new Point(10, y), 260, Color.White, RosaOscuro, true); y += 40;
+            _btnGuardar    = MakeBtn("Guardar cambios",           new Point(16, y), 266, "rol:primario");   y += 42;
+            _btnCambiarRol = MakeBtn("Cambiar rol",               new Point(16, y), 266, "rol:secundario"); y += 42;
+            _btnHistorial  = MakeBtn("Ver historial de cambios",  new Point(16, y), 266, "rol:secundario"); y += 44;
             _btnGuardar.Click    += (s, e) => Guardar();
             _btnCambiarRol.Click += (s, e) => CambiarRol();
             _btnHistorial.Click  += (s, e) => VerHistorial();
 
-            _lblMensaje = new Label { Location = new Point(10, y), Size = new Size(262, 60),
-                Font = new Font("Segoe UI", 8.5f), ForeColor = Color.DimGray };
+            _lblMensaje = new Label { Location = new Point(16, y), Size = new Size(266, 60),
+                Font = Estilo.Normal(8.5f), ForeColor = Estilo.Gris700 };
 
             _panelEdicion.Controls.AddRange(new Control[]
             {
@@ -412,17 +416,20 @@ namespace GUI
                 _btnGuardar, _btnCambiarRol, _btnHistorial, _lblMensaje
             });
 
-            // Footer
-            _btnCerrar = MakeBtn("Cerrar", new Point(786, 532), 90, Color.FromArgb(241, 245, 249), Color.FromArgb(70, 70, 80));
-            _btnCerrar.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            var cuerpo = new Panel { Dock = DockStyle.Fill, BackColor = Estilo.Lienzo, Padding = new Padding(UI.GapXL, 0, UI.GapXL, UI.GapL) };
+            var separador = new Panel { Dock = DockStyle.Right, Width = UI.GapL, BackColor = Estilo.Lienzo };
+            cuerpo.Controls.Add(tarjetaGrilla);
+            cuerpo.Controls.Add(separador);
+            cuerpo.Controls.Add(_panelEdicion);
+
+            // "Cerrar": la pantalla se cierra desde la barra superior; se conserva el botón (sin mostrar)
+            // por compatibilidad con la traducción y por si el form se abre fuera del menú.
+            _btnCerrar = MakeBtn("Cerrar", new Point(0, 0), 90, "rol:secundario");
             _btnCerrar.Click += (s, e) => this.Close();
 
-            this.Controls.AddRange(new Control[]
-            {
-                _lblBuscar, _txtBuscar, _btnBuscar, _btnRefrescar, _btnNuevo, _dgv, _panelEdicion, _btnCerrar
-            });
+            this.Controls.Add(cuerpo);
+            this.Controls.Add(barra);
             this.Controls.Add(_panelHeader);
-            _panelHeader.BringToFront();
 
             // Nombres para UI Automation / accesibilidad (permiten localizar los controles por AutomationId).
             _dgv.Name="dgvUsuarios"; _txtBuscar.Name="txtBuscar"; _txtNombre.Name="txtNombre";
@@ -433,28 +440,35 @@ namespace GUI
             HabilitarEdicion(false);
         }
 
+        private static Label TituloDe(Panel encabezado)
+        {
+            Label mayor = null;
+            foreach (Control c in encabezado.Controls)
+                if (c is Label l && (mayor == null || l.Font.Size > mayor.Font.Size)) mayor = l;
+            return mayor ?? new Label();
+        }
+
         private Label EtiquetaEd(string text, ref int y)
         {
-            var l = new Label { Text = text, Location = new Point(10, y), AutoSize = true,
-                Font = new Font("Segoe UI", 8.5f), ForeColor = Color.DimGray };
-            y += 18;
+            var l = new Label { Text = text, Location = new Point(16, y), AutoSize = true,
+                Font = Estilo.Normal(9f), ForeColor = Estilo.Gris700 };
+            y += 20;
             return l;
         }
 
         private TextBox CampoEd(ref int y)
         {
-            var t = new TextBox { Location = new Point(10, y), Size = new Size(260, 24), MaxLength = 200 };
-            y += 30;
+            var t = new TextBox { Location = new Point(16, y), Size = new Size(266, 24), MaxLength = 200,
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
+            y += 32;
             return t;
         }
 
-        private static Button MakeBtn(string text, Point loc, int width, Color back, Color fore, bool light = false)
+        // El estilo final (colores, borde, fuente) lo aplica Estilo según el rol al cargar el form.
+        private static Button MakeBtn(string text, Point loc, int width, string rol)
         {
-            var b = new Button { Text = text, Location = loc, Size = new Size(width, 30), BackColor = back,
-                ForeColor = fore, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 8.5f), Cursor = Cursors.Hand };
-            b.FlatAppearance.BorderSize = light ? 1 : 0;
-            if (light) b.FlatAppearance.BorderColor = RosaOscuro;
-            return b;
+            return new Button { Text = text, Location = loc, Size = new Size(width, 34), AccessibleDescription = rol,
+                FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand };
         }
     }
 }

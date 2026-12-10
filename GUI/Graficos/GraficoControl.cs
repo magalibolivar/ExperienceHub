@@ -143,8 +143,11 @@ namespace GUI
             }
             if (_tipo == TipoGrafico.Lineas)
             {
+                // Rediseño 12/2026: la evolución mensual entra siempre en el ancho visible (con barra
+                // horizontal abría corrida y cortaba el título). Solo se desplaza si quedan menos de
+                // ~30 px por punto.
                 int n = Math.Max(1, _datos.Count);
-                int ancho = Padding.Horizontal + n * E(52);
+                int ancho = Padding.Horizontal + n * E(30);
                 return new Size(Math.Max(visible.Width, ancho), visible.Height);
             }
             return visible;   // torta / agrupadas: llenan el área
@@ -306,6 +309,8 @@ namespace GUI
             }
             float lx = circ.Right + E(18);
             float ly = area.Top + E(6);
+            // El renglón de la leyenda se achica si no entran todos los estados (antes se cortaba el último).
+            float paso = Math.Max(E(16), Math.Min(E(22), (area.Height - E(6)) / (float)Math.Max(1, _datos.Count)));
             using (var fLbl = Estilo.Normal(9f))
             using (var brTxt = new SolidBrush(Estilo.Gris700))
             {
@@ -318,7 +323,7 @@ namespace GUI
                     g.DrawString($"{p.Etiqueta}: {p.Valor:0} ({pct:0}%)", fLbl, brTxt, lx + E(19), ly);
                     _hits.Add(new KeyValuePair<RectangleF, string>(
                         new RectangleF(lx, ly, area.Right - lx, E(20)), $"{p.Etiqueta}: {p.Valor:0} ({pct:0}%)"));
-                    ly += E(22);
+                    ly += paso;
                 }
             }
         }
@@ -331,8 +336,9 @@ namespace GUI
             float ejeY = area.Bottom - E(28);
             float ejeTop = area.Top + E(16);
             float alto = ejeY - ejeTop;
-            float ancho = area.Width - E(10);
-            float x0 = area.Left + E(6);
+            // Margen a los costados para que la primera y la última etiqueta no queden cortadas.
+            float ancho = area.Width - E(40);
+            float x0 = area.Left + E(20);
             Func<int, float> cx = i => n <= 1 ? area.Left + area.Width / 2f : x0 + ancho * i / (n - 1);
             Func<double, float> cy = v => ejeY - (float)(alto * (v / max));
 
@@ -353,8 +359,12 @@ namespace GUI
                     g.FillEllipse(brPunto, pts[i].X - E(4), pts[i].Y - E(4), E(8), E(8));
                     g.DrawString(((long)Math.Round(_datos[i].Valor)).ToString(), fVal, brTxt,
                         new RectangleF(pts[i].X - E(22), pts[i].Y - E(18), E(44), E(14)), sfC);
-                    g.DrawString(_datos[i].Etiqueta, fLbl, brTxt,
-                        new RectangleF(cx(i) - E(28), ejeY + E(4), E(56), E(20)), sfC);
+                    // Con poco espacio por punto se muestra una etiqueta de cada dos (siempre la última).
+                    float paso = n <= 1 ? ancho : ancho / (n - 1);
+                    bool alternar = paso < E(38);
+                    if (!alternar || i % 2 == (n - 1) % 2)
+                        g.DrawString(_datos[i].Etiqueta, fLbl, brTxt,
+                            new RectangleF(cx(i) - E(28), ejeY + E(4), E(56), E(20)), sfC);
                     _hits.Add(new KeyValuePair<RectangleF, string>(
                         new RectangleF(cx(i) - E(20), area.Top, E(40), area.Height),
                         $"{_datos[i].Etiqueta}: {_datos[i].Valor:0}"));

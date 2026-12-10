@@ -25,7 +25,13 @@ namespace GUI
             this.MinimizeBox     = false;
             this.BackColor       = Color.White;
             this.Font            = Estilo.Crear(9f);
-            this.Shown += (s, e) => { try { PreferenciasUI.Aplicar(this); } catch { } };  // Montserrat + prefs
+            // No hereda de FormBase: estilo del sistema + traducción de textos fijos + preferencias.
+            this.Shown += (s, e) =>
+            {
+                try { Estilo.Aplicar(this); } catch { }
+                try { I18n.TraducirPorTexto(this); } catch { }
+                try { PreferenciasUI.Aplicar(this); } catch { }
+            };
             try { string ico = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "icon.ico"); if (System.IO.File.Exists(ico)) this.Icon = new Icon(ico); } catch { }
 
             var lbl = new Label { Text = prompt, Location = new Point(16, 16), Size = new Size(388, 40), AutoSize = false };
@@ -36,7 +42,7 @@ namespace GUI
             var ok = new Button
             {
                 Text = "Aceptar", DialogResult = DialogResult.OK,
-                Location = new Point(228, 100), Size = new Size(84, 30),
+                Location = new Point(196, 100), Size = new Size(100, 34), AccessibleDescription = "rol:primario",
                 FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(255, 107, 107),
                 ForeColor = Color.White, Cursor = Cursors.Hand
             };
@@ -45,7 +51,7 @@ namespace GUI
             var cancel = new Button
             {
                 Text = "Cancelar", DialogResult = DialogResult.Cancel,
-                Location = new Point(318, 100), Size = new Size(84, 30),
+                Location = new Point(304, 100), Size = new Size(100, 34), AccessibleDescription = "rol:secundario",
                 FlatStyle = FlatStyle.Flat, BackColor = Color.White,
                 ForeColor = Color.FromArgb(90, 90, 100), Cursor = Cursors.Hand
             };

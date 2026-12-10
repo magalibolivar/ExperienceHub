@@ -120,9 +120,11 @@ namespace GUI
 
                     // "Actual" usa AZUL (progreso/navegación), NO Coral: Coral es prácticamente idéntico
                     // a Rojo (peligro/error) y un paso normal del recorrido no debe leerse como alerta.
-                    Color fondo = activo ? Estilo.AzulDeSeleccion : completado ? Estilo.Gris100 : Estilo.BlancoCalido;
-                    Color borde = activo ? Estilo.AzulDeSeleccion : completado ? Estilo.Verde : Estilo.Gris200;
-                    Color txtCol = activo ? Color.White : completado ? Estilo.Gris700 : bloqueado ? Estilo.Gris400 : Estilo.Gris700;
+                    // Rediseño 12/2026: el paso actual usa el durazno del menú lateral con texto/borde coral
+                    // (suave, no se lee como alerta) en lugar del azul.
+                    Color fondo = activo ? Estilo.Durazno : completado ? Estilo.Gris100 : Color.White;
+                    Color borde = activo ? Estilo.CoralAccion : completado ? Estilo.Verde : Estilo.Gris200;
+                    Color txtCol = activo ? Estilo.CoralTexto : completado ? Estilo.Gris700 : bloqueado ? Estilo.Gris400 : Estilo.Gris700;
 
                     using (var path = Redondeado(rect, 20))
                     using (var bFondo = new SolidBrush(fondo))
@@ -135,8 +137,8 @@ namespace GUI
                     // Círculo con el indicador de estado (número / ✓ / candado).
                     int d = 24;
                     var circ = new Rectangle(rect.X + 10, rect.Y + (rect.Height - d) / 2, d, d);
-                    Color circBg = activo ? Color.White : completado ? Estilo.Verde : Estilo.Gris200;
-                    Color circFg = activo ? Estilo.AzulDeSeleccion : completado ? Color.White : Estilo.Gris700;
+                    Color circBg = activo ? Estilo.CoralAccion : completado ? Estilo.Verde : Estilo.Gris200;
+                    Color circFg = activo ? Color.White : completado ? Color.White : Estilo.Gris700;
                     using (var bCirc = new SolidBrush(circBg))
                         g.FillEllipse(bCirc, circ);
 
@@ -154,7 +156,7 @@ namespace GUI
                     var txtRect = new Rectangle(circ.Right + 8, rect.Y, rect.Right - circ.Right - 14, rect.Height);
                     using (var bTxt = new SolidBrush(txtCol))
                     using (var sf = new StringFormat { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
-                        g.DrawString(_pasos[i], activo ? fTxtB : fTxt, bTxt, txtRect, sf);
+                        g.DrawString(SinNumeroCircular(_pasos[i]), activo ? fTxtB : fTxt, bTxt, txtRect, sf);
 
                     // Badge discreto de "pendientes" (punto naranja arriba a la derecha).
                     if (PendienteDe(i) && !bloqueado)
@@ -168,11 +170,20 @@ namespace GUI
                         int mw = (int)(rect.Width * 0.5f);
                         var marca = new Rectangle(rect.X + (rect.Width - mw) / 2, rect.Bottom + 5, mw, 4);
                         using (var path = Redondeado(marca, 2))
-                        using (var bMarca = new SolidBrush(Estilo.AzulDeSeleccion))
+                        using (var bMarca = new SolidBrush(Estilo.CoralAccion))
                             g.FillPath(bMarca, path);
                     }
                 }
             }
+        }
+
+        // El número ya va en el círculo: si el texto del paso trae "① ", "② "… se lo saca para no duplicarlo.
+        private static string SinNumeroCircular(string t)
+        {
+            if (string.IsNullOrEmpty(t)) return t ?? "";
+            int i = 0;
+            while (i < t.Length && ((t[i] >= '\u2460' && t[i] <= '\u2473') || char.IsWhiteSpace(t[i]))) i++;
+            return i > 0 && i < t.Length ? t.Substring(i) : t;
         }
 
         // Candado simple dibujado a mano (evita depender de fuentes de emoji).

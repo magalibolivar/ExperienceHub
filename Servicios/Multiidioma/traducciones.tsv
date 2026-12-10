@@ -2926,7 +2926,6 @@ PT	msg.idiomas.guardadas.error	{0} salva(s) e {1} com erro.
 PT	err.mant.cargar	Erro ao carregar histórico: {0}
 PT	alerta.integridad.titulo	Alerta de Integridade
 PT	alerta.integridad.msg	ALERTA: Problemas de integridade detectados na tabela Usuario.\n\nLinhas com DVH inválido: {0}\nDVV armazenado: {1}  |  DVV calculado: {2}\n\nVá a Administrar → Diagnóstico de Integridade para reparar.
-
 ES	msg.error.inesperado	Ha ocurrido un error inesperado. Por favor, contacte al administrador del sistema.
 ES	mnu.adminusuarios	Administración de Usuarios
 ES	frm.adminusuarios	Administración de Usuarios
@@ -2960,7 +2959,6 @@ ES	col.ver.f.nombre	Nombre
 ES	col.ver.f.apellido	Apellido
 ES	col.ver.f.email	Email
 ES	col.ver.f.fechanac	Fecha nac.
-
 EN	msg.error.inesperado	An unexpected error occurred. Please contact the system administrator.
 EN	mnu.adminusuarios	User Administration
 EN	frm.adminusuarios	User Administration
@@ -3027,7 +3025,6 @@ PT	col.ver.f.nombre	Nome
 PT	col.ver.f.apellido	Sobrenome
 PT	col.ver.f.email	Email
 PT	col.ver.f.fechanac	Data nasc.
-
 RU	msg.error.inesperado	Произошла непредвиденная ошибка. Пожалуйста, обратитесь к администратору системы.
 RU	mnu.adminusuarios	Управление пользователями
 RU	frm.adminusuarios	Управление пользователями
@@ -3061,77 +3058,58 @@ RU	col.ver.f.nombre	Имя
 RU	col.ver.f.apellido	Фамилия
 RU	col.ver.f.email	Эл. почта
 RU	col.ver.f.fechanac	Дата рожд.
-
-despachados
-ES	dash.entregados	Pedidos
-entregados
+ES	dash.entregados	Pedidos\nentregados
 ES	dash.kan.entregado	Entregado
 ES	dash.kan.pendiente	Pendiente
-ES	dash.mant.activo	En
-mantenimiento
+ES	dash.mant.activo	En\nmantenimiento
 ES	dash.mant.encurso	En curso (2-7d)
 ES	dash.mant.reciente	Reciente (< 2d)
 ES	dash.mant.urgente	Urgente (> 7d)
 ES	dash.operador.titulo	Panel de Operaciones
-ES	dash.planes	Planes
-activos
+ES	dash.planes	Planes\nactivos
 ES	dash.sup.bitacora	Actividad reciente
 ES	dash.sup.mant	En mantenimiento
 ES	dash.supervisor.titulo	Panel de Supervisor
-ES	dash.vendedor.titulo	Panel de Ventas
-orders
-EN	dash.entregados	Delivered
-orders
+ES	dash.vendedor.titulo	Panel de Ventas\norders
+EN	dash.entregados	Delivered\norders
 EN	dash.kan.entregado	Delivered
 EN	dash.kan.pendiente	Pending
-EN	dash.mant.activo	Under
-maintenance
+EN	dash.mant.activo	Under\nmaintenance
 EN	dash.mant.encurso	In progress (2-7d)
 EN	dash.mant.reciente	Recent (< 2d)
 EN	dash.mant.urgente	Urgent (> 7d)
 EN	dash.operador.titulo	Operations Panel
-EN	dash.planes	Active
-plans
+EN	dash.planes	Active\nplans
 EN	dash.sup.bitacora	Recent activity
 EN	dash.sup.mant	Under maintenance
 EN	dash.supervisor.titulo	Supervisor Panel
-EN	dash.vendedor.titulo	Sales Panel
-
-despachados
-PT	dash.entregados	Pedidos
-entregues
+EN	dash.vendedor.titulo	Sales Panel\n\ndespachados
+PT	dash.entregados	Pedidos\nentregues
 PT	dash.kan.entregado	Entregue
 PT	dash.kan.pendiente	Pendente
-PT	dash.mant.activo	Em
-manutenção
+PT	dash.mant.activo	Em\nmanutenção
 PT	dash.mant.encurso	Em andamento (2-7d)
 PT	dash.mant.reciente	Recente (< 2d)
 PT	dash.mant.urgente	Urgente (> 7d)
 PT	dash.operador.titulo	Painel de Operações
-PT	dash.planes	Planos
-ativos
+PT	dash.planes	Planos\nativos
 PT	dash.sup.bitacora	Atividade recente
 PT	dash.sup.mant	Em manutenção
 PT	dash.supervisor.titulo	Painel de Supervisor
-PT	dash.vendedor.titulo	Painel de Vendas
-заказов
-RU	dash.entregados	Доставлено
-заказов
+PT	dash.vendedor.titulo	Painel de Vendas\nзаказов
+RU	dash.entregados	Доставлено\nзаказов
 RU	dash.kan.entregado	Доставлен
 RU	dash.kan.pendiente	В ожидании
-RU	dash.mant.activo	На
-обслуживании
+RU	dash.mant.activo	На\nобслуживании
 RU	dash.mant.encurso	В процессе (2-7д)
 RU	dash.mant.reciente	Недавно (< 2д)
 RU	dash.mant.urgente	Срочно (> 7д)
 RU	dash.operador.titulo	Панель операций
-RU	dash.planes	Активных
-планов
+RU	dash.planes	Активных\nпланов
 RU	dash.sup.bitacora	Недавняя активность
 RU	dash.sup.mant	На обслуживании
 RU	dash.supervisor.titulo	Панель супервайзера
 RU	dash.vendedor.titulo	Панель продаж
-
 ES	btn.adminusr.nuevo	➕ Nuevo usuario
 ES	btn.adminusr.crear	💾 Crear usuario
 ES	msg.adminusr.modoalta	Cargá los datos del nuevo usuario y presioná Crear.
@@ -3148,12 +3126,10 @@ RU	btn.adminusr.nuevo	➕ Новый пользователь
 RU	btn.adminusr.crear	💾 Создать
 RU	msg.adminusr.modoalta	Введите данные нового пользователя и нажмите Создать.
 RU	msg.adminusr.creado	Пользователь {0} создан. Учётные данные: {1}
-
 ES	col.ver.registro	Usuario (ID)
 EN	col.ver.registro	User (ID)
 PT	col.ver.registro	Usuário (ID)
 RU	col.ver.registro	Пользователь (ID)
-
 ES	perm.dlg.rol.permisos	Permisos a asignar (catálogo fijo del sistema):
 ES	perm.msg.nombrevacio	El nombre del rol no puede estar vacío.
 EN	perm.dlg.rol.permisos	Permissions to assign (fixed system catalog):
@@ -3162,7 +3138,6 @@ PT	perm.dlg.rol.permisos	Permissões a atribuir (catálogo fixo do sistema):
 PT	perm.msg.nombrevacio	O nome do papel não pode estar vazio.
 RU	perm.dlg.rol.permisos	Права для назначения (фиксированный каталог системы):
 RU	perm.msg.nombrevacio	Имя роли не может быть пустым.
-
 ES	mnu.grp.usuarios	Usuarios
 ES	mnu.grp.sistema	Sistema
 ES	mnu.cuentas	Cuentas de Usuario
@@ -3175,7 +3150,6 @@ PT	mnu.cuentas	Contas de Usuário
 RU	mnu.grp.usuarios	Пользователи
 RU	mnu.grp.sistema	Система
 RU	mnu.cuentas	Учётные записи
-
 ES	mnu.sesion	Sesión
 EN	mnu.sesion	Session
 PT	mnu.sesion	Sessão
@@ -5056,38 +5030,10 @@ ES	eh.res.reservar.titulo	Reservar y confirmar
 EN	eh.res.reservar.titulo	Book and confirm
 RU	eh.res.reservar.titulo	Бронирование и подтверждение
 PT	eh.res.reservar.titulo	Reservar e confirmar
-ES	eh.res.reservar.cuerpo	Cliente: {0}
-Experiencia: {1}
-Fecha y horario: {2}
-Lugares: {3}
-
-Se creará y confirmará la reserva.
-
-¿Confirmás la operación?
-EN	eh.res.reservar.cuerpo	Customer: {0}
-Experience: {1}
-Date and time: {2}
-Spots: {3}
-
-The reservation will be created and confirmed.
-
-Confirm the operation?
-RU	eh.res.reservar.cuerpo	Клиент: {0}
-Впечатление: {1}
-Дата и время: {2}
-Места: {3}
-
-Бронь будет создана и подтверждена.
-
-Подтвердить операцию?
-PT	eh.res.reservar.cuerpo	Cliente: {0}
-Experiência: {1}
-Data e horário: {2}
-Lugares: {3}
-
-A reserva será criada e confirmada.
-
-Confirma a operação?
+ES	eh.res.reservar.cuerpo	Cliente: {0}\nExperiencia: {1}\nFecha y horario: {2}\nLugares: {3}\n\nSe creará y confirmará la reserva.\n\n¿Confirmás la operación?
+EN	eh.res.reservar.cuerpo	Customer: {0}\nExperience: {1}\nDate and time: {2}\nSpots: {3}\n\nThe reservation will be created and confirmed.\n\nConfirm the operation?
+RU	eh.res.reservar.cuerpo	Клиент: {0}\nВпечатление: {1}\nДата и время: {2}\nМеста: {3}\n\nБронь будет создана и подтверждена.\n\nПодтвердить операцию?
+PT	eh.res.reservar.cuerpo	Cliente: {0}\nExperiência: {1}\nData e horário: {2}\nLugares: {3}\n\nA reserva será criada e confirmada.\n\nConfirma a operação?
 ES	eh.res.ok.reservada	Reserva #{0} creada y confirmada.
 EN	eh.res.ok.reservada	Reservation #{0} created and confirmed.
 RU	eh.res.ok.reservada	Бронь №{0} создана и подтверждена.
@@ -5272,14 +5218,10 @@ ES	eh.le.empty.sinexp	Elegí una experiencia para ver su lista de espera.
 EN	eh.le.empty.sinexp	Choose an experience to see its waiting list.
 RU	eh.le.empty.sinexp	Выберите впечатление, чтобы увидеть лист ожидания.
 PT	eh.le.empty.sinexp	Escolha uma experiência para ver sua lista de espera.
-ES	eh.le.empty.sincola	No hay nadie en lista de espera para esta experiencia.
-La fila se forma cuando la experiencia está completa.
-EN	eh.le.empty.sincola	No one is on the waiting list for this experience.
-The queue forms when the experience is full.
-RU	eh.le.empty.sincola	Для этого впечатления нет никого в листе ожидания.
-Очередь образуется, когда впечатление заполнено.
-PT	eh.le.empty.sincola	Não há ninguém na lista de espera desta experiência.
-A fila se forma quando a experiência está lotada.
+ES	eh.le.empty.sincola	No hay nadie en lista de espera para esta experiencia.\nLa fila se forma cuando la experiencia está completa.
+EN	eh.le.empty.sincola	No one is on the waiting list for this experience.\nThe queue forms when the experience is full.
+RU	eh.le.empty.sincola	Для этого впечатления нет никого в листе ожидания.\nОчередь образуется, когда впечатление заполнено.
+PT	eh.le.empty.sincola	Não há ninguém na lista de espera desta experiência.\nA fila se forma quando a experiência está lotada.
 ES	eh.le.empty.sinfiltro	No hay entradas en el estado elegido. Probá con «Todos».
 EN	eh.le.empty.sinfiltro	No entries in the selected status. Try «All».
 RU	eh.le.empty.sinfiltro	Нет записей в выбранном статусе. Попробуйте «Все».
@@ -5316,34 +5258,18 @@ ES	eh.le.confirmar.titulo	Confirmar oferta
 EN	eh.le.confirmar.titulo	Confirm offer
 RU	eh.le.confirmar.titulo	Подтвердить предложение
 PT	eh.le.confirmar.titulo	Confirmar oferta
-ES	eh.le.confirmar.cuerpo	¿Confirmar la oferta de «{0}» para {1}?
-
-Se creará la reserva (quedará Pendiente de confirmación).
-EN	eh.le.confirmar.cuerpo	Confirm the offer of «{0}» for {1}?
-
-The reservation will be created (it will remain Pending confirmation).
-RU	eh.le.confirmar.cuerpo	Подтвердить предложение «{0}» для {1}?
-
-Будет создана бронь (останется ожидающей подтверждения).
-PT	eh.le.confirmar.cuerpo	Confirmar a oferta de «{0}» para {1}?
-
-A reserva será criada (ficará Pendente de confirmação).
+ES	eh.le.confirmar.cuerpo	¿Confirmar la oferta de «{0}» para {1}?\n\nSe creará la reserva (quedará Pendiente de confirmación).
+EN	eh.le.confirmar.cuerpo	Confirm the offer of «{0}» for {1}?\n\nThe reservation will be created (it will remain Pending confirmation).
+RU	eh.le.confirmar.cuerpo	Подтвердить предложение «{0}» для {1}?\n\nБудет создана бронь (останется ожидающей подтверждения).
+PT	eh.le.confirmar.cuerpo	Confirmar a oferta de «{0}» para {1}?\n\nA reserva será criada (ficará Pendente de confirmação).
 ES	eh.le.rechazar.titulo	Rechazar oferta
 EN	eh.le.rechazar.titulo	Reject offer
 RU	eh.le.rechazar.titulo	Отклонить предложение
 PT	eh.le.rechazar.titulo	Recusar oferta
-ES	eh.le.rechazar.cuerpo	¿Rechazar la oferta de {0}?
-
-El cupo se ofrecerá al siguiente de la fila (si hay).
-EN	eh.le.rechazar.cuerpo	Reject the offer for {0}?
-
-The spot will be offered to the next in line (if any).
-RU	eh.le.rechazar.cuerpo	Отклонить предложение для {0}?
-
-Место будет предложено следующему в очереди (если есть).
-PT	eh.le.rechazar.cuerpo	Recusar a oferta de {0}?
-
-A vaga será oferecida ao próximo da fila (se houver).
+ES	eh.le.rechazar.cuerpo	¿Rechazar la oferta de {0}?\n\nEl cupo se ofrecerá al siguiente de la fila (si hay).
+EN	eh.le.rechazar.cuerpo	Reject the offer for {0}?\n\nThe spot will be offered to the next in line (if any).
+RU	eh.le.rechazar.cuerpo	Отклонить предложение для {0}?\n\nМесто будет предложено следующему в очереди (если есть).
+PT	eh.le.rechazar.cuerpo	Recusar a oferta de {0}?\n\nA vaga será oferecida ao próximo da fila (se houver).
 ES	eh.le.tit.atencion	Requiere atención
 EN	eh.le.tit.atencion	Needs attention
 RU	eh.le.tit.atencion	Требует внимания
@@ -5372,14 +5298,10 @@ ES	eh.le.combo.conactividad	 — {0} esperando · {1} ofrecida(s)
 EN	eh.le.combo.conactividad	 — {0} waiting · {1} offered
 RU	eh.le.combo.conactividad	 — {0} в ожидании · {1} предложено
 PT	eh.le.combo.conactividad	 — {0} aguardando · {1} oferecida(s)
-ES	eh.le.empty.sinactividad	No hay actividad en lista de espera.
-Elegí una experiencia para consultarla.
-EN	eh.le.empty.sinactividad	No waiting-list activity.
-Choose an experience to review it.
-RU	eh.le.empty.sinactividad	Нет активности в листе ожидания.
-Выберите впечатление для просмотра.
-PT	eh.le.empty.sinactividad	Não há atividade na lista de espera.
-Escolha uma experiência para consultá-la.
+ES	eh.le.empty.sinactividad	No hay actividad en lista de espera.\nElegí una experiencia para consultarla.
+EN	eh.le.empty.sinactividad	No waiting-list activity.\nChoose an experience to review it.
+RU	eh.le.empty.sinactividad	Нет активности в листе ожидания.\nВыберите впечатление для просмотра.
+PT	eh.le.empty.sinactividad	Não há atividade na lista de espera.\nEscolha uma experiência para consultá-la.
 ES	eh.le.empty.finalizada	Experiencia finalizada. No tiene lista de espera activa.
 EN	eh.le.empty.finalizada	Experience finished. It has no active waiting list.
 RU	eh.le.empty.finalizada	Впечатление завершено. Нет активного листа ожидания.
@@ -6796,38 +6718,18 @@ ES	eh.pdf.guardar	Guardar PDF
 EN	eh.pdf.guardar	Save PDF
 PT	eh.pdf.guardar	Salvar PDF
 RU	eh.pdf.guardar	Сохранить PDF
-ES	eh.pdf.abrir	PDF generado en:
-{0}
-
-¿Abrirlo ahora?
-EN	eh.pdf.abrir	PDF generated at:
-{0}
-
-Open it now?
-PT	eh.pdf.abrir	PDF gerado em:
-{0}
-
-Abrir agora?
-RU	eh.pdf.abrir	PDF создан:
-{0}
-
-Открыть сейчас?
-ES	eh.pdf.err.escritura	No se pudo escribir el PDF (¿está abierto en otro programa o sin permisos?).
-{0}
-EN	eh.pdf.err.escritura	Could not write the PDF (is it open elsewhere or lacking permissions?).
-{0}
-PT	eh.pdf.err.escritura	Não foi possível gravar o PDF (está aberto em outro programa ou sem permissões?).
-{0}
-RU	eh.pdf.err.escritura	Не удалось записать PDF (открыт в другой программе или нет прав?).
-{0}
-ES	eh.pdf.err.permiso	Sin permisos para escribir en esa ubicación.
-{0}
-EN	eh.pdf.err.permiso	No permission to write in that location.
-{0}
-PT	eh.pdf.err.permiso	Sem permissão para gravar nesse local.
-{0}
-RU	eh.pdf.err.permiso	Нет прав на запись в это расположение.
-{0}
+ES	eh.pdf.abrir	PDF generado en:\n{0}\n\n¿Abrirlo ahora?
+EN	eh.pdf.abrir	PDF generated at:\n{0}\n\nOpen it now?
+PT	eh.pdf.abrir	PDF gerado em:\n{0}\n\nAbrir agora?
+RU	eh.pdf.abrir	PDF создан:\n{0}\n\nОткрыть сейчас?
+ES	eh.pdf.err.escritura	No se pudo escribir el PDF (¿está abierto en otro programa o sin permisos?).\n{0}
+EN	eh.pdf.err.escritura	Could not write the PDF (is it open elsewhere or lacking permissions?).\n{0}
+PT	eh.pdf.err.escritura	Não foi possível gravar o PDF (está aberto em outro programa ou sem permissões?).\n{0}
+RU	eh.pdf.err.escritura	Не удалось записать PDF (открыт в другой программе или нет прав?).\n{0}
+ES	eh.pdf.err.permiso	Sin permisos para escribir en esa ubicación.\n{0}
+EN	eh.pdf.err.permiso	No permission to write in that location.\n{0}
+PT	eh.pdf.err.permiso	Sem permissão para gravar nesse local.\n{0}
+RU	eh.pdf.err.permiso	Нет прав на запись в это расположение.\n{0}
 ES	eh.pdf.paginaNM	ExperienceHub — Página {0} de {1}
 EN	eh.pdf.paginaNM	ExperienceHub — Page {0} of {1}
 PT	eh.pdf.paginaNM	ExperienceHub — Página {0} de {1}
@@ -7261,6 +7163,790 @@ EN	eh.pln.sim.sinbase	No executed task has a measurable impact yet.
 PT	eh.pln.sim.sinbase	Nenhuma tarefa executada tem impacto mensurável ainda.
 RU	eh.pln.sim.sinbase	Ни одна выполненная задача пока не имеет измеримого эффекта.
 ES	eh.pln.sim.basecount2	{0} de {1} tarea(s) con impacto mejoraron (≥3 de 5 indicadores positivos).
+ES	mnu.inicio	Inicio
+ES	lat.miperfil	Mi perfil
+ES	lat.cerrarsesion	Cerrar sesión
+ES	lat.cerrarpantalla	Cerrar pantalla
+ES	inicio.titulo	Inicio
+ES	inicio.hola	¡Hola, {0}!
+ES	inicio.sub	¿Por dónde empezamos? Ves solo las pantallas que tu rol tiene habilitadas.
+ES	inicio.otros	Más
+ES	inicio.sinaccesos	No tenés pantallas habilitadas. Consultá con un Administrador.
+ES	eh.estado.activo	Activo
+ES	eh.estado.inactivo	Inactivo
+ES	eh.btn.aceptar	Aceptar
+ES	eh.btn.rechazaroferta	Rechazar oferta
+ES	eh.lbl.editar	Editar: 
+ES	eh.conf.baja.titulo	Dar de baja
+ES	eh.categoria.msg.nombre	Ingresá el nombre de la categoría.
+ES	eh.categoria.msg.sel	Seleccioná una categoría del listado.
+ES	eh.categoria.conf.baja	¿Dar de baja la categoría «{0}»?
+ES	eh.ciudad.msg.nombre	Ingresá el nombre de la ciudad.
+ES	eh.ciudad.msg.sel	Seleccioná una ciudad del listado.
+ES	eh.ciudad.conf.baja	¿Dar de baja la ciudad «{0}»?
+ES	eh.organizador.msg.nombre	Ingresá el nombre del organizador.
+ES	eh.organizador.msg.sel	Seleccioná un organizador del listado.
+ES	eh.organizador.conf.baja	¿Dar de baja al organizador «{0}»?
+ES	eh.exp.msg.selestado	Seleccioná una experiencia del listado para cambiar su estado.
+ES	eh.exp.msg.usarcancelar	Para cancelar una experiencia usá «Cancelar experiencia»: cancela sus reservas (con devolución) y cierra la lista de espera.
+ES	eh.exp.msg.selcancelar	Seleccioná una experiencia del listado para cancelarla.
+ES	eh.exp.conf.cancelar.titulo	Cancelar experiencia
+ES	eh.exp.conf.cancelar	Vas a cancelar «{0}».\n\n• Reservas activas que se cancelarán (con devolución del plan): {1}\n• Clientes en lista de espera que se darán de baja: {2}\n\nEsta acción no se puede deshacer. ¿Confirmás?
+ES	eh.rpt.err.exportar	Error al exportar
+ES	eh.rpt.err.imprimir	Error al imprimir
+ES	eh.cli.dato.dni	DNI
+ES	eh.cli.dato.email	Email
+ES	eh.cli.dato.vence	Vence
+ES	eh.cli.intereses	Intereses
+ES	lbl.cli.ciudad	Ciudad *
+ES	eh.res.exp.buscar	Buscar experiencia
+ES	eh.res.exp.categoria	Categoría
+ES	eh.res.exp.todascat	Todas las categorías
+ES	eh.res.col.categoria	Categoría
+ES	eh.adminusr.desc	Datos personales y rol de cada usuario. La contraseña nunca se edita desde acá.
+ES	eh.ver.desc	Qué cambió en cada usuario, quién lo cambió y cuándo. Podés restaurar una versión anterior.
+ES	eh.bak.acciones	Acciones
+ES	eh.idi.tab.idiomas	Idiomas del sistema
+ES	eh.idi.tab.trad	Traducciones
+ES	eh.pln.estado.0	Pendiente
+ES	eh.pln.estado.otro	Otro
+ES	diag.btn.espejo	Recuperación (Espejo)...
+ES	lbl.permisos.modo	Modo:
+ES	rb.permisos.crear	Crear
+ES	rb.permisos.editar	Editar / Eliminar
+ES	lbl.permisos.nombrerol	Nombre del rol:
+ES	grp.permisos.crear	Crear rol
+ES	grp.permisos.editar	Editar rol
+ES	grp.permisos.asignar	Asignar permiso o rol
+ES	btn.permisos.crearraiz	Crear rol raíz
+ES	btn.permisos.crearsub	Crear sub-rol
+ES	btn.permisos.editarnom	Renombrar rol
+ES	btn.permisos.asignar	Asignar
+ES	lbl.permisos.detalle.vacio	Detalle: (sin selección)
+ES	lbl.permisos.detalle	Detalle: 
+ES	perm.msg.selpadrerol	Seleccioná un Rol del árbol para crearle un sub-rol.
+ES	perm.ok.subcreado	Sub-rol '{0}' creado dentro de '{1}'.
+ES	perm.msg.selasignable	Elegí un permiso o rol de la lista para asignar.
+ES	perm.msg.selquitar	Seleccioná un ítem que cuelgue de un rol para quitarlo.
+ES	perm.conf.quitar	¿Quitar '{0}' del rol '{1}'?
+ES	rec.frm.titulo	Recuperación de Integridad (Espejo)
+ES	rec.col.id	ID
+ES	rec.col.usuario	Usuario
+ES	rec.col.tipo	Tipo
+ES	rec.col.campo	Campo
+ES	rec.col.actual	Actual
+ES	rec.col.esperado	Esperado (espejo)
+ES	rec.btn.cerrar	Cerrar
+ES	rec.btn.backup	Restaurar Backup...
+ES	rec.btn.asumir	Asumir Pérdida
+ES	rec.btn.reparar	Reparar desde Espejo
+ES	rec.estado.integro	Estado: ÍNTEGRO
+ES	rec.estado.comprometido	Estado: COMPROMETIDO
+ES	rec.dvv.detalle	DVV almacenado: {0}  |  DVV calculado: {1}
+ES	rec.tipo.modificada	Modificada
+ES	rec.tipo.dvh	DVH corrupto
+ES	rec.tipo.insertada	Inserción externa
+ES	rec.tipo.eliminada	Eliminada (falta)
+ES	rec.fila.ausente	(ausente en la tabla actual)
+ES	rec.fila.enespejo	(presente en el espejo)
+ES	rec.err.cargar	Error al diagnosticar: {0}
+ES	rec.conf.reparar.titulo	Confirmar Reparación
+ES	rec.conf.reparar	¿Restaurar la tabla Usuario a los valores legítimos del espejo?\n\nSe revertirán las filas modificadas y se eliminarán las inserciones externas.
+ES	rec.msg.exito.titulo	Éxito
+ES	rec.msg.reparado	Saneamiento completado: se restauraron los datos legítimos del espejo.
+ES	rec.conf.asumir.titulo	Confirmar Asumir Pérdida
+ES	rec.conf.asumir	ATENCIÓN: se aceptarán los datos ACTUALES como legítimos y se recalcularán todos los dígitos verificadores.\n\nSi hubo manipulación, quedará consolidada. ¿Continuar?
+ES	rec.msg.asumido	Dígitos verificadores recalculados sobre los datos actuales.
+ES	rec.backup.seleccionar	Seleccionar Backup para Restaurar
+ES	col.eh.fechaoferta	Ofrecida
+ES	col.eh.dni	DNI
+ES	col.eh.plan	Plan
+ES	col.eh.tipo	Tipo
+ES	col.eh.importe	Importe
+ES	col.eh.precio	Precio
+ES	col.eh.numero	N.º
+ES	col.eh.comprobante	Comprobante
+ES	col.eh.intentos	Intentos
+ES	col.eh.antiguedad	Antigüedad
+ES	col.eh.fechapago	Fecha de pago
+ES	col.eh.situacion	Situación
+ES	col.eh.puntaje	Puntaje
+ES	col.eh.cupo	Cupo
+ES	col.eh.reservasmes	Reservas / mes
+ES	col.eh.fechahora	Fecha y hora
+ES	col.eh.ocupacion	Ocupación
+ES	col.eh.enespera	En espera
+ES	col.eh.lugares	Lugares reservados
+ES	txt.rol	Rol
+ES	txt.vertodos	Ver todos
+ES	txt.nuevousuario	Nuevo usuario
+ES	txt.cambiarrol	Cambiar rol
+ES	txt.verhistorial	Ver historial de cambios
+ES	txt.bak.seleccionar	Seleccionar Copia de Seguridad para Restaurar
+ES	txt.bak.generar	Generar Copia de Seguridad
+ES	txt.bak.restaurarsel	Restaurar seleccionado
+ES	txt.cat.creada	Categoría creada.
+ES	txt.cat.actualizada	Categoría actualizada.
+ES	txt.cat.activada	Categoría activada.
+ES	txt.cat.baja	Categoría dada de baja.
+ES	txt.ciu.creada	Ciudad creada.
+ES	txt.ciu.actualizada	Ciudad actualizada.
+ES	txt.ciu.activada	Ciudad activada.
+ES	txt.ciu.baja	Ciudad dada de baja.
+ES	txt.org.creado	Organizador creado.
+ES	txt.org.actualizado	Organizador actualizado.
+ES	txt.org.activado	Organizador activado.
+ES	txt.org.baja	Organizador dado de baja.
+ES	txt.exp.creada	Experiencia creada correctamente.
+ES	txt.exp.actualizada	Experiencia actualizada.
+ES	txt.exp.premium	Experiencia premium
+ES	txt.exp.edadmin	Edad mínima
+ES	txt.exp.msg.nombre	Ingresá el nombre de la experiencia.
+ES	txt.exp.msg.categoria	Seleccioná una categoría.
+ES	txt.exp.msg.ciudad	Seleccioná una ciudad.
+ES	txt.exp.msg.cupo	El cupo debe ser mayor a 0.
+ES	txt.cli.datospersonales	Datos personales
+ES	txt.cli.dni	DNI (7–8 dígitos)
+ES	txt.cli.fechanac	Fecha de nacimiento
+ES	txt.cli.editar	Editar cliente
+ES	txt.cli.desc	Datos del cliente, su ciudad, plan de suscripción e intereses.
+ES	txt.cli.msg.sel	Seleccioná un cliente.
+ES	txt.cli.plansus	Plan de Suscripción
+ES	txt.cli.gestion	Gestión de Clientes
+ES	txt.cli.seleccionado	Cliente seleccionado
+ES	txt.cli.plancontratar	Plan a contratar
+ES	txt.idi.clave	Clave
+ES	txt.idi.formulario	Formulario
+ES	txt.idi.referencia	Referencia (por defecto)
+ES	txt.idi.texto	Texto / Traducción
+ES	txt.form.importecobrado	Importe cobrado
+ES	txt.perm.estructura	Estructura del sistema
+ES	txt.perm.elegiitem	Elegí un ítem
+ES	txt.perm.quitar	Quitar ítem seleccionado
+ES	txt.login.portal	Portal de Administración
+ES	txt.login.usuario	USUARIO
+ES	txt.login.contrasena	CONTRASEÑA
+ES	txt.contrasena	Contraseña
+ES	txt.res.fechahora	Fecha / hora
+ES	txt.res.lugares	Lugares
+ES	txt.res.nodisponible	No disponible
+ES	txt.bit.auditoria	Auditoría — Bitácoras
+ES	txt.rpt.listo	Listo.
+ES	txt.rpt.exportar	Exportar reporte...
+ES	txt.rpt.comparar	Comparar Jornadas
+ES	txt.rpt.exportarcomp	Exportar comparación...
+ES	txt.rpt.volver	Volver al reporte
+ES	txt.algosaliomal	Algo salió mal
+ES	txt.error.inesperado	Error inesperado
+ES	txt.error.conexion	Error de Conexión
 EN	eh.pln.sim.basecount2	{0} of {1} task(s) with impact improved (≥3 of 5 indicators positive).
+EN	mnu.inicio	Home
+EN	lat.miperfil	My profile
+EN	lat.cerrarsesion	Sign out
+EN	lat.cerrarpantalla	Close screen
+EN	inicio.titulo	Home
+EN	inicio.hola	Hi, {0}!
+EN	inicio.sub	Where do we start? You only see the screens your role allows.
+EN	inicio.otros	More
+EN	inicio.sinaccesos	You don't have any screens enabled. Please contact an Administrator.
+EN	eh.estado.activo	Active
+EN	eh.estado.inactivo	Inactive
+EN	eh.btn.aceptar	OK
+EN	eh.btn.rechazaroferta	Decline offer
+EN	eh.lbl.editar	Edit: 
+EN	eh.conf.baja.titulo	Deactivate
+EN	eh.categoria.msg.nombre	Enter the category name.
+EN	eh.categoria.msg.sel	Select a category from the list.
+EN	eh.categoria.conf.baja	Deactivate the category “{0}”?
+EN	eh.ciudad.msg.nombre	Enter the city name.
+EN	eh.ciudad.msg.sel	Select a city from the list.
+EN	eh.ciudad.conf.baja	Deactivate the city “{0}”?
+EN	eh.organizador.msg.nombre	Enter the organizer name.
+EN	eh.organizador.msg.sel	Select an organizer from the list.
+EN	eh.organizador.conf.baja	Deactivate the organizer “{0}”?
+EN	eh.exp.msg.selestado	Select an experience from the list to change its status.
+EN	eh.exp.msg.usarcancelar	To cancel an experience use “Cancel experience”: it cancels its reservations (with refund) and closes the waiting list.
+EN	eh.exp.msg.selcancelar	Select an experience from the list to cancel it.
+EN	eh.exp.conf.cancelar.titulo	Cancel experience
+EN	eh.exp.conf.cancelar	You are about to cancel “{0}”.\n\n• Active reservations that will be cancelled (plan refunded): {1}\n• Waiting-list customers that will be removed: {2}\n\nThis action cannot be undone. Confirm?
+EN	eh.rpt.err.exportar	Export error
+EN	eh.rpt.err.imprimir	Print error
+EN	eh.cli.dato.dni	ID number
+EN	eh.cli.dato.email	Email
+EN	eh.cli.dato.vence	Expires
+EN	eh.cli.intereses	Interests
+EN	lbl.cli.ciudad	City *
+EN	eh.res.exp.buscar	Search experience
+EN	eh.res.exp.categoria	Category
+EN	eh.res.exp.todascat	All categories
+EN	eh.res.col.categoria	Category
+EN	eh.adminusr.desc	Personal data and role of each user. Passwords are never edited here.
+EN	eh.ver.desc	What changed for each user, who changed it and when. You can restore a previous version.
+EN	eh.bak.acciones	Actions
+EN	eh.idi.tab.idiomas	System languages
+EN	eh.idi.tab.trad	Translations
+EN	eh.pln.estado.0	Pending
+EN	eh.pln.estado.otro	Other
+EN	diag.btn.espejo	Recovery (Mirror)...
+EN	lbl.permisos.modo	Mode:
+EN	rb.permisos.crear	Create
+EN	rb.permisos.editar	Edit / Delete
+EN	lbl.permisos.nombrerol	Role name:
+EN	grp.permisos.crear	Create role
+EN	grp.permisos.editar	Edit role
+EN	grp.permisos.asignar	Assign permission or role
+EN	btn.permisos.crearraiz	Create root role
+EN	btn.permisos.crearsub	Create sub-role
+EN	btn.permisos.editarnom	Rename role
+EN	btn.permisos.asignar	Assign
+EN	lbl.permisos.detalle.vacio	Detail: (no selection)
+EN	lbl.permisos.detalle	Detail: 
+EN	perm.msg.selpadrerol	Select a Role in the tree to create a sub-role.
+EN	perm.ok.subcreado	Sub-role '{0}' created under '{1}'.
+EN	perm.msg.selasignable	Choose a permission or role from the list to assign.
+EN	perm.msg.selquitar	Select an item under a role to remove it.
+EN	perm.conf.quitar	Remove '{0}' from role '{1}'?
+EN	rec.frm.titulo	Integrity Recovery (Mirror)
+EN	rec.col.id	ID
+EN	rec.col.usuario	User
+EN	rec.col.tipo	Type
+EN	rec.col.campo	Field
+EN	rec.col.actual	Current
+EN	rec.col.esperado	Expected (mirror)
+EN	rec.btn.cerrar	Close
+EN	rec.btn.backup	Restore Backup...
+EN	rec.btn.asumir	Accept Loss
+EN	rec.btn.reparar	Repair from Mirror
+EN	rec.estado.integro	Status: INTACT
+EN	rec.estado.comprometido	Status: COMPROMISED
+EN	rec.dvv.detalle	Stored DVV: {0}  |  Calculated DVV: {1}
+EN	rec.tipo.modificada	Modified
+EN	rec.tipo.dvh	Corrupted DVH
+EN	rec.tipo.insertada	External insertion
+EN	rec.tipo.eliminada	Deleted (missing)
+EN	rec.fila.ausente	(missing from the current table)
+EN	rec.fila.enespejo	(present in the mirror)
+EN	rec.err.cargar	Diagnosis error: {0}
+EN	rec.conf.reparar.titulo	Confirm Repair
+EN	rec.conf.reparar	Restore the User table to the legitimate values from the mirror?\n\nModified rows will be reverted and external insertions will be deleted.
+EN	rec.msg.exito.titulo	Success
+EN	rec.msg.reparado	Repair completed: legitimate data restored from the mirror.
+EN	rec.conf.asumir.titulo	Confirm Accept Loss
+EN	rec.conf.asumir	WARNING: the CURRENT data will be accepted as legitimate and all check digits will be recalculated.\n\nIf there was tampering, it will become permanent. Continue?
+EN	rec.msg.asumido	Check digits recalculated over the current data.
+EN	rec.backup.seleccionar	Select Backup to Restore
+EN	col.eh.fechaoferta	Offered
+EN	col.eh.dni	ID number
+EN	col.eh.plan	Plan
+EN	col.eh.tipo	Type
+EN	col.eh.importe	Amount
+EN	col.eh.precio	Price
+EN	col.eh.numero	No.
+EN	col.eh.comprobante	Receipt
+EN	col.eh.intentos	Attempts
+EN	col.eh.antiguedad	Age
+EN	col.eh.fechapago	Payment date
+EN	col.eh.situacion	Status
+EN	col.eh.puntaje	Score
+EN	col.eh.cupo	Spots
+EN	col.eh.reservasmes	Reservations / month
+EN	col.eh.fechahora	Date and time
+EN	col.eh.ocupacion	Occupancy
+EN	col.eh.enespera	Waiting
+EN	col.eh.lugares	Booked spots
+EN	txt.rol	Role
+EN	txt.vertodos	View all
+EN	txt.nuevousuario	New user
+EN	txt.cambiarrol	Change role
+EN	txt.verhistorial	View change history
+EN	txt.bak.seleccionar	Select Backup to Restore
+EN	txt.bak.generar	Create Backup
+EN	txt.bak.restaurarsel	Restore selected
+EN	txt.cat.creada	Category created.
+EN	txt.cat.actualizada	Category updated.
+EN	txt.cat.activada	Category activated.
+EN	txt.cat.baja	Category deactivated.
+EN	txt.ciu.creada	City created.
+EN	txt.ciu.actualizada	City updated.
+EN	txt.ciu.activada	City activated.
+EN	txt.ciu.baja	City deactivated.
+EN	txt.org.creado	Organizer created.
+EN	txt.org.actualizado	Organizer updated.
+EN	txt.org.activado	Organizer activated.
+EN	txt.org.baja	Organizer deactivated.
+EN	txt.exp.creada	Experience created successfully.
+EN	txt.exp.actualizada	Experience updated.
+EN	txt.exp.premium	Premium experience
+EN	txt.exp.edadmin	Minimum age
+EN	txt.exp.msg.nombre	Enter the experience name.
+EN	txt.exp.msg.categoria	Select a category.
+EN	txt.exp.msg.ciudad	Select a city.
+EN	txt.exp.msg.cupo	Capacity must be greater than 0.
+EN	txt.cli.datospersonales	Personal data
+EN	txt.cli.dni	ID number (7–8 digits)
+EN	txt.cli.fechanac	Date of birth
+EN	txt.cli.editar	Edit customer
+EN	txt.cli.desc	Customer data, city, subscription plan and interests.
+EN	txt.cli.msg.sel	Select a customer.
+EN	txt.cli.plansus	Subscription Plan
+EN	txt.cli.gestion	Client Management
+EN	txt.cli.seleccionado	Selected customer
+EN	txt.cli.plancontratar	Plan to subscribe
+EN	txt.idi.clave	Key
+EN	txt.idi.formulario	Form
+EN	txt.idi.referencia	Reference (default)
+EN	txt.idi.texto	Text / Translation
+EN	txt.form.importecobrado	Amount charged
+EN	txt.perm.estructura	System structure
+EN	txt.perm.elegiitem	Choose an item
+EN	txt.perm.quitar	Remove selected item
+EN	txt.login.portal	Administration Portal
+EN	txt.login.usuario	USER
+EN	txt.login.contrasena	PASSWORD
+EN	txt.contrasena	Password
+EN	txt.res.fechahora	Date / time
+EN	txt.res.lugares	Spots
+EN	txt.res.nodisponible	Not available
+EN	txt.bit.auditoria	Audit — Logs
+EN	txt.rpt.listo	Ready.
+EN	txt.rpt.exportar	Export report...
+EN	txt.rpt.comparar	Compare Days
+EN	txt.rpt.exportarcomp	Export comparison...
+EN	txt.rpt.volver	Back to report
+EN	txt.algosaliomal	Something went wrong
+EN	txt.error.inesperado	Unexpected error
+EN	txt.error.conexion	Connection Error
 PT	eh.pln.sim.basecount2	{0} de {1} tarefa(s) com impacto melhoraram (≥3 de 5 indicadores positivos).
+PT	mnu.inicio	Início
+PT	lat.miperfil	Meu perfil
+PT	lat.cerrarsesion	Sair
+PT	lat.cerrarpantalla	Fechar tela
+PT	inicio.titulo	Início
+PT	inicio.hola	Olá, {0}!
+PT	inicio.sub	Por onde começamos? Você só vê as telas liberadas para o seu perfil.
+PT	inicio.otros	Mais
+PT	inicio.sinaccesos	Você não tem telas liberadas. Fale com um Administrador.
+PT	eh.estado.activo	Ativo
+PT	eh.estado.inactivo	Inativo
+PT	eh.btn.aceptar	OK
+PT	eh.btn.rechazaroferta	Recusar oferta
+PT	eh.lbl.editar	Editar: 
+PT	eh.conf.baja.titulo	Desativar
+PT	eh.categoria.msg.nombre	Informe o nome da categoria.
+PT	eh.categoria.msg.sel	Selecione uma categoria da lista.
+PT	eh.categoria.conf.baja	Desativar a categoria «{0}»?
+PT	eh.ciudad.msg.nombre	Informe o nome da cidade.
+PT	eh.ciudad.msg.sel	Selecione uma cidade da lista.
+PT	eh.ciudad.conf.baja	Desativar a cidade «{0}»?
+PT	eh.organizador.msg.nombre	Informe o nome do organizador.
+PT	eh.organizador.msg.sel	Selecione um organizador da lista.
+PT	eh.organizador.conf.baja	Desativar o organizador «{0}»?
+PT	eh.exp.msg.selestado	Selecione uma experiência da lista para alterar o status.
+PT	eh.exp.msg.usarcancelar	Para cancelar uma experiência use «Cancelar experiência»: cancela as reservas (com devolução) e fecha a lista de espera.
+PT	eh.exp.msg.selcancelar	Selecione uma experiência da lista para cancelá-la.
+PT	eh.exp.conf.cancelar.titulo	Cancelar experiência
+PT	eh.exp.conf.cancelar	Você vai cancelar «{0}».\n\n• Reservas ativas que serão canceladas (com devolução do plano): {1}\n• Clientes na lista de espera que serão removidos: {2}\n\nEsta ação não pode ser desfeita. Confirma?
+PT	eh.rpt.err.exportar	Erro ao exportar
+PT	eh.rpt.err.imprimir	Erro ao imprimir
+PT	eh.cli.dato.dni	Documento
+PT	eh.cli.dato.email	E-mail
+PT	eh.cli.dato.vence	Vence
+PT	eh.cli.intereses	Interesses
+PT	lbl.cli.ciudad	Cidade *
+PT	eh.res.exp.buscar	Buscar experiência
+PT	eh.res.exp.categoria	Categoria
+PT	eh.res.exp.todascat	Todas as categorias
+PT	eh.res.col.categoria	Categoria
+PT	eh.adminusr.desc	Dados pessoais e perfil de cada usuário. A senha nunca é editada aqui.
+PT	eh.ver.desc	O que mudou em cada usuário, quem mudou e quando. Você pode restaurar uma versão anterior.
+PT	eh.bak.acciones	Ações
+PT	eh.idi.tab.idiomas	Idiomas do sistema
+PT	eh.idi.tab.trad	Traduções
+PT	eh.pln.estado.0	Pendente
+PT	eh.pln.estado.otro	Outro
+PT	diag.btn.espejo	Recuperação (Espelho)...
+PT	lbl.permisos.modo	Modo:
+PT	rb.permisos.crear	Criar
+PT	rb.permisos.editar	Editar / Excluir
+PT	lbl.permisos.nombrerol	Nome do perfil:
+PT	grp.permisos.crear	Criar perfil
+PT	grp.permisos.editar	Editar perfil
+PT	grp.permisos.asignar	Atribuir permissão ou perfil
+PT	btn.permisos.crearraiz	Criar perfil raiz
+PT	btn.permisos.crearsub	Criar subperfil
+PT	btn.permisos.editarnom	Renomear perfil
+PT	btn.permisos.asignar	Atribuir
+PT	lbl.permisos.detalle.vacio	Detalhe: (sem seleção)
+PT	lbl.permisos.detalle	Detalhe: 
+PT	perm.msg.selpadrerol	Selecione um Perfil na árvore para criar um subperfil.
+PT	perm.ok.subcreado	Subperfil '{0}' criado dentro de '{1}'.
+PT	perm.msg.selasignable	Escolha uma permissão ou perfil da lista para atribuir.
+PT	perm.msg.selquitar	Selecione um item dentro de um perfil para removê-lo.
+PT	perm.conf.quitar	Remover '{0}' do perfil '{1}'?
+PT	rec.frm.titulo	Recuperação de Integridade (Espelho)
+PT	rec.col.id	ID
+PT	rec.col.usuario	Usuário
+PT	rec.col.tipo	Tipo
+PT	rec.col.campo	Campo
+PT	rec.col.actual	Atual
+PT	rec.col.esperado	Esperado (espelho)
+PT	rec.btn.cerrar	Fechar
+PT	rec.btn.backup	Restaurar Backup...
+PT	rec.btn.asumir	Assumir Perda
+PT	rec.btn.reparar	Reparar a partir do Espelho
+PT	rec.estado.integro	Estado: ÍNTEGRO
+PT	rec.estado.comprometido	Estado: COMPROMETIDO
+PT	rec.dvv.detalle	DVV armazenado: {0}  |  DVV calculado: {1}
+PT	rec.tipo.modificada	Modificada
+PT	rec.tipo.dvh	DVH corrompido
+PT	rec.tipo.insertada	Inserção externa
+PT	rec.tipo.eliminada	Excluída (faltando)
+PT	rec.fila.ausente	(ausente na tabela atual)
+PT	rec.fila.enespejo	(presente no espelho)
+PT	rec.err.cargar	Erro ao diagnosticar: {0}
+PT	rec.conf.reparar.titulo	Confirmar Reparação
+PT	rec.conf.reparar	Restaurar a tabela Usuário aos valores legítimos do espelho?\n\nAs linhas modificadas serão revertidas e as inserções externas serão excluídas.
+PT	rec.msg.exito.titulo	Sucesso
+PT	rec.msg.reparado	Saneamento concluído: os dados legítimos do espelho foram restaurados.
+PT	rec.conf.asumir.titulo	Confirmar Assumir Perda
+PT	rec.conf.asumir	ATENÇÃO: os dados ATUAIS serão aceitos como legítimos e todos os dígitos verificadores serão recalculados.\n\nSe houve manipulação, ela ficará consolidada. Continuar?
+PT	rec.msg.asumido	Dígitos verificadores recalculados sobre os dados atuais.
+PT	rec.backup.seleccionar	Selecionar Backup para Restaurar
+PT	col.eh.fechaoferta	Oferecida
+PT	col.eh.dni	Documento
+PT	col.eh.plan	Plano
+PT	col.eh.tipo	Tipo
+PT	col.eh.importe	Valor
+PT	col.eh.precio	Preço
+PT	col.eh.numero	N.º
+PT	col.eh.comprobante	Comprovante
+PT	col.eh.intentos	Tentativas
+PT	col.eh.antiguedad	Antiguidade
+PT	col.eh.fechapago	Data de pagamento
+PT	col.eh.situacion	Situação
+PT	col.eh.puntaje	Pontuação
+PT	col.eh.cupo	Vagas
+PT	col.eh.reservasmes	Reservas / mês
+PT	col.eh.fechahora	Data e hora
+PT	col.eh.ocupacion	Ocupação
+PT	col.eh.enespera	Em espera
+PT	col.eh.lugares	Vagas reservadas
+PT	txt.rol	Perfil
+PT	txt.vertodos	Ver todos
+PT	txt.nuevousuario	Novo usuário
+PT	txt.cambiarrol	Alterar perfil
+PT	txt.verhistorial	Ver histórico de alterações
+PT	txt.bak.seleccionar	Selecionar backup para restaurar
+PT	txt.bak.generar	Gerar backup
+PT	txt.bak.restaurarsel	Restaurar selecionado
+PT	txt.cat.creada	Categoria criada.
+PT	txt.cat.actualizada	Categoria atualizada.
+PT	txt.cat.activada	Categoria ativada.
+PT	txt.cat.baja	Categoria desativada.
+PT	txt.ciu.creada	Cidade criada.
+PT	txt.ciu.actualizada	Cidade atualizada.
+PT	txt.ciu.activada	Cidade ativada.
+PT	txt.ciu.baja	Cidade desativada.
+PT	txt.org.creado	Organizador criado.
+PT	txt.org.actualizado	Organizador atualizado.
+PT	txt.org.activado	Organizador ativado.
+PT	txt.org.baja	Organizador desativado.
+PT	txt.exp.creada	Experiência criada com sucesso.
+PT	txt.exp.actualizada	Experiência atualizada.
+PT	txt.exp.premium	Experiência premium
+PT	txt.exp.edadmin	Idade mínima
+PT	txt.exp.msg.nombre	Informe o nome da experiência.
+PT	txt.exp.msg.categoria	Selecione uma categoria.
+PT	txt.exp.msg.ciudad	Selecione uma cidade.
+PT	txt.exp.msg.cupo	A capacidade deve ser maior que 0.
+PT	txt.cli.datospersonales	Dados pessoais
+PT	txt.cli.dni	Documento (7–8 dígitos)
+PT	txt.cli.fechanac	Data de nascimento
+PT	txt.cli.editar	Editar cliente
+PT	txt.cli.desc	Dados do cliente, cidade, plano de assinatura e interesses.
+PT	txt.cli.msg.sel	Selecione um cliente.
+PT	txt.cli.plansus	Plano de Assinatura
+PT	txt.cli.gestion	Gestão de Clientes
+PT	txt.cli.seleccionado	Cliente selecionado
+PT	txt.cli.plancontratar	Plano a contratar
+PT	txt.idi.clave	Chave
+PT	txt.idi.formulario	Formulário
+PT	txt.idi.referencia	Referência (padrão)
+PT	txt.idi.texto	Texto / Tradução
+PT	txt.form.importecobrado	Valor cobrado
+PT	txt.perm.estructura	Estrutura do sistema
+PT	txt.perm.elegiitem	Escolha um item
+PT	txt.perm.quitar	Remover item selecionado
+PT	txt.login.portal	Portal de Administração
+PT	txt.login.usuario	USUÁRIO
+PT	txt.login.contrasena	SENHA
+PT	txt.contrasena	Senha
+PT	txt.res.fechahora	Data / hora
+PT	txt.res.lugares	Vagas
+PT	txt.res.nodisponible	Indisponível
+PT	txt.bit.auditoria	Auditoria — Logs
+PT	txt.rpt.listo	Pronto.
+PT	txt.rpt.exportar	Exportar relatório...
+PT	txt.rpt.comparar	Comparar Jornadas
+PT	txt.rpt.exportarcomp	Exportar comparação...
+PT	txt.rpt.volver	Voltar ao relatório
+PT	txt.algosaliomal	Algo deu errado
+PT	txt.error.inesperado	Erro inesperado
+PT	txt.error.conexion	Erro de Conexão
 RU	eh.pln.sim.basecount2	{0} из {1} задач(и) с эффектом улучшились (≥3 из 5 показателей положительны).
+RU	mnu.inicio	Главная
+RU	lat.miperfil	Мой профиль
+RU	lat.cerrarsesion	Выйти
+RU	lat.cerrarpantalla	Закрыть экран
+RU	inicio.titulo	Главная
+RU	inicio.hola	Здравствуйте, {0}!
+RU	inicio.sub	С чего начнём? Вы видите только экраны, доступные вашей роли.
+RU	inicio.otros	Ещё
+RU	inicio.sinaccesos	У вас нет доступных экранов. Обратитесь к администратору.
+RU	eh.estado.activo	Активен
+RU	eh.estado.inactivo	Неактивен
+RU	eh.btn.aceptar	ОК
+RU	eh.btn.rechazaroferta	Отклонить предложение
+RU	eh.lbl.editar	Редактировать: 
+RU	eh.conf.baja.titulo	Деактивировать
+RU	eh.categoria.msg.nombre	Введите название категории.
+RU	eh.categoria.msg.sel	Выберите категорию из списка.
+RU	eh.categoria.conf.baja	Деактивировать категорию «{0}»?
+RU	eh.ciudad.msg.nombre	Введите название города.
+RU	eh.ciudad.msg.sel	Выберите город из списка.
+RU	eh.ciudad.conf.baja	Деактивировать город «{0}»?
+RU	eh.organizador.msg.nombre	Введите название организатора.
+RU	eh.organizador.msg.sel	Выберите организатора из списка.
+RU	eh.organizador.conf.baja	Деактивировать организатора «{0}»?
+RU	eh.exp.msg.selestado	Выберите впечатление из списка, чтобы изменить его статус.
+RU	eh.exp.msg.usarcancelar	Чтобы отменить впечатление, используйте «Отменить впечатление»: бронирования отменяются (с возвратом), лист ожидания закрывается.
+RU	eh.exp.msg.selcancelar	Выберите впечатление из списка, чтобы отменить его.
+RU	eh.exp.conf.cancelar.titulo	Отменить впечатление
+RU	eh.exp.conf.cancelar	Вы отменяете «{0}».\n\n• Активные бронирования, которые будут отменены (с возвратом по плану): {1}\n• Клиенты в листе ожидания, которые будут исключены: {2}\n\nЭто действие нельзя отменить. Подтвердить?
+RU	eh.rpt.err.exportar	Ошибка экспорта
+RU	eh.rpt.err.imprimir	Ошибка печати
+RU	eh.cli.dato.dni	Документ
+RU	eh.cli.dato.email	Эл. почта
+RU	eh.cli.dato.vence	Истекает
+RU	eh.cli.intereses	Интересы
+RU	lbl.cli.ciudad	Город *
+RU	eh.res.exp.buscar	Поиск впечатления
+RU	eh.res.exp.categoria	Категория
+RU	eh.res.exp.todascat	Все категории
+RU	eh.res.col.categoria	Категория
+RU	eh.adminusr.desc	Личные данные и роль каждого пользователя. Пароль здесь не редактируется.
+RU	eh.ver.desc	Что изменилось у каждого пользователя, кто и когда это изменил. Можно восстановить предыдущую версию.
+RU	eh.bak.acciones	Действия
+RU	eh.idi.tab.idiomas	Языки системы
+RU	eh.idi.tab.trad	Переводы
+RU	eh.pln.estado.0	В ожидании
+RU	eh.pln.estado.otro	Другое
+RU	diag.btn.espejo	Восстановление (зеркало)...
+RU	lbl.permisos.modo	Режим:
+RU	rb.permisos.crear	Создать
+RU	rb.permisos.editar	Изменить / Удалить
+RU	lbl.permisos.nombrerol	Название роли:
+RU	grp.permisos.crear	Создать роль
+RU	grp.permisos.editar	Изменить роль
+RU	grp.permisos.asignar	Назначить разрешение или роль
+RU	btn.permisos.crearraiz	Создать корневую роль
+RU	btn.permisos.crearsub	Создать подроль
+RU	btn.permisos.editarnom	Переименовать роль
+RU	btn.permisos.asignar	Назначить
+RU	lbl.permisos.detalle.vacio	Подробности: (ничего не выбрано)
+RU	lbl.permisos.detalle	Подробности: 
+RU	perm.msg.selpadrerol	Выберите роль в дереве, чтобы создать подроль.
+RU	perm.ok.subcreado	Подроль «{0}» создана в «{1}».
+RU	perm.msg.selasignable	Выберите разрешение или роль из списка для назначения.
+RU	perm.msg.selquitar	Выберите элемент внутри роли, чтобы удалить его.
+RU	perm.conf.quitar	Удалить «{0}» из роли «{1}»?
+RU	rec.frm.titulo	Восстановление целостности (зеркало)
+RU	rec.col.id	ID
+RU	rec.col.usuario	Пользователь
+RU	rec.col.tipo	Тип
+RU	rec.col.campo	Поле
+RU	rec.col.actual	Текущее
+RU	rec.col.esperado	Ожидаемое (зеркало)
+RU	rec.btn.cerrar	Закрыть
+RU	rec.btn.backup	Восстановить резервную копию...
+RU	rec.btn.asumir	Принять потерю
+RU	rec.btn.reparar	Восстановить из зеркала
+RU	rec.estado.integro	Состояние: ЦЕЛОСТНО
+RU	rec.estado.comprometido	Состояние: НАРУШЕНО
+RU	rec.dvv.detalle	Сохранённый DVV: {0}  |  Вычисленный DVV: {1}
+RU	rec.tipo.modificada	Изменена
+RU	rec.tipo.dvh	Повреждённый DVH
+RU	rec.tipo.insertada	Внешняя вставка
+RU	rec.tipo.eliminada	Удалена (отсутствует)
+RU	rec.fila.ausente	(отсутствует в текущей таблице)
+RU	rec.fila.enespejo	(есть в зеркале)
+RU	rec.err.cargar	Ошибка диагностики: {0}
+RU	rec.conf.reparar.titulo	Подтвердить восстановление
+RU	rec.conf.reparar	Восстановить таблицу пользователей по законным значениям из зеркала?\n\nИзменённые строки будут возвращены, внешние вставки удалены.
+RU	rec.msg.exito.titulo	Успешно
+RU	rec.msg.reparado	Восстановление завершено: законные данные восстановлены из зеркала.
+RU	rec.conf.asumir.titulo	Подтвердить принятие потери
+RU	rec.conf.asumir	ВНИМАНИЕ: ТЕКУЩИЕ данные будут приняты как законные, все контрольные цифры будут пересчитаны.\n\nЕсли было вмешательство, оно закрепится. Продолжить?
+RU	rec.msg.asumido	Контрольные цифры пересчитаны по текущим данным.
+RU	rec.backup.seleccionar	Выберите резервную копию для восстановления
+RU	col.eh.fechaoferta	Предложено
+RU	col.eh.dni	Документ
+RU	col.eh.plan	План
+RU	col.eh.tipo	Тип
+RU	col.eh.importe	Сумма
+RU	col.eh.precio	Цена
+RU	col.eh.numero	№
+RU	col.eh.comprobante	Чек
+RU	col.eh.intentos	Попытки
+RU	col.eh.antiguedad	Давность
+RU	col.eh.fechapago	Дата оплаты
+RU	col.eh.situacion	Ситуация
+RU	col.eh.puntaje	Оценка
+RU	col.eh.cupo	Места
+RU	col.eh.reservasmes	Бронирований / мес.
+RU	col.eh.fechahora	Дата и время
+RU	col.eh.ocupacion	Заполняемость
+RU	col.eh.enespera	В ожидании
+RU	col.eh.lugares	Забронировано мест
+RU	txt.rol	Роль
+RU	txt.vertodos	Показать все
+RU	txt.nuevousuario	Новый пользователь
+RU	txt.cambiarrol	Изменить роль
+RU	txt.verhistorial	История изменений
+RU	txt.bak.seleccionar	Выберите резервную копию для восстановления
+RU	txt.bak.generar	Создать резервную копию
+RU	txt.bak.restaurarsel	Восстановить выбранное
+RU	txt.cat.creada	Категория создана.
+RU	txt.cat.actualizada	Категория обновлена.
+RU	txt.cat.activada	Категория активирована.
+RU	txt.cat.baja	Категория деактивирована.
+RU	txt.ciu.creada	Город создан.
+RU	txt.ciu.actualizada	Город обновлён.
+RU	txt.ciu.activada	Город активирован.
+RU	txt.ciu.baja	Город деактивирован.
+RU	txt.org.creado	Организатор создан.
+RU	txt.org.actualizado	Организатор обновлён.
+RU	txt.org.activado	Организатор активирован.
+RU	txt.org.baja	Организатор деактивирован.
+RU	txt.exp.creada	Впечатление успешно создано.
+RU	txt.exp.actualizada	Впечатление обновлено.
+RU	txt.exp.premium	Премиум-впечатление
+RU	txt.exp.edadmin	Минимальный возраст
+RU	txt.exp.msg.nombre	Введите название впечатления.
+RU	txt.exp.msg.categoria	Выберите категорию.
+RU	txt.exp.msg.ciudad	Выберите город.
+RU	txt.exp.msg.cupo	Вместимость должна быть больше 0.
+RU	txt.cli.datospersonales	Личные данные
+RU	txt.cli.dni	Документ (7–8 цифр)
+RU	txt.cli.fechanac	Дата рождения
+RU	txt.cli.editar	Редактировать клиента
+RU	txt.cli.desc	Данные клиента, город, план подписки и интересы.
+RU	txt.cli.msg.sel	Выберите клиента.
+RU	txt.cli.plansus	План подписки
+RU	txt.cli.gestion	Управление клиентами
+RU	txt.cli.seleccionado	Выбранный клиент
+RU	txt.cli.plancontratar	План для оформления
+RU	txt.idi.clave	Ключ
+RU	txt.idi.formulario	Форма
+RU	txt.idi.referencia	Эталон (по умолчанию)
+RU	txt.idi.texto	Текст / Перевод
+RU	txt.form.importecobrado	Списанная сумма
+RU	txt.perm.estructura	Структура системы
+RU	txt.perm.elegiitem	Выберите элемент
+RU	txt.perm.quitar	Удалить выбранный элемент
+RU	txt.login.portal	Портал администрирования
+RU	txt.login.usuario	ПОЛЬЗОВАТЕЛЬ
+RU	txt.login.contrasena	ПАРОЛЬ
+RU	txt.contrasena	Пароль
+RU	txt.res.fechahora	Дата / время
+RU	txt.res.lugares	Места
+RU	txt.res.nodisponible	Недоступно
+RU	txt.bit.auditoria	Аудит — журналы
+RU	txt.rpt.listo	Готово.
+RU	txt.rpt.exportar	Экспорт отчёта...
+RU	txt.rpt.comparar	Сравнить дни
+RU	txt.rpt.exportarcomp	Экспорт сравнения...
+RU	txt.rpt.volver	Назад к отчёту
+RU	txt.algosaliomal	Что-то пошло не так
+RU	txt.error.inesperado	Непредвиденная ошибка
+RU	txt.error.conexion	Ошибка подключения
+ES	eh.sus.est.activa	Activa
+EN	eh.sus.est.activa	Active
+RU	eh.sus.est.activa	Активна
+PT	eh.sus.est.activa	Ativa
+ES	eh.no	No
+EN	eh.no	No
+RU	eh.no	Нет
+PT	eh.no	Não
+ES	txt.codigo	Código
+EN	txt.codigo	Code
+RU	txt.codigo	Код
+PT	txt.codigo	Código
+ES	eh.exp.estadocambiado	Estado cambiado a «{0}».
+EN	eh.exp.estadocambiado	Status changed to “{0}”.
+RU	eh.exp.estadocambiado	Статус изменён на «{0}».
+PT	eh.exp.estadocambiado	Status alterado para «{0}».
+ES	txt.fid.vip	Cliente VIP
+EN	txt.fid.vip	VIP customer
+RU	txt.fid.vip	VIP-клиент
+PT	txt.fid.vip	Cliente VIP
+ES	txt.fid.frecuente	Cliente frecuente
+EN	txt.fid.frecuente	Frequent customer
+RU	txt.fid.frecuente	Постоянный клиент
+PT	txt.fid.frecuente	Cliente frequente
+ES	txt.fid.ocasional	Cliente ocasional
+EN	txt.fid.ocasional	Occasional customer
+RU	txt.fid.ocasional	Случайный клиент
+PT	txt.fid.ocasional	Cliente ocasional
+ES	txt.fid.nuevo	Cliente nuevo
+EN	txt.fid.nuevo	New customer
+RU	txt.fid.nuevo	Новый клиент
+PT	txt.fid.nuevo	Cliente novo
+ES	err.bll.plan.no_borrador	El plan no está en Borrador.
+EN	err.bll.plan.no_borrador	The plan is not in Draft.
+RU	err.bll.plan.no_borrador	План не в статусе «Черновик».
+PT	err.bll.plan.no_borrador	O plano não está em Rascunho.
+ES	err.bll.plan.no_aprobado	El plan no está Aprobado: no se puede marcar en ejecución.
+EN	err.bll.plan.no_aprobado	The plan is not Approved: it cannot be marked as in progress.
+RU	err.bll.plan.no_aprobado	План не утверждён: его нельзя перевести в выполнение.
+PT	err.bll.plan.no_aprobado	O plano não está Aprovado: não pode ser marcado em execução.
+ES	err.bll.plan.no_enejecucion	El plan no está En ejecución.
+EN	err.bll.plan.no_enejecucion	The plan is not In progress.
+RU	err.bll.plan.no_enejecucion	План не находится в выполнении.
+PT	err.bll.plan.no_enejecucion	O plano não está Em execução.
+ES	inicio.kpi.hoy	Reservas de hoy
+EN	inicio.kpi.hoy	Today's bookings
+RU	inicio.kpi.hoy	Бронирования на сегодня
+PT	inicio.kpi.hoy	Reservas de hoje
+ES	inicio.kpi.hoy.sub	confirmadas
+EN	inicio.kpi.hoy.sub	confirmed
+RU	inicio.kpi.hoy.sub	подтверждены
+PT	inicio.kpi.hoy.sub	confirmadas
+ES	inicio.kpi.asistencia	Pendientes de asistencia
+EN	inicio.kpi.asistencia	Attendance pending
+RU	inicio.kpi.asistencia	Ожидают отметки посещения
+PT	inicio.kpi.asistencia	Presença pendente
+ES	inicio.kpi.asistencia.sub	experiencias ya realizadas
+EN	inicio.kpi.asistencia.sub	experiences already held
+RU	inicio.kpi.asistencia.sub	мероприятия уже прошли
+PT	inicio.kpi.asistencia.sub	experiências já realizadas
+ES	inicio.kpi.ofertas	Ofertas de lista de espera
+EN	inicio.kpi.ofertas	Waitlist offers
+RU	inicio.kpi.ofertas	Предложения из листа ожидания
+PT	inicio.kpi.ofertas	Ofertas da lista de espera
+ES	inicio.kpi.ofertas.sub	vigentes, esperan respuesta
+EN	inicio.kpi.ofertas.sub	active, awaiting reply
+RU	inicio.kpi.ofertas.sub	активны, ждут ответа
+PT	inicio.kpi.ofertas.sub	vigentes, aguardam resposta
+ES	inicio.kpi.formalizar	Para formalizar
+EN	inicio.kpi.formalizar	To formalize
+RU	inicio.kpi.formalizar	К оформлению
+PT	inicio.kpi.formalizar	Para formalizar
+ES	inicio.kpi.formalizar.sub	contrataciones ya cobradas
+EN	inicio.kpi.formalizar.sub	contracts already paid
+RU	inicio.kpi.formalizar.sub	оплаченные договоры
+PT	inicio.kpi.formalizar.sub	contratações já pagas
+ES	eh.res.card.cupo	{0}/{1} lugares
+EN	eh.res.card.cupo	{0}/{1} spots
+RU	eh.res.card.cupo	{0}/{1} мест
+PT	eh.res.card.cupo	{0}/{1} vagas

@@ -46,7 +46,7 @@ namespace GUI
             UI.ConectarEstadoVacio(_grid, "No hay experiencias en el catálogo todavía.\nCreá la primera con «Guardar».", "eh.empty.experiencias");
 
             // ── Tarjeta de edición (derecha) ─────────────────────────────────────
-            var panel = UI.PanelEdicion(430);
+            var panel = UI.PanelEdicion(390);   // 430 dejaba la grilla de 7 columnas muy apretada
 
             _lblFormTitulo = new Label
             {
@@ -98,6 +98,21 @@ namespace GUI
                 UI.Secundario("Cambiar estado","eh.btn.cambiarestado", (s, e) => CambiarEstado()),
                 _btnCancelarExp);
             barra.BackColor = Color.White;
+            // Cuatro acciones no entran en una fila del panel (390 px): pasan a dos filas.
+            // La altura de la barra sigue a las filas que realmente ocupa (2 o 3 según idioma y DPI).
+            if (barra is FlowLayoutPanel fb)
+            {
+                fb.WrapContents = true;
+                void AjustarAlto()
+                {
+                    if (fb.Width <= 0) return;
+                    int alto = fb.GetPreferredSize(new Size(fb.Width, 0)).Height;
+                    if (alto > 0 && Math.Abs(fb.Height - alto) > 1) fb.Height = alto;
+                }
+                fb.SizeChanged += (s, e) => AjustarAlto();
+                fb.ControlAdded += (s, e) => AjustarAlto();
+                Shown += (s, e) => AjustarAlto();
+            }
 
             panel.Controls.Add(_scrollEdicion);    // Fill
             panel.Controls.Add(barra);             // Bottom
@@ -130,11 +145,11 @@ namespace GUI
         {
             switch (e)
             {
-                case BE.EstadoExperiencia.Programada: return "Programada";
-                case BE.EstadoExperiencia.Completa:   return "Completa";
-                case BE.EstadoExperiencia.EnCurso:    return "En curso";
-                case BE.EstadoExperiencia.Finalizada: return "Finalizada";
-                case BE.EstadoExperiencia.Cancelada:  return "Cancelada";
+                case BE.EstadoExperiencia.Programada: return I18n.T("eh.le.expestado.programada", "Programada");
+                case BE.EstadoExperiencia.Completa:   return I18n.T("eh.le.expestado.completa",   "Completa");
+                case BE.EstadoExperiencia.EnCurso:    return I18n.T("eh.le.expestado.encurso",    "En curso");
+                case BE.EstadoExperiencia.Finalizada: return I18n.T("eh.le.expestado.finalizada", "Finalizada");
+                case BE.EstadoExperiencia.Cancelada:  return I18n.T("eh.le.expestado.cancelada",  "Cancelada");
                 default: return e.ToString();
             }
         }
@@ -158,6 +173,13 @@ namespace GUI
         private void FormatearCategoria(object s, DataGridViewCellFormattingEventArgs e)
         {
             if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+            // Estado: etiqueta en el idioma activo (el enum se mostraba siempre en español).
+            if (_grid.Columns[e.ColumnIndex].Name == "Estado" && e.Value is BE.EstadoExperiencia est)
+            {
+                e.Value = EstadoLabel(est);
+                e.FormattingApplied = true;
+                return;
+            }
             if (_grid.Columns[e.ColumnIndex].Name != "NombreCategoria") return;
             var cat = Estilo.Categoria(e.Value?.ToString());
             e.Value = cat.Emoji + "  " + e.Value;
@@ -210,8 +232,8 @@ namespace GUI
 
                 _grid.DataSource = lista;
                 UI.Columnas(_grid,
-                    ("Nombre", 22), ("NombreCategoria", 14), ("NombreCiudad", 12),
-                    ("Fecha", 15), ("HoraInicio", 11), ("CupoDisponible", 9), ("Estado", 17));
+                    ("Nombre", 26), ("NombreCategoria", 18), ("NombreCiudad", 12),
+                    ("Fecha", 13), ("HoraInicio", 9), ("CupoDisponible", 8), ("Estado", 15));
                 // Formato compacto: la fecha sin la hora (venía como DateTime completo) y la hora HH:mm.
                 if (_grid.Columns.Contains("Fecha"))
                 {
@@ -224,7 +246,10 @@ namespace GUI
                     _grid.Columns["HoraInicio"].HeaderText = "Hora";
                 }
                 if (_grid.Columns.Contains("CupoDisponible"))
+                {
                     _grid.Columns["CupoDisponible"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                    _grid.Columns["CupoDisponible"].HeaderText = I18n.T("eh.lbl.cupo", "Cupo");   // título corto
+                }
 
                 if (_lblContador != null)
                     _lblContador.Text = string.Format(I18n.T("eh.lbl.mostrando", "Mostrando {0} de {1}"), lista.Count, _todas.Count);
@@ -252,7 +277,7 @@ namespace GUI
                 _dtpHora.Value  = DateTime.Today + ex.HoraInicio;
                 _numDuracion.Value = Math.Max(1, ex.DuracionMinutos); _numCupo.Value = Math.Max(1, ex.CupoMaximo); _numEdad.Value = ex.EdadMinima;
                 _chkPremium.Checked = ex.Premium; _cboEstado.SelectedItem = ex.Estado;
-                if (_lblFormTitulo != null) _lblFormTitulo.Text = "Editar: " + ex.Nombre;
+                if (_lblFormTitulo != null) _lblFormTitulo.Text = I18n.T("eh.lbl.editar", "Editar: ") + ex.Nombre;
                 ActualizarBotonCancelar(ex);
             }
         }
@@ -312,7 +337,7 @@ namespace GUI
 
         private void CambiarEstado()
         {
-            if (_idSel == 0) { MostrarError("Seleccioná una experiencia del listado para cambiar su estado."); return; }
+            if (_idSel == 0) { MostrarError(I18n.T("eh.exp.msg.selestado", "Seleccioná una experiencia del listado para cambiar su estado.")); return; }
             try
             {
                 var ex = _bll.ObtenerPorId(_idSel);
@@ -322,12 +347,12 @@ namespace GUI
                 // espera). Se redirige a «Cancelar experiencia» para no dejar datos inconsistentes.
                 if (nuevo == BE.EstadoExperiencia.Cancelada)
                 {
-                    MostrarError("Para cancelar una experiencia usá «Cancelar experiencia»: cancela sus reservas (con devolución) y cierra la lista de espera.");
+                    MostrarError(I18n.T("eh.exp.msg.usarcancelar", "Para cancelar una experiencia usá «Cancelar experiencia»: cancela sus reservas (con devolución) y cierra la lista de espera."));
                     return;
                 }
 
                 _bll.CambiarEstado(MODULO, ex, nuevo);
-                MostrarOk($"Estado cambiado a «{nuevo}».");
+                MostrarOk(string.Format(I18n.T("eh.exp.estadocambiado", "Estado cambiado a «{0}»."), EstadoLabel(nuevo)));
                 Cargar();
             }
             catch (Exception ex) { MostrarError(ex); }
@@ -337,17 +362,16 @@ namespace GUI
         // confirmando con el impacto (reservas y personas en lista de espera afectadas).
         private void CancelarExperiencia()
         {
-            if (_idSel == 0) { MostrarError("Seleccioná una experiencia del listado para cancelarla."); return; }
+            if (_idSel == 0) { MostrarError(I18n.T("eh.exp.msg.selcancelar", "Seleccioná una experiencia del listado para cancelarla.")); return; }
             try
             {
                 var ex = _bll.ObtenerPorId(_idSel);
                 var impacto = _bll.ObtenerImpactoCancelacion(_idSel);
 
-                bool confirm = Estilo.Confirmar(this, "Cancelar experiencia",
-                    $"Vas a cancelar «{ex.Nombre}».\n\n" +
-                    $"• Reservas activas que se cancelarán (con devolución del plan): {impacto.ReservasActivas}\n" +
-                    $"• Clientes en lista de espera que se darán de baja: {impacto.EnListaEspera}\n\n" +
-                    "Esta acción no se puede deshacer. ¿Confirmás?");
+                bool confirm = Estilo.Confirmar(this, I18n.T("eh.exp.conf.cancelar.titulo", "Cancelar experiencia"),
+                    string.Format(I18n.T("eh.exp.conf.cancelar",
+                        "Vas a cancelar «{0}».\n\n• Reservas activas que se cancelarán (con devolución del plan): {1}\n• Clientes en lista de espera que se darán de baja: {2}\n\nEsta acción no se puede deshacer. ¿Confirmás?"),
+                        ex.Nombre, impacto.ReservasActivas, impacto.EnListaEspera));
                 if (!confirm) return;
 
                 using (var dlg = new InputDialog("Cancelar experiencia", "Motivo de cancelación:", false))

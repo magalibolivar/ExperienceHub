@@ -107,7 +107,7 @@ namespace GUI
             // Derecha: Intereses
             var derecha = new Panel { Dock = DockStyle.Right, Width = 220, Padding = new Padding(0, 4, UI.GapXL, 0), BackColor = System.Drawing.Color.White };
             _clbIntereses.Dock = DockStyle.Fill; _clbIntereses.BorderStyle = BorderStyle.FixedSingle;
-            var secInt = UI.TituloSeccion("Intereses"); secInt.Dock = DockStyle.Top;
+            var secInt = UI.TituloSeccion(I18n.T("eh.cli.intereses", "Intereses"), "eh.cli.intereses"); secInt.Dock = DockStyle.Top;
             derecha.Controls.Add(_clbIntereses);
             derecha.Controls.Add(secInt);
 
@@ -143,6 +143,8 @@ namespace GUI
             this.AcceptButton = btnGuardar;
             this.CancelButton = btnCancelar;
             Estilo.Aplicar(this);
+            // No hereda de FormBase: se engancha acá la traducción de los textos fijos en español.
+            this.Load += (s, e) => I18n.TraducirPorTexto(this);
             this.ResumeLayout();
         }
 
@@ -150,7 +152,7 @@ namespace GUI
         private void ConstruirSelectorIntereses()
         {
             this.ClientSize = new System.Drawing.Size(620, this.ClientSize.Height);
-            var lbl = new Label { Text = "Intereses", Location = new System.Drawing.Point(392, 40), AutoSize = true };
+            var lbl = new Label { Text = I18n.T("eh.cli.intereses", "Intereses"), Tag = "eh.cli.intereses", Location = new System.Drawing.Point(392, 40), AutoSize = true };
             _clbIntereses = new CheckedListBox
             {
                 Location = new System.Drawing.Point(392, 62),

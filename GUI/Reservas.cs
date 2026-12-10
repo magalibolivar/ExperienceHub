@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Linq;
 using System.Drawing;
 using System.Windows.Forms;
 using Servicios.Multiidioma;
@@ -47,6 +48,10 @@ namespace GUI
         // Paso ① Cliente
         private TextBox _txtBuscarCli;
         private ComboBox _cboMostrar;
+        private TextBox  _txtBuscarExp;          // filtro por nombre / organizador / ciudad (paso ②)
+        private ComboBox _cboCategoriaExp;       // filtro por categoría (paso ②)
+        private bool     _cargandoCategoriasExp; // evita repintar mientras se rellena el combo
+        private List<BE.Experiencia> _expOrdenadas = new List<BE.Experiencia>();
         private DataGridView _gridCli;
         private List<BE.Cliente> _todosClientes = new List<BE.Cliente>();
         private Label _cliNombre, _cliDni, _cliCiudad, _cliEmail, _cliEstadoSus, _cliVence, _cliFidelidad, _cliHabilitado;
@@ -204,11 +209,11 @@ namespace GUI
 
             // Jerarquía: ① nombre (título) → ② datos personales → ③ suscripción → ④ fidelidad → ⑤ veredicto + alerta.
             _cliNombre    = new Label { Dock = DockStyle.Top, Height = 30, Font = Estilo.SemiBold(13f), ForeColor = Estilo.AzulOscuro, AutoEllipsis = true, Text = "—" };
-            _cliDni       = FilaDato("DNI —"); _cliCiudad = FilaDato("Ciudad —"); _cliEmail = FilaDato("Email —");
+            _cliDni       = FilaDato(I18n.T("eh.cli.dato.dni", "DNI") + " —"); _cliCiudad = FilaDato(I18n.T("eh.lbl.ciudad", "Ciudad") + " —"); _cliEmail = FilaDato(I18n.T("eh.cli.dato.email", "Email") + " —");
             var sep1      = new Panel { Dock = DockStyle.Top, Height = 1, Margin = new Padding(0, 6, 0, 6), BackColor = Estilo.Gris200 };
             var tSus      = UI.TituloSeccion("Suscripción", "eh.cli.sec.suscripcion");
             _cliEstadoSus = new Label { Dock = DockStyle.Top, Height = 24, Font = Estilo.Bold(10f), ForeColor = Estilo.Gris700, Text = "—" };
-            _cliVence     = FilaDato("Vence —");
+            _cliVence     = FilaDato(I18n.T("eh.cli.dato.vence", "Vence") + " —");
             _cliFidelidad = FilaDato("");
             var sep2      = new Panel { Dock = DockStyle.Top, Height = 1, Margin = new Padding(0, 6, 0, 6), BackColor = Estilo.Gris200 };
             _cliHabilitado = new Label { Dock = DockStyle.Top, Height = 26, Font = Estilo.Bold(10.5f), ForeColor = Estilo.Gris700, Text = "", TextAlign = ContentAlignment.MiddleLeft };
@@ -248,12 +253,19 @@ namespace GUI
             var cardIzq = Tarjeta(new Padding(0, 0, UI.Gap, 0));
             _gridExp = UI.Grilla();
             _gridExp.SelectionChanged += (s, e) => MostrarExperiencia();
+            ModoTarjetasExperiencias(_gridExp);   // las filas se dibujan como tarjetas (diseño Claude Design)
             UI.ConectarEstadoVacio(_gridExp, "No hay experiencias para ofrecer.", "eh.res.exp.empty");
 
             _numInvitados = new NumericUpDown { Minimum = 0, Maximum = 50, Value = 0 };
             _numInvitados.ValueChanged += (s, e) => { if (!_ajustandoInvitados) RefrescarExperiencias(); };
+            _txtBuscarExp = new TextBox();
+            _txtBuscarExp.TextChanged += (s, e) => PintarExperiencias();
+            _cboCategoriaExp = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
+            _cboCategoriaExp.SelectedIndexChanged += (s, e) => { if (!_cargandoCategoriasExp) PintarExperiencias(); };
             var filtros = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 52, BackColor = Color.White, WrapContents = false, AutoSize = false };
             filtros.Controls.Add(UI.FiltroCampo("Invitados", _numInvitados, 120, "eh.lbl.invitados"));
+            filtros.Controls.Add(UI.FiltroCampo("Buscar experiencia", _txtBuscarExp, 220, "eh.res.exp.buscar"));
+            filtros.Controls.Add(UI.FiltroCampo("Categoría", _cboCategoriaExp, 180, "eh.res.exp.categoria"));
 
             cardIzq.Controls.Add(_gridExp);
             cardIzq.Controls.Add(filtros);
@@ -628,8 +640,9 @@ namespace GUI
                 var txt  = new TextBox { Location = new Point(18, 106), Width = 344, Height = 44, Multiline = true };
                 var btnOk     = UI.Primario("Guardar",  "eh.btn.guardar",  null);
                 var btnCancel = UI.Secundario("Cancelar","eh.btn.cancelar", null);
-                btnOk.DialogResult = DialogResult.OK;      btnOk.Location = new Point(178, 162);
-                btnCancel.DialogResult = DialogResult.Cancel; btnCancel.Location = new Point(288, 162);
+                // Botones de 110 px que entran en el diálogo de 380 (antes «Cancelar» quedaba cortado a la derecha).
+                btnOk.DialogResult = DialogResult.OK;      btnOk.Bounds = new Rectangle(134, 160, 110, 36);
+                btnCancel.DialogResult = DialogResult.Cancel; btnCancel.Bounds = new Rectangle(252, 160, 110, 36);
                 dlg.Controls.AddRange(new Control[] { lblP, num, lblC, txt, btnOk, btnCancel });
                 dlg.AcceptButton = btnOk; dlg.CancelButton = btnCancel;
                 Estilo.Aplicar(dlg);
@@ -737,7 +750,7 @@ namespace GUI
             foreach (var c in lista)
             {
                 var cat = CategoriaCliente(c);
-                t.Rows.Add(c.NombreCompleto, c.DNI, c.NombreCiudad ?? "—", EtiquetaSituacion(cat), c.IdCliente, (int)cat);
+                t.Rows.Add(c.NombreCompleto, UI.EnmascararDni(c.DNI), c.NombreCiudad ?? "—", EtiquetaSituacion(cat), c.IdCliente, (int)cat);
             }
             _gridCli.DataSource = t;
             UI.Columnas(_gridCli, ("Nombre", 32), ("DNI", 18), ("Ciudad", 20), ("Situacion", 30));
@@ -813,7 +826,7 @@ namespace GUI
             if (_clienteSel == null)
             {
                 _cliNombre.Text = I18n.T("eh.nva.cli.ninguno", "Ningún cliente seleccionado"); _cliNombre.ForeColor = Estilo.Gris400;
-                _cliDni.Text = "DNI —"; _cliCiudad.Text = $"{I18n.T("eh.lbl.ciudad", "Ciudad")} —"; _cliEmail.Text = "Email —";
+                _cliDni.Text = I18n.T("eh.cli.dato.dni", "DNI") + " —"; _cliCiudad.Text = $"{I18n.T("eh.lbl.ciudad", "Ciudad")} —"; _cliEmail.Text = I18n.T("eh.cli.dato.email", "Email") + " —";
                 _cliEstadoSus.Text = "—"; _cliEstadoSus.ForeColor = Estilo.Gris700;
                 _cliVence.Text = $"{I18n.T("eh.cli.sus.vence", "Vence")} —"; _cliFidelidad.Text = "";
                 _cliHabilitado.Text = ""; _cliAlerta.Visible = false;
@@ -822,7 +835,7 @@ namespace GUI
 
             // ① Datos personales.
             _cliNombre.Text = _clienteSel.NombreCompleto; _cliNombre.ForeColor = Estilo.AzulOscuro;
-            _cliDni.Text    = $"DNI {_clienteSel.DNI}";
+            _cliDni.Text    = $"DNI {UI.EnmascararDni(_clienteSel.DNI)}";
             _cliCiudad.Text = $"{I18n.T("eh.lbl.ciudad", "Ciudad")}: {_clienteSel.NombreCiudad ?? "—"}";
             _cliEmail.Text  = $"Email: {_clienteSel.Email ?? "—"}";
 
@@ -906,7 +919,6 @@ namespace GUI
             if (_clienteSel == null || _gridExp == null) return;
             try
             {
-                int? sel = _expSel?.IdExperiencia;
                 _experiencias = _bllExp.ObtenerParaReserva();
                 _compat = _bll.EvaluarCompatibilidades(_clienteSel.IdCliente, _experiencias, (int)_numInvitados.Value);
 
@@ -933,18 +945,153 @@ namespace GUI
                     return a.FechaHoraInicio.CompareTo(b.FechaHoraInicio);
                 });
 
+                _expOrdenadas = ordenadas;
+                CargarCategoriasExp();
+                PintarExperiencias();
+            }
+            catch (Exception ex) { MostrarError(ex); }
+        }
+
+        // ── Paso ② como tarjetas ─────────────────────────────────────────────────────────
+        // La grilla sigue siendo la fuente de la selección (filas, DataBoundItem, filtros), pero cada
+        // fila se dibuja como una tarjeta: bloque de fecha · nombre · categoría, hora y ciudad · estado
+        // de compatibilidad y cupo como etiquetas. Así no cambia nada de la lógica de reserva.
+        private const int AltoTarjetaExp = 84;
+
+        private void ModoTarjetasExperiencias(DataGridView g)
+        {
+            void Ajustar()
+            {
+                g.ColumnHeadersVisible = false;
+                g.CellBorderStyle = DataGridViewCellBorderStyle.None;
+                g.RowTemplate.Height = AltoTarjetaExp;
+                foreach (DataGridViewRow r in g.Rows) if (r.Height != AltoTarjetaExp) r.Height = AltoTarjetaExp;
+            }
+            g.DataBindingComplete += (s, e) => Ajustar();
+            g.HandleCreated += (s, e) => Ajustar();
+            // Las celdas no se pintan: la tarjeta entera se dibuja después, sobre la fila.
+            g.CellPainting += (s, e) => { if (e.RowIndex >= 0) e.Handled = true; };
+            g.RowPrePaint += (s, e) => e.PaintParts = DataGridViewPaintParts.None;
+            g.RowPostPaint += PintarTarjetaExperiencia;
+        }
+
+        private static readonly Font FExpNombre = Estilo.SemiBold(10.5f);
+        private static readonly Font FExpDato   = Estilo.Normal(9f);
+        private static readonly Font FExpDia    = Estilo.SemiBold(15f);
+        private static readonly Font FExpDow    = Estilo.Normal(8f);
+        private static readonly Font FExpChip   = Estilo.SemiBold(8.5f);
+
+        private void PintarTarjetaExperiencia(object sender, DataGridViewRowPostPaintEventArgs e)
+        {
+            var g = (DataGridView)sender;
+            if (e.RowIndex < 0 || e.RowIndex >= g.Rows.Count) return;
+            var row = g.Rows[e.RowIndex];
+            if (!(row.DataBoundItem is DataRowView drv) || !drv.Row.Table.Columns.Contains("_Id")) return;
+            var exp = _experiencias.Find(x => x.IdExperiencia == Convert.ToInt32(drv["_Id"]));
+            if (exp == null) return;
+            var estado = drv.Row.Table.Columns.Contains("_Cat") && drv["_Cat"] is int ci ? (BE.EstadoCompatibilidad)ci : BE.EstadoCompatibilidad.Incompatible;
+            bool sel = row.Selected;
+
+            var gr = e.Graphics;
+            int barra = g.Controls.OfType<VScrollBar>().Any(v => v.Visible) ? SystemInformation.VerticalScrollBarWidth : 0;
+            var fila = new Rectangle(e.RowBounds.X, e.RowBounds.Y, g.ClientSize.Width - barra, e.RowBounds.Height);
+            using (var fondo = new SolidBrush(Color.White)) gr.FillRectangle(fondo, fila);
+
+            var r = new Rectangle(fila.X + 2, fila.Y + 4, fila.Width - 6, fila.Height - 8);
+            var modo = gr.SmoothingMode;
+            gr.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            using (var path = Estilo.Redondeado(r, 12))
+            using (var relleno = new SolidBrush(sel ? Estilo.Durazno : Color.White))
+            using (var borde = new Pen(sel ? Estilo.Coral : Estilo.Gris200, sel ? 1.6f : 1f))
+            {
+                gr.FillPath(relleno, path);
+                gr.DrawPath(borde, path);
+            }
+
+            // Bloque de fecha (día de la semana + número).
+            var cultura = CulturaActual();
+            var bloque = new Rectangle(r.X + 10, r.Y + 10, 54, r.Height - 20);
+            TextRenderer.DrawText(gr, exp.FechaHoraInicio.ToString("ddd", cultura).TrimEnd('.').ToUpper(cultura), FExpDow,
+                new Rectangle(bloque.X, bloque.Y + 4, bloque.Width, 16), Estilo.Gris700, TextFormatFlags.HorizontalCenter | TextFormatFlags.NoPrefix);
+            TextRenderer.DrawText(gr, exp.FechaHoraInicio.Day.ToString(), FExpDia,
+                new Rectangle(bloque.X, bloque.Y + 20, bloque.Width, 30), Estilo.AzulOscuro, TextFormatFlags.HorizontalCenter | TextFormatFlags.NoPrefix);
+
+            // Etiquetas a la derecha: estado de compatibilidad y cupo.
+            int x = r.Right - 12;
+            string cupo = string.Format(I18n.T("eh.res.card.cupo", "{0}/{1} lugares"), exp.CupoDisponible, exp.CupoMaximo);
+            x = Chip(gr, cupo, x, r, Estilo.Gris700, Color.FromArgb(0xF3, 0xF4, 0xF6));
+            var c = _compat.ContainsKey(exp.IdExperiencia) ? _compat[exp.IdExperiencia] : null;
+            var colorEstado = ColorCompat(estado);
+            x = Chip(gr, EstadoCompatTexto(c), x, r, colorEstado, Color.FromArgb(28, colorEstado));
+
+            // Nombre y datos.
+            int tx = bloque.Right + 12, tw = Math.Max(40, x - tx - 8);
+            bool sug = _idRecomendado.HasValue && exp.IdExperiencia == _idRecomendado.Value;
+            TextRenderer.DrawText(gr, (sug ? "★ " : "") + exp.Nombre, FExpNombre, new Rectangle(tx, r.Y + 16, tw, 22),
+                Estilo.AzulOscuro, TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
+            var cat = Estilo.Categoria(exp.NombreCategoria);
+            string datos = string.Join("  ·  ", new[] { exp.NombreCategoria, exp.FechaHoraInicio.ToString("HH:mm"), exp.NombreCiudad, exp.NombreOrganizador }
+                                                    .Where(v => !string.IsNullOrWhiteSpace(v)));
+            TextRenderer.DrawText(gr, datos, FExpDato, new Rectangle(tx, r.Y + 42, tw, 20),
+                Estilo.Gris700, TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
+            using (var marca = new SolidBrush(cat.Color)) gr.FillEllipse(marca, tx - 8, r.Y + 49, 5, 5);
+            gr.SmoothingMode = modo;
+        }
+
+        // Dibuja una etiqueta redondeada alineada a la derecha que termina en «derecha»; devuelve su borde izquierdo.
+        private static int Chip(Graphics gr, string texto, int derecha, Rectangle tarjeta, Color fg, Color bg)
+        {
+            if (string.IsNullOrEmpty(texto)) return derecha;
+            var flags = TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding;
+            var med = TextRenderer.MeasureText(gr, texto, FExpChip, Size.Empty, flags);
+            int w = Math.Min(med.Width + 20, 210), h = 24;
+            var r = new Rectangle(derecha - w, tarjeta.Y + (tarjeta.Height - h) / 2, w, h);
+            using (var path = Estilo.Redondeado(r, h / 2))
+            using (var b = new SolidBrush(bg)) gr.FillPath(b, path);
+            TextRenderer.DrawText(gr, texto, FExpChip, r, fg,
+                flags | TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+            return r.Left - 8;
+        }
+
+        private static System.Globalization.CultureInfo CulturaActual()
+        {
+            string cod = (GestorIdioma.IdiomaActual?.Id ?? "ES").Trim().ToUpperInvariant();
+            try
+            {
+                switch (cod)
+                {
+                    case "EN": return new System.Globalization.CultureInfo("en-US");
+                    case "PT": return new System.Globalization.CultureInfo("pt-BR");
+                    case "RU": return new System.Globalization.CultureInfo("ru-RU");
+                }
+            }
+            catch { }
+            return new System.Globalization.CultureInfo("es-AR");
+        }
+
+        // Arma la grilla del paso ② con las experiencias ya evaluadas, aplicando la búsqueda y la
+        // categoría elegidas. No vuelve a consultar la BLL: filtrar es instantáneo mientras se escribe.
+        private void PintarExperiencias()
+        {
+            if (_gridExp == null) return;
+            try
+            {
+                int? sel = _expSel?.IdExperiencia;
                 var t = new DataTable();
                 t.Columns.Add("Experiencia", typeof(string));
+                t.Columns.Add("Categoria", typeof(string));
                 t.Columns.Add("Fecha", typeof(string));
                 t.Columns.Add("Cupo", typeof(string));
                 t.Columns.Add("Estado", typeof(string));
                 t.Columns.Add("_Id", typeof(int));
                 t.Columns.Add("_Cat", typeof(int));
-                foreach (var e in ordenadas)
+                foreach (var e in _expOrdenadas)
                 {
+                    if (!PasaFiltroExp(e)) continue;
                     var c = _compat.ContainsKey(e.IdExperiencia) ? _compat[e.IdExperiencia] : null;
                     bool sug = _idRecomendado.HasValue && e.IdExperiencia == _idRecomendado.Value;
                     t.Rows.Add((sug ? "★ " : "") + e.Nombre,
+                        e.NombreCategoria ?? "—",
                         e.FechaHoraInicio.ToString("dd/MM HH:mm"),
                         $"{e.CupoDisponible}/{e.CupoMaximo}",
                         EstadoCompatTexto(c),
@@ -952,7 +1099,8 @@ namespace GUI
                         c != null ? (int)c.Estado : (int)BE.EstadoCompatibilidad.Incompatible);
                 }
                 _gridExp.DataSource = t;
-                UI.Columnas(_gridExp, ("Experiencia", 34), ("Fecha", 16), ("Cupo", 12), ("Estado", 38));
+                UI.Columnas(_gridExp, ("Experiencia", 30), ("Categoria", 16), ("Fecha", 14), ("Cupo", 10), ("Estado", 30));
+                if (_gridExp.Columns.Contains("Categoria")) _gridExp.Columns["Categoria"].HeaderText = I18n.T("eh.res.col.categoria", "Categoría");
                 if (_gridExp.Columns.Contains("_Id"))  _gridExp.Columns["_Id"].Visible = false;
                 if (_gridExp.Columns.Contains("_Cat")) _gridExp.Columns["_Cat"].Visible = false;
                 ColorearGridExp();
@@ -963,6 +1111,36 @@ namespace GUI
                 MostrarExperiencia();
             }
             catch (Exception ex) { MostrarError(ex); }
+        }
+
+        private bool PasaFiltroExp(BE.Experiencia e)
+        {
+            string cat = _cboCategoriaExp != null && _cboCategoriaExp.SelectedIndex > 0 ? _cboCategoriaExp.SelectedItem as string : null;
+            if (cat != null && !string.Equals(e.NombreCategoria, cat, StringComparison.OrdinalIgnoreCase)) return false;
+            string q = _txtBuscarExp?.Text?.Trim();
+            if (string.IsNullOrEmpty(q)) return true;
+            bool Contiene(string v) => !string.IsNullOrEmpty(v) && v.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0;
+            return Contiene(e.Nombre) || Contiene(e.NombreOrganizador) || Contiene(e.NombreCiudad) || Contiene(e.Ubicacion);
+        }
+
+        // Llena el combo con las categorías presentes en las experiencias ofrecidas, conservando la elegida.
+        private void CargarCategoriasExp()
+        {
+            if (_cboCategoriaExp == null) return;
+            string actual = _cboCategoriaExp.SelectedIndex > 0 ? _cboCategoriaExp.SelectedItem as string : null;
+            var cats = new SortedSet<string>(StringComparer.CurrentCultureIgnoreCase);
+            foreach (var e in _expOrdenadas)
+                if (!string.IsNullOrWhiteSpace(e.NombreCategoria)) cats.Add(e.NombreCategoria);
+            _cargandoCategoriasExp = true;
+            try
+            {
+                _cboCategoriaExp.Items.Clear();
+                _cboCategoriaExp.Items.Add(I18n.T("eh.res.exp.todascat", "Todas las categorías"));
+                foreach (var c in cats) _cboCategoriaExp.Items.Add(c);
+                int idx = actual != null ? _cboCategoriaExp.Items.IndexOf(actual) : -1;
+                _cboCategoriaExp.SelectedIndex = idx > 0 ? idx : 0;
+            }
+            finally { _cargandoCategoriasExp = false; }
         }
 
         // Orden de presentación: disponibles primero; incompatibles al final.
@@ -1139,6 +1317,8 @@ namespace GUI
             if (_numInvitados != null) _numInvitados.Value = 0;
             if (_txtBuscarCli != null) _txtBuscarCli.Text = "";
             if (_cboMostrar != null) _cboMostrar.SelectedIndex = 0;
+            if (_txtBuscarExp != null) _txtBuscarExp.Text = "";
+            if (_cboCategoriaExp != null && _cboCategoriaExp.Items.Count > 0) _cboCategoriaExp.SelectedIndex = 0;
             RecargarClientes();
             Ir(1);
         }

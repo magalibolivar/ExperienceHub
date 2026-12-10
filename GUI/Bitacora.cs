@@ -69,6 +69,20 @@ namespace GUI
             // banner rosa del Designer: se oculta para no duplicar el título.
             panelTop.Visible = false;
 
+            // Botón "Ver" de los últimos N días: el relleno global (12 px por lado) no dejaba lugar al
+            // texto en una caja de 50 px ("View" quedaba "Vi"). Se ensancha hasta el control vecino.
+            foreach (var (btn, vecino) in new[] { (btnUltimosDias, (Control)lblUsuarioId), (btnNegUltimosDias, (Control)lblTipoEvento) })
+            {
+                btn.Padding = new Padding(2, 0, 2, 0);
+                btn.Width = Math.Max(btn.Width, vecino.Left - btn.Left - 6);
+            }
+            // «Limpiar» se cortaba en 80 px: Buscar y Limpiar a 100 px, uno al lado del otro.
+            foreach (var (buscar, limpiar) in new[] { (btnBuscar, btnLimpiar), (btnNegBuscar, btnNegLimpiar) })
+            {
+                buscar.Width = 100; limpiar.Width = 100;
+                limpiar.Left = buscar.Right + 8;
+            }
+
             // ── Grillas con la identidad del sistema (header azul oscuro, no rosa) ──
             Estilo.EstilizarGrid(dgvSistema);
             Estilo.EstilizarGrid(dgvNegocio);
@@ -228,8 +242,9 @@ namespace GUI
             lblBitTitulo.Text    = Tv("frm.bitacora",          "Auditoría — Bitácoras");
             lblBitSubtitulo.Text = Tv("frm.bitacora.subtitulo","Registro de eventos del sistema y operaciones de negocio");
             // Tabs
-            if (t.ContainsKey("tab.sistema")) tabPageSistema.Text = t["tab.sistema"].Texto;
-            if (t.ContainsKey("tab.negocio")) tabPageNegocio.Text = t["tab.negocio"].Texto;
+            // Pestañas sin los emojis viejos (🔐/📦): mismo estilo que el resto de las pestañas.
+            tabPageSistema.Text = UI.SinIcono(t.ContainsKey("tab.sistema") ? t["tab.sistema"].Texto : tabPageSistema.Text);
+            tabPageNegocio.Text = UI.SinIcono(t.ContainsKey("tab.negocio") ? t["tab.negocio"].Texto : tabPageNegocio.Text);
             // Filtros sistema
             Aplicar(lblUltimosSistema,    t);
             Aplicar(lblDiasSistema,       t);

@@ -17,7 +17,8 @@ namespace Tests
     /// paso se verifican directamente los MISMOS guards de BE que ProximaAccion lee
     /// (PuedeAprobar/PuedeEjecutar/PuedeCerrar/PeriodoObservacionCumplido/TieneEvaluacion): si estos
     /// guards están correctos, la franja —que es un wrapper fino sobre ellos— también lo está.
-    /// No se tocó BLL.PlanAccionService ni ninguna regla de negocio para este rediseño.
+    /// 12/2026: MarcarEnEjecucion ahora valida que el plan esté Aprobado (antes cambiaba el estado
+    /// sin validar); el test verifica el rechazo desde Borrador y desde Cerrado.
     /// </summary>
     [TestClass]
     public class PlanAccionFranjaSmokeTests
@@ -71,6 +72,11 @@ namespace Tests
                 Assert.AreEqual(BE.DecisionRecomendacion.Descartada, decB.Decision);
                 Assert.AreEqual("motivo de prueba", decB.MotivoDecision);
 
+                // ── 3a) Un plan en Borrador NO puede pasar a En ejecución salteando la aprobación ──
+                AssertRechaza(() => svc.MarcarEnEjecucion(idPlan), "err.bll.plan.no_aprobado");
+                Assert.AreEqual(BE.EstadoPlanAccion.Borrador, svc.ObtenerPlan(idPlan).Estado,
+                    "El intento rechazado no debe haber cambiado el estado del plan.");
+
                 // ── 3) Aprobar el plan ───────────────────────────────────────────────────────
                 svc.AprobarPlan(idPlan);
                 plan = svc.ObtenerPlan(idPlan);
@@ -104,6 +110,9 @@ namespace Tests
                 svc.CerrarPlan(idPlan);
                 plan = svc.ObtenerPlan(idPlan);
                 Assert.AreEqual(BE.EstadoPlanAccion.Cerrado, plan.Estado);
+                // Un plan Cerrado no puede reabrirse marcándolo en ejecución.
+                AssertRechaza(() => svc.MarcarEnEjecucion(idPlan), "err.bll.plan.no_aprobado");
+                Assert.AreEqual(BE.EstadoPlanAccion.Cerrado, svc.ObtenerPlan(idPlan).Estado);
                 Assert.IsFalse(svc.TieneEvaluacion(idPlan),
                     "Cerrar el plan NO debe registrar el snapshot Después (bug corregido en el diagrama/documentación: eso ocurre recién en EvaluarResultados).");
 
@@ -133,6 +142,19 @@ namespace Tests
                     Exec("DELETE FROM PlanAccion WHERE IdPlanAccion=@p", idPlan);
                 }
                 Seguridad.SessionManager.Logout();
+            }
+        }
+
+        private static void AssertRechaza(Action accion, string clave)
+        {
+            try
+            {
+                accion();
+                Assert.Fail("Se esperaba un rechazo con la clave " + clave + ".");
+            }
+            catch (BE.AppException ex)
+            {
+                Assert.AreEqual(clave, ex.Clave);
             }
         }
 

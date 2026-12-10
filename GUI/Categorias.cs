@@ -97,7 +97,7 @@ namespace GUI
             if (_grid.CurrentRow?.DataBoundItem is BE.Categoria c)
             {
                 _idSel = c.IdCategoria; _txtNombre.Text = c.Nombre; _txtDescripcion.Text = c.Descripcion;
-                if (_lblFormTitulo != null) _lblFormTitulo.Text = "Editar: " + c.Nombre;
+                if (_lblFormTitulo != null) _lblFormTitulo.Text = I18n.T("eh.lbl.editar", "Editar: ") + c.Nombre;
             }
         }
 
@@ -110,7 +110,7 @@ namespace GUI
 
         private void Guardar()
         {
-            if (string.IsNullOrWhiteSpace(_txtNombre.Text)) { MostrarError("Ingresá el nombre de la categoría."); return; }
+            if (string.IsNullOrWhiteSpace(_txtNombre.Text)) { MostrarError(I18n.T("eh.categoria.msg.nombre", "Ingresá el nombre de la categoría.")); return; }
             try
             {
                 var c = new BE.Categoria { IdCategoria = _idSel, Nombre = _txtNombre.Text.Trim(), Descripcion = _txtDescripcion.Text.Trim(), Estado = true };
@@ -123,9 +123,9 @@ namespace GUI
 
         private void CambiarEstado(bool activar)
         {
-            if (_idSel == 0) { MostrarError("Seleccioná una categoría del listado."); return; }
-            if (!activar && !Estilo.Confirmar(this, "Dar de baja",
-                    $"¿Dar de baja la categoría «{_txtNombre.Text}»?")) return;
+            if (_idSel == 0) { MostrarError(I18n.T("eh.categoria.msg.sel", "Seleccioná una categoría del listado.")); return; }
+            if (!activar && !Estilo.Confirmar(this, I18n.T("eh.conf.baja.titulo", "Dar de baja"),
+                    string.Format(I18n.T("eh.categoria.conf.baja", "¿Dar de baja la categoría «{0}»?"), _txtNombre.Text))) return;
             try
             {
                 if (activar) _bll.Activar(MODULO, _idSel); else _bll.Baja(MODULO, _idSel);
