@@ -294,6 +294,7 @@ namespace GUI.Exportacion
                 (Tr("eh.pln.kpi.vencidas", "Ofertas vencidas"), t.OfertasVencidas.ToString()),
                 (Tr("eh.pln.kpi.cancatiempo", "Cancel. a tiempo"), t.CancelacionesATiempo.ToString()),
                 (Tr("eh.pln.kpi.canctardias", "Cancel. tardías"), t.CancelacionesTardias.ToString()),
+                (Tr("eh.pln.kpi.cancporexp", "Cancel. por experiencia cancelada"), t.CanceladasPorExperiencia.ToString()),
                 (Tr("eh.pln.kpi.inasist", "Inasistencias"), t.Inasistencias.ToString()),
                 (Tr("eh.pln.kpi.altas", "Altas"), t.Altas.ToString()),
                 (Tr("eh.pln.kpi.renovaciones", "Renovaciones"), t.Renovaciones.ToString()),

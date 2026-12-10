@@ -57,3 +57,6 @@ Instalador/Salida/
 # Backups del editor drawio
 .$*.drawio.bkp
 *.drawio.BACKUP*
+
+# ── Material de la entrega (carpeta de trabajo, no va al repo) ───────────
+Entrega Gamboa/

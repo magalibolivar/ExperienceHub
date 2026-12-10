@@ -31,6 +31,34 @@ namespace BE
 
         public string MotivoCancelacion { get; set; }
 
+        // ── Origen de la cancelación (PN02/PN03) ──────────────────────────────
+        /// <summary>
+        /// Prefijo con el que se graba el MotivoCancelacion de las reservas canceladas EN CASCADA
+        /// porque el Coordinador canceló la experiencia completa. Permite distinguirlas en los KPIs:
+        /// no son cancelaciones del cliente (ni a tiempo ni tardías). Sin caracteres comodín de LIKE.
+        /// </summary>
+        public const string PrefijoMotivoCancelacionExperiencia = "Cancelación de la experiencia: ";
+
+        /// <summary>Largo máximo de la columna Reserva.MotivoCancelacion (NVARCHAR(300)).</summary>
+        public const int LargoMaximoMotivoCancelacion = 300;
+
+        /// <summary>
+        /// Arma el motivo que se graba en cada reserva cancelada por la cancelación de su experiencia:
+        /// prefijo + motivo del Coordinador, recortado al largo de la columna. Idempotente (si ya
+        /// trae el prefijo no lo repite).
+        /// </summary>
+        public static string MotivoCancelacionPorExperiencia(string motivo)
+        {
+            string m = (motivo ?? "").Trim();
+            if (!EsCancelacionPorExperiencia(m)) m = PrefijoMotivoCancelacionExperiencia + m;
+            return m.Length > LargoMaximoMotivoCancelacion ? m.Substring(0, LargoMaximoMotivoCancelacion) : m;
+        }
+
+        /// <summary>True si el motivo corresponde a una cancelación en cascada por la experiencia.</summary>
+        public static bool EsCancelacionPorExperiencia(string motivoCancelacion)
+            => motivoCancelacion != null &&
+               motivoCancelacion.StartsWith(PrefijoMotivoCancelacionExperiencia, StringComparison.OrdinalIgnoreCase);
+
         /// <summary>Acompañantes incluidos en la reserva (según el plan del cliente).</summary>
         public int CantidadInvitados { get; set; }
 

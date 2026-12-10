@@ -92,6 +92,9 @@ namespace BE
         public int OfertasVencidas    { get; set; }
         public int CancelacionesATiempo { get; set; }
         public int CancelacionesTardias { get; set; }
+        /// <summary>Reservas canceladas en cascada porque se canceló la experiencia (no son
+        /// cancelaciones del cliente: no cuentan ni como a tiempo ni como tardías).</summary>
+        public int CanceladasPorExperiencia { get; set; }
         public int Inasistencias      { get; set; }
         public int Altas              { get; set; }
         public int Renovaciones       { get; set; }

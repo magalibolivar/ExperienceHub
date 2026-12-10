@@ -151,6 +151,9 @@ namespace BLL
             // Reunir las reservas activas y resolver, por cliente, la suscripción a la que se le
             // devuelve el beneficio. Se arma el historial de CANCELAR de cada reserva.
             var activas = dalReserva.ObtenerActivasDeExperiencia(exp.IdExperiencia);
+            // El historial guarda el mismo motivo que queda en la reserva (con el prefijo de origen),
+            // así una reversión de versión (Memento) no pierde la marca de cancelación por experiencia.
+            string motivoReserva = BE.Reserva.MotivoCancelacionPorExperiencia(motivo);
             var payload = new List<(int, int, List<BE.ReservaHistorial>)>();
             foreach (var r in activas)
             {
@@ -164,7 +167,7 @@ namespace BLL
                         $"ADVERTENCIA: al cancelar '{exp.Nombre}' no se devolvió el beneficio de la Reserva #{r.IdReserva} — sin suscripción registrada (previa a PN03).",
                         idReserva: r.IdReserva, idCliente: r.IdCliente);
                 int idOp  = dalHistorial.ObtenerSiguienteIdOperacion(r.IdReserva);
-                payload.Add((r.IdReserva, idSus, ConstruirHistorialCancelacion(r.IdReserva, idOp, r.Estado, motivo.Trim())));
+                payload.Add((r.IdReserva, idSus, ConstruirHistorialCancelacion(r.IdReserva, idOp, r.Estado, motivoReserva)));
             }
 
             dalExp.CancelarEnCascada(exp.IdExperiencia, motivo.Trim(), payload);

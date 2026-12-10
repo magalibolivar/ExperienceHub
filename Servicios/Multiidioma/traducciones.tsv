@@ -5666,6 +5666,10 @@ ES	eh.pln.kpi.canctardias	Cancel. tardías
 EN	eh.pln.kpi.canctardias	Late cancel.
 PT	eh.pln.kpi.canctardias	Cancel. tardias
 RU	eh.pln.kpi.canctardias	Поздние отмены
+ES	eh.pln.kpi.cancporexp	Cancel. por experiencia cancelada
+EN	eh.pln.kpi.cancporexp	Cancel. by cancelled experience
+PT	eh.pln.kpi.cancporexp	Cancel. por experiência cancelada
+RU	eh.pln.kpi.cancporexp	Отменено вместе с мероприятием
 ES	eh.pln.kpi.inasist	Inasistencias
 EN	eh.pln.kpi.inasist	No-shows
 PT	eh.pln.kpi.inasist	Faltas
