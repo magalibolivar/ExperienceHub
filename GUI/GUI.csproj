@@ -80,6 +80,12 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="PermisosGui.cs" />
+    <Compile Include="InicioForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MenuLateral.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="PasoBar.cs">
       <SubType>Component</SubType>
     </Compile>

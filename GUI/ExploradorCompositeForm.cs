@@ -48,7 +48,13 @@ namespace GUI
         public ExploradorCompositeForm()
         {
             ConstruirUI();
-            this.Shown += (s, e) => { try { PreferenciasUI.Aplicar(this); } catch { } };  // Montserrat + prefs
+            // No hereda de FormBase: estilo del sistema + traducción de textos fijos + preferencias.
+            this.Shown += (s, e) =>
+            {
+                try { Estilo.Aplicar(this); } catch { }
+                try { I18n.TraducirPorTexto(this); } catch { }
+                try { PreferenciasUI.Aplicar(this); } catch { }
+            };
         }
 
         // Helper de traducción — obtiene texto con fallback.

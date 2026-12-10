@@ -97,7 +97,7 @@ namespace GUI
             if (_grid.CurrentRow?.DataBoundItem is BE.Ciudad c)
             {
                 _idSel = c.IdCiudad; _txtNombre.Text = c.Nombre; _txtProvincia.Text = c.Provincia;
-                if (_lblFormTitulo != null) _lblFormTitulo.Text = "Editar: " + c.Nombre;
+                if (_lblFormTitulo != null) _lblFormTitulo.Text = I18n.T("eh.lbl.editar", "Editar: ") + c.Nombre;
             }
         }
 
@@ -110,7 +110,7 @@ namespace GUI
 
         private void Guardar()
         {
-            if (string.IsNullOrWhiteSpace(_txtNombre.Text)) { MostrarError("Ingresá el nombre de la ciudad."); return; }
+            if (string.IsNullOrWhiteSpace(_txtNombre.Text)) { MostrarError(I18n.T("eh.ciudad.msg.nombre", "Ingresá el nombre de la ciudad.")); return; }
             try
             {
                 var c = new BE.Ciudad { IdCiudad = _idSel, Nombre = _txtNombre.Text.Trim(), Provincia = _txtProvincia.Text.Trim(), Estado = true };
@@ -123,9 +123,9 @@ namespace GUI
 
         private void CambiarEstado(bool activar)
         {
-            if (_idSel == 0) { MostrarError("Seleccioná una ciudad del listado."); return; }
-            if (!activar && !Estilo.Confirmar(this, "Dar de baja",
-                    $"¿Dar de baja la ciudad «{_txtNombre.Text}»?")) return;
+            if (_idSel == 0) { MostrarError(I18n.T("eh.ciudad.msg.sel", "Seleccioná una ciudad del listado.")); return; }
+            if (!activar && !Estilo.Confirmar(this, I18n.T("eh.conf.baja.titulo", "Dar de baja"),
+                    string.Format(I18n.T("eh.ciudad.conf.baja", "¿Dar de baja la ciudad «{0}»?"), _txtNombre.Text))) return;
             try
             {
                 if (activar) _bll.Activar(MODULO, _idSel); else _bll.Baja(MODULO, _idSel);

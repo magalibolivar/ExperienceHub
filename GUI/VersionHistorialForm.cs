@@ -16,6 +16,55 @@ namespace GUI
         public VersionHistorialForm()
         {
             InitializeComponent();
+            Redisenar();
+        }
+
+        // Rediseño 12/2026 (sin tocar el Designer): encabezado estándar, filtro sobre el lienzo,
+        // grilla en tarjeta y la acción "Restaurar" como botón a la derecha (no una franja roja).
+        private Label _lblDesc;
+        private void Redisenar()
+        {
+            BackColor = Estilo.Lienzo;
+            var enc = UI.Encabezado("Historial de Cambios de Usuarios",
+                "Qué cambió en cada usuario, quién lo cambió y cuándo. Podés restaurar una versión anterior.",
+                null, "eh.ver.desc");
+            foreach (Control c in enc.Controls) if (c is Label l && l != null && _lblDesc == null && l.Font.Size < 12) _lblDesc = l;
+            // El título de la pantalla pasa al encabezado: lblTitulo sigue existiendo (lo traduce Traducir)
+            // pero se muestra el del encabezado.
+            lblTitulo.Visible = false;
+            lblTitulo.TextChanged += (s, e) => { foreach (Control c in enc.Controls) if (c is Label l && l.Font.Size >= 12) l.Text = lblTitulo.Text; };
+
+            pnlTop.BackColor = Estilo.Lienzo;
+            pnlTop.Height = 60;
+            lblUsuario.Location = new System.Drawing.Point(UI.GapXL, 22);
+            lblUsuario.ForeColor = Estilo.Gris700;
+            cboUsuario.Location = new System.Drawing.Point(UI.GapXL + 80, 18);
+            cboUsuario.Width = 260;
+            btnCargar.Location = new System.Drawing.Point(UI.GapXL + 352, 14);
+            btnCargar.Size = new System.Drawing.Size(110, 34);
+            btnCargar.AccessibleDescription = "rol:secundario";
+
+            Controls.Remove(dgv);
+            Controls.Remove(btnRestaurar);
+            Controls.Remove(pnlTop);
+
+            dgv.Dock = DockStyle.Fill;
+            dgv.BorderStyle = BorderStyle.None;
+            var tarjeta = new TarjetaPanel { Dock = DockStyle.Fill, Radio = 10, BackColor = System.Drawing.Color.White, Padding = new Padding(1, 6, 1, 6) };
+            tarjeta.Controls.Add(dgv);
+            var cuerpo = new Panel { Dock = DockStyle.Fill, BackColor = Estilo.Lienzo, Padding = new Padding(UI.GapXL, 0, UI.GapXL, 0) };
+            cuerpo.Controls.Add(tarjeta);
+
+            btnRestaurar.Dock = DockStyle.None;
+            btnRestaurar.AccessibleDescription = "rol:primario";
+            var acciones = UI.BarraAcciones(btnRestaurar);
+            acciones.Padding = new Padding(UI.GapXL, UI.GapL, UI.GapXL, UI.GapL);
+
+            // El último que se agrega se acopla primero: encabezado arriba de todo, después el filtro.
+            Controls.Add(cuerpo);
+            Controls.Add(acciones);
+            Controls.Add(pnlTop);
+            Controls.Add(enc);
         }
 
         // Abre el historial ya filtrado a un usuario concreto (desde Administración de Usuarios).

@@ -124,8 +124,8 @@ namespace GUI
             lnkOlvidaste.Location = new Point(X, 440); lnkOlvidaste.Size = new Size(W, 22);
             lnkOlvidaste.TextAlign = ContentAlignment.MiddleCenter;
             lnkOlvidaste.Font = Estilo.Normal(10f);
-            lnkOlvidaste.LinkColor = Color.FromArgb(47, 111, 191);
-            lnkOlvidaste.ActiveLinkColor = Color.FromArgb(47, 111, 191);
+            lnkOlvidaste.LinkColor = Estilo.CoralTexto;
+            lnkOlvidaste.ActiveLinkColor = Estilo.CoralTexto;
 
             // Link de emergencia (RF-10): oculto; aparece solo si la cuenta queda bloqueada.
             _lnkEmergencia = new LinkLabel
@@ -134,7 +134,7 @@ namespace GUI
                 AutoSize = false, TextAlign = ContentAlignment.MiddleCenter,
                 Location = new Point(X, 510), Size = new Size(W, 18), Visible = false,
                 BackColor = Color.White, Font = Estilo.Normal(8.25f),
-                LinkColor = Estilo.Coral, ActiveLinkColor = Estilo.Coral, Tag = "emg.link"
+                LinkColor = Estilo.CoralTexto, ActiveLinkColor = Estilo.CoralTexto, Tag = "emg.link"
             };
             _lnkEmergencia.LinkClicked += LnkEmergencia_LinkClicked;
             pnlCard.Controls.Add(_lnkEmergencia);
@@ -230,7 +230,7 @@ namespace GUI
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.Clear(Color.White);
             using (var path = BuildRoundedRect(new Rectangle(0, 0, b.Width - 1, b.Height - 1), 10))
-            using (var br = new SolidBrush(_btnHover ? Color.FromArgb(52, 80, 110) : Estilo.AzulOscuro))
+            using (var br = new SolidBrush(_btnHover ? Estilo.CoralAccionHover : Estilo.CoralAccion))   // rediseño: coral accesible
                 g.FillPath(br, path);
 
             string txt = b.Text;

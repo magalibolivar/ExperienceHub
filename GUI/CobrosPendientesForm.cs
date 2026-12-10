@@ -84,8 +84,36 @@ namespace GUI
 
             _btnOk   = UI.Exito  ("Pago aprobado",  "eh.cob.btn.aprobado",  (s, e) => Cobrar(true));
             _btnFail = UI.Peligro("Pago rechazado", "eh.cob.btn.rechazado", (s, e) => Cobrar(false));
-            var barraCobro = UI.BarraAcciones(_btnOk, _btnFail);
+            var barraCobro = (FlowLayoutPanel)UI.BarraAcciones(_btnOk, _btnFail);
             barraCobro.BackColor = Color.White;
+            // Los dos botones se reparten el ancho de la columna: en inglés/portugués/ruso el texto
+            // es más largo y, auto-dimensionados, el segundo quedaba cortado fuera del panel.
+            void repartir()
+            {
+                int disp = barraCobro.ClientSize.Width - barraCobro.Padding.Horizontal - 2;
+                if (disp < 2 * 110) return;
+                int w = (disp - 2 * UI.Gap) / 2;
+                // Si algún texto no entra en media columna, van uno debajo del otro a ancho completo.
+                int necesario = 0;
+                foreach (var b in new[] { _btnOk, _btnFail })
+                    necesario = Math.Max(necesario, TextRenderer.MeasureText(b.Text, b.Font).Width + b.Padding.Horizontal + 16);
+                bool apilar = necesario > w;
+                if (apilar) w = disp;
+                barraCobro.WrapContents = apilar;
+                barraCobro.Height = apilar ? barraCobro.Padding.Vertical + 2 * _btnOk.Height + 8 : 60;
+                foreach (var b in new[] { _btnOk, _btnFail })
+                {
+                    b.AutoSize = false;
+                    b.MinimumSize = new Size(0, b.Height);
+                    b.MaximumSize = new Size(w, 0);
+                    b.Width = w;
+                    b.Margin = apilar ? new Padding(0, 0, 0, 8) : new Padding(UI.Gap, 0, 0, 0);
+                }
+            }
+            barraCobro.Resize += (s, e) => repartir();
+            _btnOk.TextChanged += (s, e) => repartir();
+            _btnFail.TextChanged += (s, e) => repartir();
+            Shown += (s, e) => repartir();
 
             panel.Controls.Add(contenido);
             panel.Controls.Add(barraCobro);

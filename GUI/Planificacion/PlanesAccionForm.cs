@@ -306,7 +306,7 @@ namespace GUI.Planificacion
                 bool s = _sel != null && plan.IdPlanAccion == _sel.IdPlanAccion;
                 card.RellenoColor = s ? Estilo.AzulDeFondo : Color.White;
                 card.BackColor = s ? Estilo.AzulDeFondo : Color.White;
-                card.BordeColor = s ? Estilo.AzulDeSeleccion : Estilo.Gris200;
+                card.BordeColor = s ? Estilo.CoralAccion : Estilo.Gris200;
                 card.BordeGrosor = s ? 2f : 1f;
                 card.Invalidate();
             }
@@ -655,11 +655,20 @@ namespace GUI.Planificacion
             Estilo.EstilizarBoton(btnPdf);   // se arma post-OnLoad: Estilo.Aplicar ya no lo recorre.
             Compacto(btnPdf);
 
-            var fila = new FlowLayoutPanel { Dock = DockStyle.Fill, BackColor = Color.White, FlowDirection = FlowDirection.LeftToRight, WrapContents = false };
-            fila.Controls.Add(new Label { AutoSize = true, Text = "#" + p.IdPlanAccion + " · " + p.Titulo, Font = Estilo.SemiBold(12.5f), ForeColor = Estilo.AzulOscuro, Margin = new Padding(0, 7, 10, 0) });
+            // Rediseño 12/2026: el estado va pegado a "Exportar PDF" y el título se recorta con "…"
+            // (antes el título largo empujaba la etiqueta de estado y quedaba cortada detrás del botón).
+            var fila = new Panel { Dock = DockStyle.Fill, BackColor = Color.White };
+            string tituloCompleto = "#" + p.IdPlanAccion + " · " + p.Titulo;
+            var lblTituloPlan = new Label { Dock = DockStyle.Fill, AutoEllipsis = true, Text = tituloCompleto, Font = Estilo.SemiBold(12.5f),
+                                            ForeColor = Estilo.AzulOscuro, TextAlign = ContentAlignment.MiddleLeft };
+            new ToolTip().SetToolTip(lblTituloPlan, tituloCompleto);
             var pillEstado = T.Pill(T.EstadoPlan(p.Estado), T.ColorEstadoPlan(p.Estado));
-            pillEstado.Margin = new Padding(0, 9, 0, 0);
-            fila.Controls.Add(pillEstado);
+            var hostPill = new Panel { Dock = DockStyle.Right, BackColor = Color.White, Padding = new Padding(8, 9, 10, 0),
+                                       Width = pillEstado.GetPreferredSize(Size.Empty).Width + 18 };
+            pillEstado.Dock = DockStyle.Top;
+            hostPill.Controls.Add(pillEstado);
+            fila.Controls.Add(lblTituloPlan);
+            fila.Controls.Add(hostPill);
 
             var linea = new Panel { Dock = DockStyle.Bottom, Height = 1, BackColor = Estilo.Gris200 };
 

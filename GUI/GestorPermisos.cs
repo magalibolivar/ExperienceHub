@@ -94,15 +94,15 @@ namespace GUI
             _grpEditar.Text      = T("grp.permisos.editar",     "Editar rol");
             _grpAsignar.Text     = T("grp.permisos.asignar",    "Asignar permiso o rol");
 
-            _btnCrearRaiz.Text   = T("btn.permisos.crearraiz",  "➕ Crear rol raíz");
-            _btnCrearSub.Text    = T("btn.permisos.crearsub",   "➕ Crear sub-rol");
-            _btnEditarNombre.Text= T("btn.permisos.editarnom",  "✏ Renombrar rol");
-            _btnEliminarRol.Text = T("btn.permisos.eliminar",   "🗑 Eliminar rol");
-            _btnAsignar.Text     = T("btn.permisos.asignar",    "Asignar ↓");
-            _btnQuitar.Text      = T("btn.permisos.quitar",     "Quitar ítem seleccionado");
-            _btnActualizar.Text  = T("btn.permisos.actualizar", "↻ Actualizar");
-            _btnExplorador.Text  = T("btn.explorador",          "🌳 Ver árbol completo");
-            _btnCerrar.Text      = T("btn.permisos.cerrar",     "Cerrar");
+            _btnCrearRaiz.Text   = UI.SinIcono(T("btn.permisos.crearraiz",  "➕ Crear rol raíz"));
+            _btnCrearSub.Text    = UI.SinIcono(T("btn.permisos.crearsub",   "➕ Crear sub-rol"));
+            _btnEditarNombre.Text= UI.SinIcono(T("btn.permisos.editarnom",  "✏ Renombrar rol"));
+            _btnEliminarRol.Text = UI.SinIcono(T("btn.permisos.eliminar",   "🗑 Eliminar rol"));
+            _btnAsignar.Text     = UI.SinIcono(T("btn.permisos.asignar",    "Asignar ↓"));
+            _btnQuitar.Text      = UI.SinIcono(T("btn.permisos.quitar",     "Quitar ítem seleccionado"));
+            _btnActualizar.Text  = UI.SinIcono(T("btn.permisos.actualizar", "↻ Actualizar"));
+            _btnExplorador.Text  = UI.SinIcono(T("btn.explorador",          "🌳 Ver árbol completo"));
+            _btnCerrar.Text      = UI.SinIcono(T("btn.permisos.cerrar",     "Cerrar"));
 
             if (_tip != null)
                 _tip.SetToolTip(_rbCrear, T("help.permisos.rol",
@@ -153,8 +153,9 @@ namespace GUI
             var nodo = new TreeNode(Etiqueta(comp)) { Tag = comp };
             if (comp is BE.Rol)
             {
+                // Roles en negrita y azul oscuro (el rojo se leía como error/alerta).
                 nodo.NodeFont  = new Font("Segoe UI", 9f, FontStyle.Bold);
-                nodo.ForeColor = Color.FromArgb(255, 107, 107);
+                nodo.ForeColor = Estilo.AzulOscuro;
             }
             if (comp.Id != 0 && vis.Add(comp.Id))
                 foreach (var h in comp.Hijos)
@@ -393,69 +394,67 @@ namespace GUI
             this.BackColor     = Color.White;
             this.Font          = new Font("Segoe UI", 9f);
 
-            // ── Header con degradé de marca ──────────────────────────────────────
-            _panelHeader = new Panel { Dock = DockStyle.Top, Height = 58 };
-            _panelHeader.Paint += (s, pe) =>
-            {
-                using (var br = new LinearGradientBrush(_panelHeader.ClientRectangle,
-                    RosaPrimario, RosaOscuro, LinearGradientMode.Horizontal))
-                    pe.Graphics.FillRectangle(br, _panelHeader.ClientRectangle);
-            };
-            _lblTitulo = new Label { Text = "Perfiles y Permisos", Font = new Font("Segoe UI", 14f, FontStyle.Bold),
-                ForeColor = Color.White, BackColor = Color.Transparent, AutoSize = true, Location = new Point(18, 8) };
-            _lblSubtitulo = new Label { Text = "Gestión de roles (los permisos son un catálogo fijo)", Font = new Font("Segoe UI", 8.5f, FontStyle.Italic),
-                ForeColor = Color.FromArgb(255, 224, 236), BackColor = Color.Transparent, AutoSize = true, Location = new Point(20, 34) };
-            _panelHeader.Controls.Add(_lblTitulo);
-            _panelHeader.Controls.Add(_lblSubtitulo);
+            // ── Encabezado estándar (rediseño 12/2026) ─────────────────────────────
+            _panelHeader = UI.Encabezado("Perfiles y Permisos", "Gestión de roles (los permisos son un catálogo fijo)");
+            _lblTitulo = null; _lblSubtitulo = null;
+            foreach (Control c in _panelHeader.Controls)
+                if (c is Label l)
+                {
+                    if (_lblTitulo == null || l.Font.Size > _lblTitulo.Font.Size) { if (_lblTitulo != null) _lblSubtitulo = _lblTitulo; _lblTitulo = l; }
+                    else _lblSubtitulo = l;
+                }
+            if (_lblSubtitulo == null) _lblSubtitulo = new Label();
+            this.BackColor = Estilo.Lienzo;
 
             _tip = new ToolTip { AutoPopDelay = 30000, InitialDelay = 250, ReshowDelay = 100, ShowAlways = true, IsBalloon = true };
 
             // ── Footer: mensaje (izq) + acciones globales (der) ───────────────────
-            _panelFooter = new Panel { Dock = DockStyle.Bottom, Height = 52, BackColor = PanelClaro };
+            _panelFooter = new Panel { Dock = DockStyle.Bottom, Height = 60, BackColor = Estilo.Lienzo };
             var flAcciones = new FlowLayoutPanel { Dock = DockStyle.Right, FlowDirection = FlowDirection.RightToLeft,
-                WrapContents = false, AutoSize = false, Width = 500, Padding = new Padding(0, 11, 10, 0), BackColor = PanelClaro };
+                WrapContents = false, AutoSize = false, Width = 520, Padding = new Padding(0, 12, UI.GapXL, 0), BackColor = Estilo.Lienzo };
             _btnCerrar = MakeBtn("Cerrar", Point.Empty, 96, EstiloBtn.Neutral);
             _btnCerrar.Margin = new Padding(8, 0, 0, 0); _btnCerrar.Click += (s, e) => this.Close();
             _btnExplorador = MakeBtn("🌳 Ver árbol completo", Point.Empty, 240, EstiloBtn.Light);
             _btnExplorador.Margin = new Padding(8, 0, 0, 0); _btnExplorador.Click += (s, e) => new ExploradorCompositeForm().Show(this);
             _btnActualizar = MakeBtn("↻ Actualizar", Point.Empty, 120, EstiloBtn.Light);
             _btnActualizar.Margin = new Padding(8, 0, 0, 0); _btnActualizar.Click += (s, e) => CargarArbol();
+            _btnCerrar.Visible = false;   // se cierra desde la barra superior
             flAcciones.Controls.Add(_btnCerrar);
             flAcciones.Controls.Add(_btnExplorador);
             flAcciones.Controls.Add(_btnActualizar);
 
             _lblMensaje = new Label { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft,
-                Padding = new Padding(16, 0, 0, 0), Font = new Font("Segoe UI", 8.5f), ForeColor = Color.DimGray };
+                Padding = new Padding(UI.GapXL, 0, 0, 0), Font = Estilo.Normal(8.5f), ForeColor = Estilo.Gris700 };
             _panelFooter.Controls.Add(_lblMensaje);
             _panelFooter.Controls.Add(flAcciones);
 
             // ── Columna izquierda: estructura (TreeView) ───────────────────────────
-            _lblEstructura = SeccionLbl("Estructura del sistema", new Point(16, 70));
-            _tvEstructura = new TreeView { Location = new Point(16, 92), Size = new Size(380, 452),
-                Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left,
-                Font = new Font("Segoe UI", 9f), BorderStyle = BorderStyle.FixedSingle, HideSelection = false };
+            _lblEstructura = SeccionLbl("Estructura del sistema", Point.Empty);
+            _lblEstructura.AutoSize = false; _lblEstructura.Dock = DockStyle.Top; _lblEstructura.Height = 30;
+            _tvEstructura = new TreeView { Dock = DockStyle.Fill, ItemHeight = 24, ShowLines = false,
+                Font = new Font("Segoe UI", 9.5f), BorderStyle = BorderStyle.None, HideSelection = false, ForeColor = Estilo.AzulOscuro };
             _tvEstructura.AfterSelect += Tv_AfterSelect;
 
             // ── Columna central: panel de acciones con modo Crear/Editar ───────────
-            int cx = 420;                          // x de la columna central
-            _lblDetalle = new Label { Location = new Point(cx, 72), AutoSize = false, Size = new Size(340, 20),
-                Font = new Font("Segoe UI", 8.5f, FontStyle.Italic), ForeColor = RosaOscuro,
+            int cx = 20;                           // x dentro de la tarjeta de acciones
+            _lblDetalle = new Label { Location = new Point(cx, 18), AutoSize = false, Size = new Size(340, 20),
+                Font = new Font("Segoe UI", 8.5f, FontStyle.Italic), ForeColor = Estilo.Gris700,
                 Text = "Detalle: (sin selección)" };
 
-            _lblModo = new Label { Text = "Modo:", Location = new Point(cx, 100), AutoSize = true,
-                Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = RosaOscuro };
-            _rbCrear  = new RadioButton { Text = "Crear", Location = new Point(cx + 52, 98), AutoSize = true, Checked = true };
-            _rbEditar = new RadioButton { Text = "Editar / Eliminar", Location = new Point(cx + 120, 98), AutoSize = true };
+            _lblModo = new Label { Text = "Modo:", Location = new Point(cx, 48), AutoSize = true,
+                Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Estilo.AzulOscuro };
+            _rbCrear  = new RadioButton { Text = "Crear", Location = new Point(cx + 56, 46), AutoSize = true, Checked = true };
+            _rbEditar = new RadioButton { Text = "Editar / Eliminar", Location = new Point(cx + 130, 46), AutoSize = true };
             _rbCrear.CheckedChanged  += (s, e) => { if (_rbCrear.Checked)  { _txtNombreRol.Text = ""; ActualizarControles(); } };
             _rbEditar.CheckedChanged += (s, e) => { if (_rbEditar.Checked) ActualizarControles(); };
 
-            _lblNombreRol = new Label { Text = "Nombre del rol:", Location = new Point(cx, 130), AutoSize = true,
-                Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = RosaOscuro };
-            _txtNombreRol = new TextBox { Location = new Point(cx, 152), Size = new Size(340, 24), Font = new Font("Segoe UI", 9f) };
+            _lblNombreRol = new Label { Text = "Nombre del rol:", Location = new Point(cx, 82), AutoSize = true,
+                Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Estilo.AzulOscuro };
+            _txtNombreRol = new TextBox { Location = new Point(cx, 104), Size = new Size(340, 24), Font = new Font("Segoe UI", 9f) };
 
             // Grupo CREAR
-            _grpCrear = new GroupBox { Text = "Crear rol", Location = new Point(cx, 186), Size = new Size(340, 110),
-                Font = new Font("Segoe UI", 8.5f, FontStyle.Bold), ForeColor = RosaOscuro };
+            _grpCrear = new GroupBox { Text = "Crear rol", Location = new Point(cx, 142), Size = new Size(340, 110),
+                Font = new Font("Segoe UI", 8.5f, FontStyle.Bold), ForeColor = Estilo.AzulOscuro };
             _btnCrearRaiz = MakeBtn("➕ Crear rol raíz", new Point(14, 26), 312, EstiloBtn.Primary);
             _btnCrearRaiz.Click += (s, e) => CrearRolRaiz();
             _btnCrearSub  = MakeBtn("➕ Crear sub-rol", new Point(14, 64), 312, EstiloBtn.Light);
@@ -464,15 +463,15 @@ namespace GUI
             _grpCrear.Controls.Add(_btnCrearSub);
 
             // Grupo EDITAR
-            _grpEditar = new GroupBox { Text = "Editar rol", Location = new Point(cx, 186), Size = new Size(340, 300),
-                Font = new Font("Segoe UI", 8.5f, FontStyle.Bold), ForeColor = RosaOscuro, Visible = false };
+            _grpEditar = new GroupBox { Text = "Editar rol", Location = new Point(cx, 142), Size = new Size(340, 300),
+                Font = new Font("Segoe UI", 8.5f, FontStyle.Bold), ForeColor = Estilo.AzulOscuro, Visible = false };
             _btnEditarNombre = MakeBtn("✏ Renombrar rol", new Point(14, 26), 312, EstiloBtn.Light);
             _btnEditarNombre.Click += (s, e) => EditarNombre();
             _btnEliminarRol  = MakeBtn("🗑 Eliminar rol", new Point(14, 62), 312, EstiloBtn.Danger);
             _btnEliminarRol.Click += (s, e) => EliminarRolSel();
 
             _grpAsignar = new GroupBox { Text = "Asignar permiso o rol", Location = new Point(14, 104), Size = new Size(312, 116),
-                Font = new Font("Segoe UI", 8.5f, FontStyle.Bold), ForeColor = RosaOscuro };
+                Font = new Font("Segoe UI", 8.5f, FontStyle.Bold), ForeColor = Estilo.AzulOscuro };
             _lblAsignar = new Label { Text = "Elegí un ítem:", Location = new Point(12, 26), AutoSize = true, Font = new Font("Segoe UI", 8.5f) };
             _cmbAsignables = new ComboBox { Location = new Point(12, 46), Size = new Size(288, 24),
                 DropDownStyle = ComboBoxStyle.DropDownList, Font = new Font("Segoe UI", 9f) };
@@ -490,14 +489,25 @@ namespace GUI
             _grpEditar.Controls.Add(_grpAsignar);
             _grpEditar.Controls.Add(_btnQuitar);
 
-            this.Controls.AddRange(new Control[]
+            var tarjetaArbol = new TarjetaPanel { Dock = DockStyle.Left, Width = 400, Radio = 10, BackColor = Color.White, Padding = new Padding(14, 10, 6, 10) };
+            tarjetaArbol.Controls.Add(_tvEstructura);
+            tarjetaArbol.Controls.Add(_lblEstructura);
+            var separador = new Panel { Dock = DockStyle.Left, Width = UI.GapL, BackColor = Estilo.Lienzo };
+            var tarjetaAcciones = new TarjetaPanel { Dock = DockStyle.Fill, Radio = 10, BackColor = Color.White, AutoScroll = true };
+            tarjetaAcciones.Controls.AddRange(new Control[]
             {
-                _lblEstructura, _tvEstructura,
                 _lblDetalle, _lblModo, _rbCrear, _rbEditar, _lblNombreRol, _txtNombreRol,
                 _grpCrear, _grpEditar
             });
-            this.Controls.Add(_panelFooter);  _panelFooter.BringToFront();
-            this.Controls.Add(_panelHeader);  _panelHeader.BringToFront();
+            var cuerpo = new Panel { Dock = DockStyle.Fill, BackColor = Estilo.Lienzo, Padding = new Padding(UI.GapXL, UI.Gap, UI.GapXL, 0) };
+            cuerpo.Controls.Add(tarjetaAcciones);
+            cuerpo.Controls.Add(separador);
+            cuerpo.Controls.Add(tarjetaArbol);
+
+            // El último que se agrega se acopla primero.
+            this.Controls.Add(cuerpo);
+            this.Controls.Add(_panelFooter);
+            this.Controls.Add(_panelHeader);
 
             ActualizarControles();
         }
@@ -505,26 +515,17 @@ namespace GUI
         // Etiqueta de sección con el estilo de marca.
         private static Label SeccionLbl(string text, Point loc)
             => new Label { Text = text, Location = loc, AutoSize = true,
-                Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = RosaOscuro };
+                Font = Estilo.SemiBold(10.5f), ForeColor = Estilo.AzulOscuro };
 
         private enum EstiloBtn { Primary, Danger, Light, Neutral }
 
-        // Fábrica de botones con la paleta unificada.
+        // Fábrica de botones: el color final lo pone Estilo según el rol (sistema de diseño).
         private static Button MakeBtn(string text, Point loc, int width, EstiloBtn estilo)
         {
-            Color back, fore, borde = Color.Empty; int bsize = 0;
-            switch (estilo)
-            {
-                case EstiloBtn.Primary: back = RosaPrimario; fore = Color.White; break;
-                case EstiloBtn.Danger:  back = Peligro;      fore = Color.White; break;
-                case EstiloBtn.Neutral: back = Neutro;       fore = Color.FromArgb(70, 70, 80); break;
-                default:                back = Color.White;   fore = RosaOscuro; bsize = 1; borde = RosaOscuro; break; // Light
-            }
-            var b = new Button { Text = text, Location = loc, Size = new Size(width, 30), BackColor = back,
-                ForeColor = fore, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 8.5f), Cursor = Cursors.Hand };
-            b.FlatAppearance.BorderSize = bsize;
-            if (bsize > 0) b.FlatAppearance.BorderColor = borde;
-            return b;
+            string rol = estilo == EstiloBtn.Primary ? "rol:primario"
+                       : estilo == EstiloBtn.Danger  ? "rol:peligro" : "rol:secundario";
+            return new Button { Text = UI.SinIcono(text), Location = loc, Size = new Size(width, 34),
+                AccessibleDescription = rol, FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand };
         }
     }
 }

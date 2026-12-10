@@ -104,7 +104,7 @@ namespace GUI
                 _idSel = o.IdOrganizador;
                 _txtNombre.Text = o.Nombre; _txtContacto.Text = o.Contacto;
                 _txtTelefono.Text = o.Telefono; _txtMail.Text = o.Mail;
-                if (_lblFormTitulo != null) _lblFormTitulo.Text = "Editar: " + o.Nombre;
+                if (_lblFormTitulo != null) _lblFormTitulo.Text = I18n.T("eh.lbl.editar", "Editar: ") + o.Nombre;
             }
         }
 
@@ -117,7 +117,7 @@ namespace GUI
 
         private void Guardar()
         {
-            if (string.IsNullOrWhiteSpace(_txtNombre.Text)) { MostrarError("Ingresá el nombre del organizador."); return; }
+            if (string.IsNullOrWhiteSpace(_txtNombre.Text)) { MostrarError(I18n.T("eh.organizador.msg.nombre", "Ingresá el nombre del organizador.")); return; }
             try
             {
                 var o = new BE.Organizador
@@ -134,9 +134,9 @@ namespace GUI
 
         private void CambiarEstado(bool activar)
         {
-            if (_idSel == 0) { MostrarError("Seleccioná un organizador del listado."); return; }
-            if (!activar && !Estilo.Confirmar(this, "Dar de baja",
-                    $"¿Dar de baja al organizador «{_txtNombre.Text}»?")) return;
+            if (_idSel == 0) { MostrarError(I18n.T("eh.organizador.msg.sel", "Seleccioná un organizador del listado.")); return; }
+            if (!activar && !Estilo.Confirmar(this, I18n.T("eh.conf.baja.titulo", "Dar de baja"),
+                    string.Format(I18n.T("eh.organizador.conf.baja", "¿Dar de baja al organizador «{0}»?"), _txtNombre.Text))) return;
             try
             {
                 if (activar) _bll.Activar(MODULO, _idSel); else _bll.Baja(MODULO, _idSel);

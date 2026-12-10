@@ -27,10 +27,113 @@ namespace GUI
         public FormIdiomas()
         {
             InitializeComponent();
+            CrearBotonesIdioma();   // antes del OnLoad: así les llega el estilo global
+            Redisenar();
             this.Controls.Add(UI.Encabezado("Idiomas",
                 "Idiomas y traducciones de la interfaz. El cambio de idioma es dinámico (patrón Observer).",
                 "eh.frm.idiomas", "eh.idi.header.desc"));
         }
+
+        // Rediseño 12/2026 (sin tocar el Designer): fondo lienzo en lugar de rosa, todo acomodado con
+        // Dock (antes había posiciones fijas que se pisaban) y botones en una fila que se auto-dimensiona.
+        private void Redisenar()
+        {
+            var lienzo = Estilo.Lienzo;
+            BackColor = lienzo;
+            panelIdiomas.BackColor = lienzo;
+            panelTrad.BackColor = lienzo;
+            panelBottom.BackColor = lienzo;
+
+            foreach (var lbl in new[] { lblTituloIdiomas, lblTituloTrad, lblTituloControles })
+            {
+                lbl.AutoSize = false; lbl.Dock = DockStyle.Top; lbl.Height = 32;
+                lbl.ForeColor = Estilo.AzulOscuro; lbl.Font = Estilo.SemiBold(11f);
+                lbl.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            }
+
+            // ── Bloque "Idiomas del sistema" ──
+            panelIdiomas.Controls.Clear();
+            panelIdiomas.Height = 196;
+            panelIdiomas.Padding = new Padding(UI.GapXL, UI.Gap, UI.GapXL, 0);
+            dgvIdiomas.Dock = DockStyle.Fill;
+            dgvIdiomas.BorderStyle = BorderStyle.None;
+            var tarjetaIdiomas = new TarjetaPanel { Dock = DockStyle.Fill, Radio = 10, BackColor = System.Drawing.Color.White, Padding = new Padding(1, 6, 1, 6) };
+            tarjetaIdiomas.Controls.Add(dgvIdiomas);
+            var filaBotones = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 52, WrapContents = false,
+                BackColor = lienzo, Padding = new Padding(0, 10, 0, 0) };
+            foreach (var b in new[] { btnActivar, btnDesactivar, _btnNuevoIdioma, _btnRenombrarIdioma })
+            {
+                b.Margin = new Padding(0, 0, UI.Gap, 0);
+                b.BackColor = System.Drawing.Color.White;
+                filaBotones.Controls.Add(b);
+            }
+            _btnNuevoIdioma.AccessibleDescription = "rol:primario";
+            _btnRenombrarIdioma.AccessibleDescription = "rol:secundario";
+            panelBotonesIdioma.Visible = false;
+            panelIdiomas.Controls.Add(tarjetaIdiomas);
+            panelIdiomas.Controls.Add(filaBotones);
+            panelIdiomas.Controls.Add(lblTituloIdiomas);
+
+            // ── Bloque "Traducciones" (izquierda) + "Controles" (derecha) ──
+            panelTrad.Controls.Clear();
+            panelTrad.Padding = new Padding(UI.GapXL, UI.Gap, UI.GapXL, 0);
+            dgvTraducciones.Dock = DockStyle.Fill; dgvTraducciones.BorderStyle = BorderStyle.None;
+            dgvControles.Dock = DockStyle.Fill;    dgvControles.BorderStyle = BorderStyle.None;
+
+            var tarjetaTrad = new TarjetaPanel { Dock = DockStyle.Fill, Radio = 10, BackColor = System.Drawing.Color.White, Padding = new Padding(1, 6, 1, 6) };
+            tarjetaTrad.Controls.Add(dgvTraducciones);
+            // "Guardar cambios" va en la fila del título (no en una franja aparte): deja más alto a la grilla.
+            btnGuardar.Anchor = AnchorStyles.None;
+            btnGuardar.Dock = DockStyle.Right;
+            btnGuardar.Width = 170;
+            btnGuardar.AccessibleDescription = "rol:primario";
+            var filaTitulo = new Panel { Dock = DockStyle.Top, Height = 40, BackColor = lienzo, Padding = new Padding(0, 2, 0, 4) };
+            lblTituloTrad.Dock = DockStyle.Fill;
+            filaTitulo.Controls.Add(lblTituloTrad);
+            filaTitulo.Controls.Add(btnGuardar);
+            var izq = new Panel { Dock = DockStyle.Fill, BackColor = lienzo };
+            izq.Controls.Add(tarjetaTrad);
+            izq.Controls.Add(filaTitulo);
+
+            var tarjetaCtl = new TarjetaPanel { Dock = DockStyle.Fill, Radio = 10, BackColor = System.Drawing.Color.White, Padding = new Padding(1, 6, 1, 6) };
+            tarjetaCtl.Controls.Add(dgvControles);
+            var der = new Panel { Dock = DockStyle.Right, Width = 300, BackColor = lienzo };
+            der.Controls.Add(tarjetaCtl);
+            lblTituloControles.Height = 40;
+            der.Controls.Add(lblTituloControles);
+            var sep = new Panel { Dock = DockStyle.Right, Width = UI.GapL, BackColor = lienzo };
+
+            panelTrad.Padding = new Padding(UI.GapXL, UI.Gap, UI.GapXL, UI.Gap);
+            panelTrad.Controls.Add(izq);
+            panelTrad.Controls.Add(sep);
+            panelTrad.Controls.Add(der);
+
+            // ── Pestañas: cada bloque usa todo el alto (con los dos apilados, en pantallas chicas las
+            // grillas de traducciones quedaban de dos filas). ──
+            Controls.Remove(panelIdiomas);
+            Controls.Remove(panelTrad);
+            panelIdiomas.Dock = DockStyle.Fill;
+            panelTrad.Dock = DockStyle.Fill;
+            panelIdiomas.Padding = new Padding(0, UI.Gap, 0, 0);
+            panelTrad.Padding = new Padding(0, UI.Gap, 0, UI.Gap);
+            _tabIdiomas = new TabPage(I18n.T("eh.idi.tab.idiomas", "Idiomas del sistema")) { BackColor = lienzo, UseVisualStyleBackColor = false };
+            _tabTraducciones = new TabPage(I18n.T("eh.idi.tab.trad", "Traducciones")) { BackColor = lienzo, UseVisualStyleBackColor = false };
+            _tabIdiomas.Controls.Add(panelIdiomas);
+            lblTituloIdiomas.Visible = false;   // la pestaña ya dice "Idiomas del sistema"
+            _tabTraducciones.Controls.Add(panelTrad);
+            _tabs = new TabControl { Dock = DockStyle.Fill };
+            _tabs.TabPages.Add(_tabIdiomas);
+            _tabs.TabPages.Add(_tabTraducciones);
+            // Doble clic en un idioma: pasa directo a sus traducciones.
+            dgvIdiomas.CellDoubleClick += (s, e) => { if (e.RowIndex >= 0) _tabs.SelectedTab = _tabTraducciones; };
+            var hostTabs = new Panel { Dock = DockStyle.Fill, BackColor = lienzo, Padding = new Padding(UI.GapXL, UI.Gap, UI.GapXL, 0) };
+            hostTabs.Controls.Add(_tabs);
+            Controls.Add(hostTabs);
+            hostTabs.BringToFront();   // Fill: se acopla último, después del pie y del encabezado
+        }
+
+        private TabControl _tabs;
+        private TabPage _tabIdiomas, _tabTraducciones;
 
         // Helper de traducción reutilizable (idioma activo).
         private string Tx(string key, string fallback)
@@ -45,7 +148,6 @@ namespace GUI
             GestorIdioma.SuscribirObservador(this);
             Traducir(GestorIdioma.IdiomaActual);
             ConfigurarGrillas();
-            CrearBotonesIdioma();
             CargarIdiomas();
             CargarControles();
         }
@@ -59,26 +161,20 @@ namespace GUI
             //   Activar(0) · Desactivar(140) · Nuevo idioma(280) · Renombrar(420)
             _btnNuevoIdioma = new Button
             {
-                Text = Tx("btn.idiomas.nuevo", "➕ Nuevo idioma"), Location = new System.Drawing.Point(280, 4),
-                Size = new System.Drawing.Size(130, 28), FlatStyle = FlatStyle.Flat,
-                BackColor = System.Drawing.Color.FromArgb(255, 140, 66), ForeColor = System.Drawing.Color.White,
-                Cursor = Cursors.Hand
+                Text = UI.SinIcono(Tx("btn.idiomas.nuevo", "Nuevo idioma")), Size = new System.Drawing.Size(130, 34),
+                FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand
             };
             _btnNuevoIdioma.FlatAppearance.BorderSize = 0;
             _btnNuevoIdioma.Click += BtnNuevoIdioma_Click;
 
             _btnRenombrarIdioma = new Button
             {
-                Text = Tx("btn.idiomas.renombrar", "✏ Renombrar"), Location = new System.Drawing.Point(420, 4),
-                Size = new System.Drawing.Size(120, 28), FlatStyle = FlatStyle.Flat,
-                BackColor = System.Drawing.Color.FromArgb(255, 107, 107), ForeColor = System.Drawing.Color.White,
-                Cursor = Cursors.Hand
+                Text = UI.SinIcono(Tx("btn.idiomas.renombrar", "Renombrar")), Size = new System.Drawing.Size(120, 34),
+                FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand
             };
             _btnRenombrarIdioma.FlatAppearance.BorderSize = 0;
             _btnRenombrarIdioma.Click += BtnRenombrarIdioma_Click;
 
-            this.panelBotonesIdioma.Controls.Add(_btnNuevoIdioma);
-            this.panelBotonesIdioma.Controls.Add(_btnRenombrarIdioma);
         }
 
         private void BtnNuevoIdioma_Click(object sender, EventArgs e)
@@ -129,22 +225,9 @@ namespace GUI
         // Mini cuadro de entrada de texto (sin dependencias externas).
         private static string Pedir(string titulo, string prompt)
         {
-            var tr = Traductor.ObtenerTraducciones(GestorIdioma.IdiomaActual);
-            string txtOk = tr.ContainsKey("btn.aceptar")  ? tr["btn.aceptar"].Texto  : "Aceptar";
-            string txtCa = tr.ContainsKey("btn.cancelar") ? tr["btn.cancelar"].Texto : "Cancelar";
-            using (var f = new Form())
-            {
-                f.Text = titulo; f.Size = new System.Drawing.Size(420, 160);
-                f.StartPosition = FormStartPosition.CenterParent;
-                f.FormBorderStyle = FormBorderStyle.FixedDialog; f.MinimizeBox = false; f.MaximizeBox = false;
-                var lbl = new Label { Text = prompt, Location = new System.Drawing.Point(12, 15), AutoSize = true };
-                var txt = new TextBox { Location = new System.Drawing.Point(15, 45), Size = new System.Drawing.Size(380, 24) };
-                var ok = new Button { Text = txtOk, DialogResult = DialogResult.OK, Location = new System.Drawing.Point(225, 80), Size = new System.Drawing.Size(80, 30) };
-                var ca = new Button { Text = txtCa, DialogResult = DialogResult.Cancel, Location = new System.Drawing.Point(315, 80), Size = new System.Drawing.Size(80, 30) };
-                f.Controls.AddRange(new Control[] { lbl, txt, ok, ca });
-                f.AcceptButton = ok; f.CancelButton = ca;
-                return f.ShowDialog() == DialogResult.OK ? txt.Text : null;
-            }
+            // Cuadro de entrada del sistema (InputDialog): mismo estilo y traducción que el resto.
+            using (var f = new InputDialog(titulo, prompt, false))
+                return f.ShowDialog() == DialogResult.OK ? f.InputText : null;
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
@@ -166,12 +249,12 @@ namespace GUI
             lblTituloIdiomas.Text   = T("lbl.idiomas.titulo",     "Idiomas del sistema");
             lblTituloTrad.Text      = T("lbl.idiomas.trad",       "Traducciones del idioma seleccionado");
             lblTituloControles.Text = T("lbl.idiomas.controles",  "Controles traducibles");
-            btnActivar.Text         = T("btn.idiomas.activar",    "✔ Activar");
-            btnDesactivar.Text      = T("btn.idiomas.desactivar", "✕ Desactivar");
-            btnGuardar.Text         = T("btn.idiomas.guardar",    "💾 Guardar cambios");
+            btnActivar.Text         = UI.SinIcono(T("btn.idiomas.activar",    "✔ Activar"));
+            btnDesactivar.Text      = UI.SinIcono(T("btn.idiomas.desactivar", "✕ Desactivar"));
+            btnGuardar.Text         = UI.SinIcono(T("btn.idiomas.guardar",    "💾 Guardar cambios"));
             // Botones creados por código (pueden no existir aún en el primer Traducir de OnLoad).
-            if (_btnNuevoIdioma     != null) _btnNuevoIdioma.Text     = T("btn.idiomas.nuevo",     "➕ Nuevo idioma");
-            if (_btnRenombrarIdioma != null) _btnRenombrarIdioma.Text = T("btn.idiomas.renombrar", "✏ Renombrar");
+            if (_btnNuevoIdioma     != null) _btnNuevoIdioma.Text     = UI.SinIcono(T("btn.idiomas.nuevo",     "➕ Nuevo idioma"));
+            if (_btnRenombrarIdioma != null) _btnRenombrarIdioma.Text = UI.SinIcono(T("btn.idiomas.renombrar", "✏ Renombrar"));
         }
 
         // ── Configuración inicial de grillas ─────────────────────────────────
@@ -262,8 +345,8 @@ namespace GUI
                         idm.IdIdioma,
                         idm.Codigo,
                         idm.Nombre,
-                        idm.Activo   ? "Sí" : "No",
-                        idm.EsDefault? "Sí" : "No");
+                        idm.Activo   ? Tx("eh.si", "Sí") : Tx("eh.no", "No"),
+                        idm.EsDefault? Tx("eh.si", "Sí") : Tx("eh.no", "No"));
 
                 dgvIdiomas.SelectionChanged += DgvIdiomas_SelectionChanged;
 

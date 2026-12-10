@@ -248,8 +248,9 @@ namespace GUI.Planificacion
             for (int i = 0; i < chips.Length; i++)
             {
                 bool sel = i == activo;
-                chips[i].BackColor = sel ? Estilo.AzulDeSeleccion : Estilo.Gris100;
-                chips[i].ForeColor = sel ? Color.White : Estilo.Gris700;
+                // Rediseño 12/2026: misma selección que el menú lateral (durazno + texto coral).
+                chips[i].BackColor = sel ? Estilo.Durazno : Color.White;
+                chips[i].ForeColor = sel ? Estilo.CoralTexto : Estilo.Gris700;
                 chips[i].Font = sel ? Estilo.SemiBold(9.5f) : Estilo.Normal(9.5f);
             }
         }

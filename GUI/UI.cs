@@ -27,6 +27,47 @@ namespace GUI
         /// <paramref name="contextoAyuda"/>, agrega un botón "?" que abre la ayuda contextual de la
         /// pantalla (<see cref="Ayuda.AyudaDialog"/>) — ver <see cref="Ayuda.AyudaContenido"/> para los
         /// contextos registrados.</summary>
+        /// <summary>
+        /// Saca el ícono/emoji del comienzo de un texto ("🔍 Buscar" → "Buscar"). Los textos de botones
+        /// guardados en la tabla de traducciones traen emojis que en Windows se ven como cajas o
+        /// monocromos y no siguen el sistema de diseño.
+        /// </summary>
+        public static string SinIcono(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return s ?? "";
+            int i = 0;
+            while (i < s.Length && !char.IsLetterOrDigit(s[i]) && s[i] != '¿' && s[i] != '¡' && s[i] != '(' && s[i] != '$') i++;
+            return i > 0 && i < s.Length ? s.Substring(i) : s;
+        }
+
+        /// <summary>
+        /// Botón circular "?" de ayuda contextual. Es un Label (no un Button) para que el estilo global
+        /// de botones no le agregue relleno: con eso el "?" quedaba fuera de la vista y se veía vacío.
+        /// </summary>
+        public static Label BotonAyuda(Point ubicacion)
+        {
+            var l = new Label
+            {
+                Text = "?", Size = new Size(28, 28), Location = ubicacion, AutoSize = false,
+                TextAlign = ContentAlignment.MiddleCenter, Font = Estilo.SemiBold(10f),
+                ForeColor = Estilo.CoralTexto, BackColor = Color.Transparent, Cursor = Cursors.Hand,
+                AccessibleName = "Ayuda", AccessibleRole = AccessibleRole.PushButton
+            };
+            l.Paint += (s, e) =>
+            {
+                e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                var r = new Rectangle(0, 0, l.Width - 1, l.Height - 1);
+                using (var b = new SolidBrush(Estilo.Durazno)) e.Graphics.FillEllipse(b, r);
+                using (var pen = new Pen(Estilo.CoralAccion)) e.Graphics.DrawEllipse(pen, r);
+                TextRenderer.DrawText(e.Graphics, "?", l.Font, r, Estilo.CoralTexto,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+            };
+            return l;
+        }
+
+        /// <summary>Name del panel de encabezado (para detectarlo desde afuera).</summary>
+        public const string NombreEncabezado = "ehEncabezado";
+
         public static Panel Encabezado(string titulo, string descripcion, string tagTitulo = null, string tagDesc = null, string contextoAyuda = null)
         {
             var p = new Panel { Dock = DockStyle.Top, Height = string.IsNullOrEmpty(descripcion) ? 58 : 76,
@@ -42,22 +83,28 @@ namespace GUI
             if (!string.IsNullOrEmpty(descripcion)) p.Controls.Add(lblSub);
             p.Controls.Add(lblTit);
             p.Controls.Add(linea);
+            p.Name = NombreEncabezado;   // la barra superior del Menú lo detecta para no repetir el título
+
+            // Altos según la fuente REAL (preferencias de tamaño / escalado): con altos fijos el título
+            // grande pisaba la descripción.
+            bool conSub = !string.IsNullOrEmpty(descripcion);
+            EventHandler recalcular = (s, e) =>
+            {
+                lblTit.Height = TextRenderer.MeasureText("ÁgÑy", lblTit.Font).Height + 6;
+                lblSub.Height = TextRenderer.MeasureText("ÁgÑy", lblSub.Font).Height + 2;
+                p.Height = p.Padding.Vertical + lblTit.Height + (conSub ? lblSub.Height + 4 : 0) + 1;
+            };
+            lblTit.FontChanged += recalcular;
+            lblSub.FontChanged += recalcular;
+            recalcular(null, EventArgs.Empty);
 
             if (!string.IsNullOrEmpty(contextoAyuda))
             {
                 // Posicionado por Anchor (no Dock): el encabezado ya reparte casi toda su altura
                 // entre título/descripción/línea, así que un panel Dock=Right quedaría aplastado.
                 const int ladoBtn = 28;
-                var btnAyuda = new Button
-                {
-                    Text = "?", Size = new Size(ladoBtn, ladoBtn),
-                    Location = new Point(p.Width - GapXL - ladoBtn, string.IsNullOrEmpty(descripcion) ? 14 : 20),
-                    Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                    Font = Estilo.SemiBold(10f), ForeColor = Estilo.Coral, BackColor = Estilo.BlancoCalido,
-                    FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand, TabStop = false
-                };
-                btnAyuda.FlatAppearance.BorderColor = Estilo.Coral;
-                btnAyuda.FlatAppearance.BorderSize = 1;
+                var btnAyuda = BotonAyuda(new Point(p.Width - GapXL - ladoBtn, string.IsNullOrEmpty(descripcion) ? 14 : 20));
+                btnAyuda.Anchor = AnchorStyles.Top | AnchorStyles.Right;
                 string ctx = contextoAyuda;
                 btnAyuda.Click += (s, e) => Ayuda.AyudaDialog.Mostrar(btnAyuda.FindForm(), ctx);
                 p.Controls.Add(btnAyuda);
@@ -351,7 +398,7 @@ namespace GUI
             where TEnum : struct, Enum
         {
             var cbo = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
-            cbo.Items.Add(new ItemEstado<TEnum>(null, textoTodos));
+            cbo.Items.Add(new ItemEstado<TEnum>(null, I18n.PorTexto(textoTodos)));
             foreach (TEnum v in Enum.GetValues(typeof(TEnum)))
                 cbo.Items.Add(new ItemEstado<TEnum>(v, etiqueta(v)));
             cbo.SelectedIndex = 0;
@@ -370,6 +417,15 @@ namespace GUI
             private readonly string _texto;
             public ItemEstado(TEnum? valor, string texto) { Valor = valor; _texto = texto; }
             public override string ToString() => _texto;
+        }
+
+        /// <summary>DNI enmascarado para mostrar en pantalla («••• 222»): solo los últimos 3 dígitos.
+        /// El DNI completo se usa para buscar y se ve únicamente al editar el cliente.</summary>
+        public static string EnmascararDni(string dni)
+        {
+            if (string.IsNullOrWhiteSpace(dni)) return "—";
+            string d = dni.Trim();
+            return d.Length <= 3 ? d : "••• " + d.Substring(d.Length - 3);
         }
 
         /// <summary>Etiqueta i18n del tipo de contratación (Alta / Renovación), compartida por las

@@ -67,7 +67,7 @@ namespace BLL
         {
             PermisosAccion.Exigir(BE.Patentes.PlanAccionAprobar);
             var p = _dal.ObtenerPlan(idPlan);
-            if (p == null || !p.PuedeAprobar()) throw new BE.AppException("err.bll.plan.estado", "El plan no está en Borrador.");
+            if (p == null || !p.PuedeAprobar()) throw new BE.AppException("err.bll.plan.no_borrador", "El plan no está en Borrador.");
             _dal.CambiarEstadoPlan(idPlan, BE.EstadoPlanAccion.Aprobado);
             _bitacora.Registrar(MODULO, $"Plan de acción #{idPlan} aprobado", BE.Criticidad.Media);
         }
@@ -110,7 +110,13 @@ namespace BLL
         public void MarcarEnEjecucion(int idPlan)
         {
             PermisosAccion.Exigir(BE.Patentes.PlanAccionEjecutar);
+            // Solo un plan Aprobado pasa a En ejecución (antes cambiaba el estado sin validar: un plan en
+            // Borrador se salteaba la aprobación y uno Cerrado volvía a abrirse). Queda en la bitácora.
+            var p = _dal.ObtenerPlan(idPlan);
+            if (p == null || !p.PuedeEjecutar())
+                throw new BE.AppException("err.bll.plan.no_aprobado", "El plan no está Aprobado: no se puede marcar en ejecución.");
             _dal.CambiarEstadoPlan(idPlan, BE.EstadoPlanAccion.EnEjecucion);
+            _bitacora.Registrar(MODULO, $"Plan de acción #{idPlan} en ejecución", BE.Criticidad.Media);
         }
 
         // ── Cierre (fin de la ejecución operativa — NO evalúa resultados todavía) ──
@@ -118,7 +124,7 @@ namespace BLL
         {
             PermisosAccion.Exigir(BE.Patentes.PlanAccionAprobar);
             var p = _dal.ObtenerPlan(idPlan);
-            if (p == null || !p.PuedeCerrar()) throw new BE.AppException("err.bll.plan.estado", "El plan no está En ejecución.");
+            if (p == null || !p.PuedeCerrar()) throw new BE.AppException("err.bll.plan.no_enejecucion", "El plan no está En ejecución.");
 
             _dal.CambiarEstadoPlan(idPlan, BE.EstadoPlanAccion.Cerrado, cerrar: true);
             _bitacora.Registrar(MODULO, $"Plan de acción #{idPlan} cerrado. Resultados evaluables tras el período de observación.", BE.Criticidad.Media);

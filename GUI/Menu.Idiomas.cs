@@ -28,6 +28,8 @@ namespace GUI
                 ReconstruirComboIdioma(GestorIdioma.IdiomasDisponibles);
             Traducir(idioma);
             SeleccionarIdiomaEnCombo(idioma.Id);
+            RetraducirBarraSuperior();
+            try { I18n.RetraducirTodo(); } catch { }   // textos fijos de todas las pantallas abiertas
         }
 
         /// <summary>

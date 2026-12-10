@@ -157,7 +157,7 @@ namespace GUI
         private static void Aplicar(Control c, IDictionary<string, Traduccion> t)
         {
             if (c?.Tag != null && t.ContainsKey(c.Tag.ToString()))
-                c.Text = t[c.Tag.ToString()].Texto;
+                c.Text = c is Button ? UI.SinIcono(t[c.Tag.ToString()].Texto) : t[c.Tag.ToString()].Texto;   // botones sin emoji
         }
 
         // ── Eventos del Designer ──────────────────────────────────────────────
@@ -177,7 +177,7 @@ namespace GUI
             foreach (var c in new Control[] { lblTitulo, lblUser, txtUsername, lblPerfil, cmbPerfil, btnAgregar })
                 if (c != null) c.Visible = false;
             btnRefrescar.Location = new Point(12, 12);
-            const int subir = 230;
+            const int subir = 184;   // deja lugar a «Refrescar» arriba (con 230 el separador y el título se le encimaban)
             foreach (var c in new Control[] { separador1, lblResetTitulo, lblResetInfo, btnResetearClave,
                                               separador2, lblDesbloquearTitulo, lblDesbloquearInfo, btnDesbloquear })
                 if (c != null) c.Location = new Point(c.Location.X, c.Location.Y - subir);
@@ -242,6 +242,30 @@ namespace GUI
             // Campo de contraseña oculto: la contraseña se genera automáticamente en la BLL.
             lblPass.Visible      = false;
             txtContraseña.Visible = false;
+
+            // Botones del panel con el estilo del sistema: los de Archivar/Ver archivados/Purgar se
+            // creaban acá (después del estilo global) con colores propios, y los del Designer tenían
+            // otros: quedaban cuatro estilos distintos. Rol explícito + mismo ancho y alto para todos.
+            void Rol(Button b, string rol)
+            {
+                if (b == null) return;
+                b.AccessibleDescription = rol;
+                b.Text = UI.SinIcono(b.Text);
+                Estilo.EstilizarBoton(b);
+                b.AutoSize = false;
+                b.Size = new Size(210, 34);
+            }
+            Rol(btnRefrescar,      "rol:secundario");
+            Rol(btnResetearClave,  "rol:primario");
+            Rol(btnDesbloquear,    "rol:secundario");
+            Rol(_btnEliminar,      "rol:peligro");
+            Rol(_btnVerArchivados, "rol:secundario");
+            Rol(_btnPurgar,        "rol:peligro");
+            // Re-apilar con el alto nuevo (34) para que no se superpongan.
+            _btnEliminar.Top      = btnDesbloquear.Bottom + 20;
+            _btnVerArchivados.Top = _btnEliminar.Bottom + 8;
+            _btnPurgar.Top        = _btnVerArchivados.Bottom + 8;
+            lblMensaje.Top        = _btnPurgar.Bottom + 14;
 
             CargarUsuarios();
         }
@@ -540,52 +564,9 @@ namespace GUI
         /// </summary>
         private string PedirTexto(string mensaje, string titulo)
         {
-            using (Form dlg = new Form())
-            {
-                dlg.Text            = titulo;
-                dlg.ClientSize      = new System.Drawing.Size(360, 130);
-                dlg.FormBorderStyle = FormBorderStyle.FixedDialog;
-                dlg.StartPosition  = FormStartPosition.CenterParent;
-                dlg.MaximizeBox    = false;
-                dlg.MinimizeBox    = false;
-
-                var lbl = new Label
-                {
-                    Text     = mensaje,
-                    Left     = 12, Top   = 12,
-                    Width    = 336, Height = 32,
-                    Font     = new Font("Segoe UI", 9f)
-                };
-
-                var txt = new TextBox
-                {
-                    Left         = 12,  Top   = 50,
-                    Width        = 336, Height = 24,
-                    PasswordChar = '●'
-                };
-
-                var tPT = Traductor.ObtenerTraducciones(_idioma);
-                var btnOk = new Button
-                {
-                    Text         = tPT.ContainsKey("btn.aceptar")  ? tPT["btn.aceptar"].Texto  : "Aceptar",
-                    Left         = 168, Top    = 88,
-                    Width        = 80,  Height = 28,
-                    DialogResult = DialogResult.OK
-                };
-                var btnCancelar = new Button
-                {
-                    Text         = tPT.ContainsKey("btn.cancelar") ? tPT["btn.cancelar"].Texto : "Cancelar",
-                    Left         = 260, Top    = 88,
-                    Width        = 88,  Height = 28,
-                    DialogResult = DialogResult.Cancel
-                };
-
-                dlg.AcceptButton = btnOk;
-                dlg.CancelButton = btnCancelar;
-                dlg.Controls.AddRange(new Control[] { lbl, txt, btnOk, btnCancelar });
-
-                return dlg.ShowDialog(this) == DialogResult.OK ? txt.Text : string.Empty;
-            }
+            // Cuadro de entrada del sistema (InputDialog), con el texto oculto como antes.
+            using (var dlg = new InputDialog(titulo, mensaje, true))
+                return dlg.ShowDialog(this) == DialogResult.OK ? dlg.InputText : string.Empty;
         }
     }
 }
