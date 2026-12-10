@@ -119,7 +119,8 @@ namespace BLL
                     yaEnCola:              enCola.Contains(exp.IdExperiencia),
                     hayMargenOferta:       hayMargen,
                     permitirFueraDeCiudad: PERMITIR_FUERA_DE_CIUDAD,
-                    bloquearSiYaRealizada: BLOQUEAR_SI_YA_REALIZADA);
+                    bloquearSiYaRealizada: BLOQUEAR_SI_YA_REALIZADA,
+                    ahora:                 ahora);
             }
             return res;
         }
@@ -163,7 +164,7 @@ namespace BLL
             var comp = BE.CompatibilidadReserva.Evaluar(
                 experiencia, cliente.Suscripcion, plan, cliente.IdCiudad, cliente.NombreCiudad, cliente.Edad(),
                 cantidadInvitados, yaAsistio, nombreSolapada, yaEnCola: false, hayMargenOferta: true,
-                PERMITIR_FUERA_DE_CIUDAD, BLOQUEAR_SI_YA_REALIZADA);
+                PERMITIR_FUERA_DE_CIUDAD, BLOQUEAR_SI_YA_REALIZADA, DateTime.Now);
             if (comp.EsIncompatible)
                 throw new BE.AppException(comp.MotivoClave, comp.MotivoFallback, comp.MotivoArgs);
 

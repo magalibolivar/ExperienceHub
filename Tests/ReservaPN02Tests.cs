@@ -194,6 +194,43 @@ namespace Tests
             Assert.AreEqual("CABA",    r.MotivoArgs[1]);
         }
 
+        // ── Anticipación máxima del plan (Básico 30 / Estándar 45 / Premium 60 días) ──
+        private static BE.CompatibilidadReserva EvalAnticipacion(int diasHastaExp, int anticipacionPlan, DateTime? ahora)
+        {
+            var hoy = new DateTime(2026, 12, 10, 15, 0, 0);
+            var e = ExpBase(); e.Fecha = hoy.Date.AddDays(diasHastaExp);
+            var sus = new BE.Suscripcion { AccesoPremiumDelPlan = true, NombrePlan = "Básico", AnticipacionMaxDelPlan = anticipacionPlan };
+            return BE.CompatibilidadReserva.Evaluar(e, sus, PlanInv(5), 1, "CABA", 30, 0,
+                yaAsistio: false, nombreSolapada: null, yaEnCola: false, hayMargenOferta: true,
+                permitirFueraDeCiudad: false, bloquearSiYaRealizada: true, ahora: ahora);
+        }
+
+        [TestMethod]
+        public void Compat_DentroDeLaAnticipacionDelPlan_EsDisponible()
+        {
+            var ahora = new DateTime(2026, 12, 10, 15, 0, 0);
+            Assert.AreEqual(BE.EstadoCompatibilidad.Disponible, EvalAnticipacion(29, 30, ahora).Estado);
+            Assert.AreEqual(BE.EstadoCompatibilidad.Disponible, EvalAnticipacion(30, 30, ahora).Estado, "El día límite está permitido.");
+        }
+
+        [TestMethod]
+        public void Compat_MasAlladeLaAnticipacionDelPlan_EsIncompatible()
+        {
+            var r = EvalAnticipacion(31, 30, new DateTime(2026, 12, 10, 15, 0, 0));
+            Assert.AreEqual(BE.EstadoCompatibilidad.Incompatible, r.Estado);
+            Assert.AreEqual("err.bll.reserva.anticipacion", r.MotivoClave);
+        }
+
+        [TestMethod]
+        public void Compat_SinAhoraOSinLimite_NoEvaluaAnticipacion()
+        {
+            Assert.AreEqual(BE.EstadoCompatibilidad.Disponible, EvalAnticipacion(200, 30, null).Estado,
+                "Sin 'ahora' (llamadas puras previas) la regla no se evalúa.");
+            Assert.AreEqual(BE.EstadoCompatibilidad.Disponible,
+                EvalAnticipacion(200, 0, new DateTime(2026, 12, 10, 15, 0, 0)).Estado,
+                "Un plan sin límite cargado (0) no bloquea.");
+        }
+
         [TestMethod]
         public void Compat_YaRealizada_EsIncompatible()
         {

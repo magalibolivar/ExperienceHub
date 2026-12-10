@@ -7954,3 +7954,7 @@ ES	eh.res.card.cupo	{0}/{1} lugares
 EN	eh.res.card.cupo	{0}/{1} spots
 RU	eh.res.card.cupo	{0}/{1} мест
 PT	eh.res.card.cupo	{0}/{1} vagas
+ES	err.bll.reserva.anticipacion	El plan '{0}' permite reservar con hasta {1} días de anticipación; '{2}' es el {3:dd/MM/yyyy}.
+EN	err.bll.reserva.anticipacion	The '{0}' plan allows booking up to {1} days in advance; '{2}' is on {3:dd/MM/yyyy}.
+PT	err.bll.reserva.anticipacion	O plano '{0}' permite reservar com até {1} dias de antecedência; '{2}' é em {3:dd/MM/yyyy}.
+RU	err.bll.reserva.anticipacion	Тариф «{0}» позволяет бронировать не более чем за {1} дн.; «{2}» проходит {3:dd/MM/yyyy}.

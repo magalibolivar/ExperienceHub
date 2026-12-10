@@ -35,8 +35,8 @@ namespace BE
 
         /// <summary>
         /// Decisión PURA. Evalúa primero las reglas DURAS en el MISMO orden que
-        /// <c>BLL.Reserva.CrearReserva</c> (premium → edad → invitados → ciudad → ya realizada →
-        /// solapamiento); si todas pasan, deriva el estado según el cupo y la lista de espera.
+        /// <c>BLL.Reserva.CrearReserva</c> (premium → edad → invitados → anticipación → ciudad →
+        /// ya realizada → solapamiento); si todas pasan, deriva el estado según el cupo y la lista de espera.
         /// Las claves/plantillas/argumentos de motivo coinciden EXACTAMENTE con las excepciones que
         /// lanza la BLL, para reutilizar la misma traducción.
         /// </summary>
@@ -44,7 +44,7 @@ namespace BE
             Experiencia exp, Suscripcion sus, PlanSuscripcion plan,
             int? idCiudadCliente, string nombreCiudadCliente, int edadCliente, int invitados,
             bool yaAsistio, string nombreSolapada, bool yaEnCola, bool hayMargenOferta,
-            bool permitirFueraDeCiudad, bool bloquearSiYaRealizada)
+            bool permitirFueraDeCiudad, bool bloquearSiYaRealizada, DateTime? ahora = null)
         {
             var r = new CompatibilidadReserva
             {
@@ -65,6 +65,15 @@ namespace BE
             if (plan != null && !plan.AdmiteInvitados(Math.Max(0, invitados)))
                 return Incompat(r, "err.bll.reserva.invitados",
                     "El plan permite hasta {0} invitado(s) por reserva.", plan.CantidadInvitados);
+
+            // Anticipación máxima del plan: no se reserva una experiencia más allá de los días que
+            // permite el plan (Básico 30 / Estándar 45 / Premium 60). Se cuenta en días de calendario
+            // desde 'ahora' (lo pasa la BLL); sin 'ahora' o sin límite cargado no se evalúa.
+            if (ahora.HasValue && sus != null && sus.AnticipacionMaxDelPlan > 0
+                && !sus.AnticipacionPermitida((exp.Fecha.Date - ahora.Value.Date).TotalDays))
+                return Incompat(r, "err.bll.reserva.anticipacion",
+                    "El plan '{0}' permite reservar con hasta {1} días de anticipación; '{2}' es el {3:dd/MM/yyyy}.",
+                    sus.NombrePlan, sus.AnticipacionMaxDelPlan, exp.Nombre, exp.Fecha);
 
             if (!permitirFueraDeCiudad && idCiudadCliente.HasValue && exp.IdCiudad != idCiudadCliente.Value)
                 return Incompat(r, "err.bll.reserva.fuera_ciudad",
