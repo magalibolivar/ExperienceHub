@@ -114,7 +114,9 @@ SELECT c.IdCliente, p.IdPlan, p.Precio, 0 /*Pendiente*/, q.Intentos, DATEADD(day
 FROM @pend q
 JOIN Cliente c ON c.DNI = q.DNI
 JOIN PlanSuscripcion p ON p.IdPlan = q.IdPlan
-WHERE NOT EXISTS (SELECT 1 FROM Contratacion x WHERE x.IdCliente = c.IdCliente AND x.Estado IN (0,1));
+-- Si el cliente ya tuvo CUALQUIER contratación (p. ej. la pendiente terminó Cancelada al 3er intento o ya se
+-- formalizó), no se siembra otra: así reinstalar sobre una base con uso no duplica la demo.
+WHERE NOT EXISTS (SELECT 1 FROM Contratacion x WHERE x.IdCliente = c.IdCliente);
 GO
 
 -- 4) Contrataciones PAGADAS sin formalizar (cola "Para formalizar") --------------
@@ -141,7 +143,9 @@ SELECT c.IdCliente, p.IdPlan, p.Precio, 1 /*Pagada*/, 0, DATEADD(day, g.OffPagoD
 FROM @pag g
 JOIN Cliente c ON c.DNI = g.DNI
 JOIN PlanSuscripcion p ON p.IdPlan = g.IdPlan
-WHERE NOT EXISTS (SELECT 1 FROM Contratacion x WHERE x.IdCliente = c.IdCliente AND x.Estado IN (0,1));
+-- Si el cliente ya tuvo CUALQUIER contratación (p. ej. la pendiente terminó Cancelada al 3er intento o ya se
+-- formalizó), no se siembra otra: así reinstalar sobre una base con uso no duplica la demo.
+WHERE NOT EXISTS (SELECT 1 FROM Contratacion x WHERE x.IdCliente = c.IdCliente);
 GO
 
 -- Número de comprobante para las Pagadas demo que aún no lo tengan (formato de la app).

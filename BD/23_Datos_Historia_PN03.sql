@@ -101,6 +101,9 @@ exp AS (
     SELECT e.IdExperiencia, e.Fecha, p.nA, p.nI, p.nCat, p.nCt, p.punt,
            (p.nA + p.nI + p.nCat + p.nCt) AS N
     FROM Experiencia e JOIN perfilR p ON p.Nombre = e.Nombre
+    -- Solo la experiencia de historia ORIGINAL (la de menor Id con ese nombre): si la app
+    -- programó una nueva edición con el mismo nombre, no se le inventan reservas al reinstalar.
+    WHERE e.IdExperiencia = (SELECT MIN(x.IdExperiencia) FROM Experiencia x WHERE x.Nombre = e.Nombre)
 )
 INSERT INTO Reserva
     (IdCliente, IdExperiencia, IdEmpleado, Estado, FechaReserva, CantidadInvitados,
@@ -140,6 +143,7 @@ FROM Reserva r
 JOIN Experiencia e ON e.IdExperiencia = r.IdExperiencia
 JOIN perfilR p ON p.Nombre = e.Nombre
 WHERE r.Estado = 3
+  AND e.IdExperiencia = (SELECT MIN(x.IdExperiencia) FROM Experiencia x WHERE x.Nombre = e.Nombre)
   AND NOT EXISTS (SELECT 1 FROM Calificacion c WHERE c.IdReserva = r.IdReserva);
 PRINT 'Historia PN03: calificaciones verificadas.';
 GO

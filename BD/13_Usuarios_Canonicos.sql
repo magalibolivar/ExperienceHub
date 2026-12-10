@@ -11,7 +11,8 @@
      auditor / auditor1!         -> Auditor
 
    Reemplaza los usuarios heredados (vendedor/gcomercial/ginventario/operador/
-   stock/logistico/encargado/supervisor/admin2...) del andamiaje WardrobeFlow.
+   stock/logistico/encargado/supervisor) del andamiaje WardrobeFlow. admin2 y los
+   usuarios creados desde la aplicación (activos o archivados) NO se tocan.
 
    Las claves son hashes PBKDF2-SHA256 generados con Seguridad.Encriptador.Hash
    (salt+hash Base64); fueron verificados con VerificarContrasena.
@@ -69,7 +70,11 @@ GO
 
 /* 5) Limpiar referencias FK de los usuarios NO canonicos y borrarlos. */
 DECLARE @nocanon TABLE (Id INT);
-INSERT INTO @nocanon SELECT IdUsuario FROM Usuario WHERE Username NOT IN ('admin','agente','coordinador','caja','auditor');
+-- Solo los usuarios HEREDADOS del andamiaje WardrobeFlow (lista cerrada). No se tocan admin2 (lo
+-- crea/gestiona la app al arrancar) ni los usuarios creados desde la aplicación, activos o archivados:
+-- reinstalar sobre una base en uso no debe borrar usuarios ni desvincular su bitácora.
+INSERT INTO @nocanon SELECT IdUsuario FROM Usuario
+WHERE Username IN ('vendedor','gcomercial','ginventario','operador','stock','logistico','encargado','supervisor');
 
 -- Unicas FKs reales hacia Usuario: HistorialUsuario, Preferencia, Bitacora,
 -- BitacoraNegocio, Empleado. Se limpian/null-ean antes de borrar los usuarios.

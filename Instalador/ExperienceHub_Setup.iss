@@ -51,7 +51,7 @@
 ; =====================================================================
 
 #define MyAppName "ExperienceHub"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.1.0"
 #define MyAppPublisher "Magali Bolivar"
 #define MyAppExeName "GUI.exe"
 #define MyDatabaseName "ExperienceHubDB"
