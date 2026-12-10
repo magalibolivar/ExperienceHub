@@ -669,10 +669,22 @@ namespace GUI
                 default:            acento = Coral;    icono = "★"; break;
             }
 
+            // El diálogo crece con el texto: se mide el mensaje (ancho 300, con corte de palabra) y se
+            // agranda el Label y el Form. Mensajes cortos (≤ 70 px) quedan exactamente como antes
+            // (420x210); pasado el alto máximo del Form el mensaje va en un panel con scroll.
+            const int AnchoMsg = 300, AltoMsgBase = 70, AltoFormBase = 210, AltoFormMax = 480;
+            const TextFormatFlags Medida = TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl;
+            var fuenteMsg = Normal(10f);
+            int altoTexto = TextRenderer.MeasureText(mensaje ?? "", fuenteMsg, new Size(AnchoMsg, int.MaxValue), Medida).Height + 4;
+            int altoMsg   = Math.Max(AltoMsgBase, altoTexto);
+            bool conScroll = AltoFormBase + (altoMsg - AltoMsgBase) > AltoFormMax;
+            if (conScroll) altoMsg = AltoMsgBase + (AltoFormMax - AltoFormBase);
+            int altoForm  = AltoFormBase + (altoMsg - AltoMsgBase);
+
             using (var dlg = new Form
             {
                 FormBorderStyle = FormBorderStyle.None, StartPosition = FormStartPosition.CenterParent,
-                Size = new Size(420, 210), BackColor = BlancoCalido, ShowInTaskbar = false
+                Size = new Size(420, altoForm), BackColor = BlancoCalido, ShowInTaskbar = false
             })
             {
                 var barra = new Panel { Dock = DockStyle.Top, Height = 6, BackColor = acento };
@@ -680,14 +692,29 @@ namespace GUI
                     AutoSize = false, TextAlign = ContentAlignment.MiddleCenter, Size = new Size(60, 60), Location = new Point(24, 30) };
                 var lblTit = new Label { Text = titulo, Font = Bold(13f), ForeColor = AzulOscuro,
                     AutoSize = false, Location = new Point(96, 34), Size = new Size(300, 28) };
-                var lblMsg = new Label { Text = mensaje, Font = Normal(10f), ForeColor = Gris700,
-                    AutoSize = false, Location = new Point(96, 66), Size = new Size(300, 70) };
+                var lblMsg = new Label { Text = mensaje, Font = fuenteMsg, ForeColor = Gris700,
+                    AutoSize = false, Location = new Point(96, 66), Size = new Size(AnchoMsg, altoMsg) };
+
+                Control areaMsg = lblMsg;
+                if (conScroll)
+                {
+                    // Texto más alto que el máximo: el Label (al ancho útil, sin la barra) va dentro de un
+                    // panel con scroll vertical del mismo tamaño que tendría el Label.
+                    int anchoUtil = AnchoMsg - SystemInformation.VerticalScrollBarWidth;
+                    int altoTotal = TextRenderer.MeasureText(mensaje ?? "", fuenteMsg, new Size(anchoUtil, int.MaxValue), Medida).Height + 4;
+                    lblMsg.Location = Point.Empty;
+                    lblMsg.Size = new Size(anchoUtil, altoTotal);
+                    var panelMsg = new Panel { Location = new Point(96, 66), Size = new Size(AnchoMsg, altoMsg),
+                        AutoScroll = true, BackColor = BlancoCalido };
+                    panelMsg.Controls.Add(lblMsg);
+                    areaMsg = panelMsg;
+                }
 
                 var ok = new Button { Text = tono == Tono.Pregunta ? I18n.T("eh.btn.confirmar", "Confirmar") : I18n.T("eh.btn.aceptar", "Aceptar"), DialogResult = DialogResult.OK,
                     Size = new Size(120, 36), Location = new Point(dlg.Width - 140, dlg.Height - 52) };
                 EstilizarBoton(ok);
 
-                dlg.Controls.Add(lblIco); dlg.Controls.Add(lblTit); dlg.Controls.Add(lblMsg);
+                dlg.Controls.Add(lblIco); dlg.Controls.Add(lblTit); dlg.Controls.Add(areaMsg);
                 dlg.Controls.Add(ok); dlg.Controls.Add(barra);
                 dlg.AcceptButton = ok;
 

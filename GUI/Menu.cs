@@ -67,6 +67,9 @@ namespace GUI
             InitializeComponent();
             try { string ico = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "icon.ico"); if (System.IO.File.Exists(ico)) this.Icon = new System.Drawing.Icon(ico); } catch { }
             ConstruirMenuCatalogos();
+#if DEBUG
+            Capturas.EngancharMenu(this, () => _lateral);   // solo con capturar.flag (documentación)
+#endif
 
             // ── Barra de selección de idioma ─────────────────────────────────
             // Se agrega un ToolStrip justo debajo del MenuStrip existente.

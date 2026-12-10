@@ -49,6 +49,9 @@ namespace GUI
         public Login()
         {
             InitializeComponent();
+#if DEBUG
+            Capturas.EngancharLogin(this);   // solo con capturar.flag (documentación)
+#endif
             try { string ico = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "icon.ico"); if (File.Exists(ico)) this.Icon = new Icon(ico); } catch { }
 
             pnlLeft.Paint += PnlLeft_Paint;

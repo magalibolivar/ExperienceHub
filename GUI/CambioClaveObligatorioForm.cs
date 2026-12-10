@@ -28,7 +28,7 @@ namespace GUI
             }
 
             this.Text            = T("frm.cambioclave.titulo", "Cambio de contraseña obligatorio");
-            this.ClientSize      = new Size(430, 250);
+            this.ClientSize      = new Size(430, 256);
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
             this.StartPosition   = FormStartPosition.CenterParent;
             this.MaximizeBox     = false;
@@ -76,7 +76,7 @@ namespace GUI
             var btnCambiar = new Button
             {
                 Text = T("btn.cambioclave.cambiar", "Cambiar"),
-                Location = new Point(238, 206), Size = new Size(84, 30),
+                Location = new Point(164, 206), Size = new Size(120, 34),   // ancho para «Cambiar/Change/Alterar/Изменить» con el estilo (Bold 9.5 + padding)
                 FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(255, 107, 107),
                 ForeColor = Color.White, Cursor = Cursors.Hand
             };
@@ -86,7 +86,7 @@ namespace GUI
             var btnCancelar = new Button
             {
                 Text = T("btn.cambioclave.cancelar", "Cancelar"), DialogResult = DialogResult.Cancel,
-                Location = new Point(328, 206), Size = new Size(84, 30),
+                Location = new Point(292, 206), Size = new Size(120, 34),   // alineado al borde derecho de los campos (x=412)
                 FlatStyle = FlatStyle.Flat, BackColor = Color.White,
                 ForeColor = Color.FromArgb(90, 90, 100), Cursor = Cursors.Hand
             };

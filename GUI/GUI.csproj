@@ -83,6 +83,7 @@
     <Compile Include="InicioForm.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Capturas.cs" />
     <Compile Include="MenuLateral.cs">
       <SubType>Component</SubType>
     </Compile>
