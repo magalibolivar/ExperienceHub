@@ -315,6 +315,19 @@ namespace GUI
             var aviso = new Label { Dock = DockStyle.Top, Height = 44, Tag = "eh.res.conf.aviso",
                 Text = "Al confirmar, la reserva queda registrada y confirmada. Se podrá imprimir su comprobante.",
                 ForeColor = Estilo.Gris700, Font = Estilo.Normal(9.5f), Padding = new Padding(2, 10, 0, 0) };
+            // Alto según el texto (2+ líneas al ancho de la tarjeta y en cualquier idioma): antes era fijo
+            // (44 px con 10 de padding) y cortaba la segunda línea ("…Se podrá imprimir su comprobante").
+            void AjustarAviso()
+            {
+                int ancho = Math.Max(50, aviso.ClientSize.Width - aviso.Padding.Horizontal);
+                int alto = TextRenderer.MeasureText(aviso.Text ?? "", aviso.Font, new Size(ancho, int.MaxValue),
+                               TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl).Height;
+                int nuevo = aviso.Padding.Vertical + alto + 6;
+                if (aviso.Height != nuevo) aviso.Height = nuevo;
+            }
+            aviso.Resize      += (s, e) => AjustarAviso();
+            aviso.TextChanged += (s, e) => AjustarAviso();
+            aviso.FontChanged += (s, e) => AjustarAviso();
             card.Controls.Add(aviso);
             card.Controls.Add(resumen);
             card.Controls.Add(UI.TituloSeccion("Confirmación", "eh.res.sec.confirmacion"));

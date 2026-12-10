@@ -204,7 +204,15 @@ SELECT cl.IdCliente, ex.IdExperiencia, @emp, v.Estado,
 FROM reservas v
 JOIN Cliente     cl ON cl.Nombre = v.Nombre AND cl.Apellido = v.Apellido
 JOIN Experiencia ex ON ex.Nombre = v.ExpNombre
-WHERE NOT EXISTS (SELECT 1 FROM Reserva r WHERE r.IdCliente = cl.IdCliente AND r.IdExperiencia = ex.IdExperiencia);
+-- Anticipación máxima del plan del cliente (el de su suscripción más reciente o, si no tiene,
+-- el plan del cliente): NO se genera una reserva hecha más días antes de los que permite el plan
+-- (misma regla que BLL.Reserva / BE.CompatibilidadReserva).
+OUTER APPLY (SELECT TOP 1 p.AnticipacionMaximaDias AS Antic FROM Suscripcion s
+             JOIN PlanSuscripcion p ON p.IdPlan = s.IdPlan
+             WHERE s.IdCliente = cl.IdCliente ORDER BY s.FechaInicio DESC) sp
+OUTER APPLY (SELECT p.AnticipacionMaximaDias AS Antic FROM PlanSuscripcion p WHERE p.IdPlan = cl.IdPlan) cp
+WHERE NOT EXISTS (SELECT 1 FROM Reserva r WHERE r.IdCliente = cl.IdCliente AND r.IdExperiencia = ex.IdExperiencia)
+  AND DATEDIFF(DAY, DATEADD(day, v.ROff, GETDATE()), ex.Fecha) <= ISNULL(sp.Antic, ISNULL(cp.Antic, 30));
 PRINT 'Demo: reservas verificadas.';
 GO
 

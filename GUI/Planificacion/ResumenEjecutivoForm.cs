@@ -76,7 +76,8 @@ namespace GUI.Planificacion
         protected override void Repintar()
         {
             var t = Tablero();
-            _kIngresos.Text = "$ " + t.IngresosPlanes.ToString("0");
+            // Moneda argentina: separador de miles con punto (es-AR), sin decimales en el KPI ("$ 4.428.700").
+            _kIngresos.Text = t.IngresosPlanes.ToString("$ #,##0", new System.Globalization.CultureInfo("es-AR"));
             _kAltas.Text = t.Altas.ToString();
             _kEspera.Text = t.EnEsperaTotal.ToString();
             _kInasist.Text = t.Inasistencias.ToString();

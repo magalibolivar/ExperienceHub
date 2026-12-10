@@ -32,6 +32,16 @@ namespace GUI
         private bool _uiBuilt;
         private TarjetaPanel _fUser, _fPass;
         private Label _lblIdioma, _lblVersion;
+
+        /// <summary>Versión de la aplicación tomada del assembly (Major.Minor.Build, p. ej. "1.1.0").</summary>
+        internal static string VersionApp
+        {
+            get
+            {
+                var v = typeof(Login).Assembly.GetName().Version;
+                return v == null ? "" : $"{v.Major}.{v.Minor}.{Math.Max(0, v.Build)}";
+            }
+        }
         private Image _bgImg, _markImg;
         private bool _btnHover;
 
@@ -158,7 +168,7 @@ namespace GUI
             AgregarComboIdioma();   // crea _cmbIdiomaLogin en el footer (alineado con las labels)
             _lblVersion = new Label
             {
-                Text = "|   Versión 1.0.0", AutoSize = false, Size = new Size(130, footH), Location = new Point(266, footY),
+                Text = "|   Versión " + VersionApp, AutoSize = false, Size = new Size(130, footH), Location = new Point(266, footY),
                 TextAlign = ContentAlignment.MiddleLeft, ForeColor = Estilo.Gris700, BackColor = Color.White,
                 Font = Estilo.Normal(9f)
             };
@@ -471,8 +481,14 @@ namespace GUI
             // las labels del footer y los placeholders superpuestos (Usuario/Contraseña).
             TraducirArbol(this, t);
 
-            // Footer "Versión": la palabra se traduce; el número de versión es fijo.
-            if (_lblVersion != null) _lblVersion.Text = "|   " + (Tx("lbl.version") ?? "Versión 1.0.0");
+            // Footer "Versión": la palabra se traduce; el NÚMERO sale del assembly (AssemblyVersion de
+            // GUI). Si una traducción vieja trae un número pegado ("Versión 1.0.0"), se descarta.
+            if (_lblVersion != null)
+            {
+                string palabra = System.Text.RegularExpressions.Regex.Replace(
+                    Tx("lbl.version") ?? "Versión", @"\s*v?\d+(\.\d+)*\s*$", "").Trim();
+                _lblVersion.Text = "|   " + (palabra.Length > 0 ? palabra : "Versión") + " " + VersionApp;
+            }
 
             // Slogan de marca del panel izquierdo (lo dibuja PnlLeft_Paint por GDI): forzar el
             // re-dibujo para que tome el idioma nuevo.
