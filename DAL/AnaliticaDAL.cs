@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
+using System.Linq;
 
 namespace DAL
 {
@@ -21,6 +22,20 @@ namespace DAL
                $"AND (@Ciudad IS NULL OR {alias}.IdCiudad = @Ciudad) " +
                $"AND (@Categoria IS NULL OR {alias}.IdCategoria = @Categoria) " +
                $"AND (@Organizador IS NULL OR {alias}.IdOrganizador = @Organizador)";
+
+        // Reserva cancelada EN CASCADA por la cancelación de su experiencia (PN02/PN03): la experiencia
+        // está Cancelada y el motivo lleva el prefijo que graba DAL.Experiencia.CancelarEnCascada.
+        // ISNULL evita que un motivo NULL vuelva UNKNOWN la negación (y saque la fila de los otros KPIs).
+        private static string EsCascadaExp(string r, string e)
+            => $"({e}.Estado = @ExpCancelada AND ISNULL({r}.MotivoCancelacion, N'') LIKE @PrefijoCascada + N'%')";
+
+        private static SqlParameter[] ParamsCascada()
+            => new[]
+            {
+                new SqlParameter("@ExpCancelada", (int)BE.EstadoExperiencia.Cancelada),
+                new SqlParameter("@PrefijoCascada", System.Data.SqlDbType.NVarChar, 100)
+                    { Value = BE.Reserva.PrefijoMotivoCancelacionExperiencia }
+            };
 
         private SqlParameter[] Params(DateTime desde, DateTime hasta, int? ciudad, int? categoria, int? organizador)
             => new[]
@@ -150,7 +165,9 @@ namespace DAL
             return lista;
         }
 
-        /// <summary>KPIs globales del período (demanda insatisfecha, cancelaciones, asistencia, comercial).</summary>
+        /// <summary>KPIs globales del período (demanda insatisfecha, cancelaciones, asistencia, comercial).
+        /// Cancelaciones en tres contadores DISJUNTOS: a tiempo y tardías (del cliente) y canceladas por
+        /// cancelación de la experiencia (origen empresa; no penalizan al cliente).</summary>
         public void Globales(BE.TableroPeriodo t, DateTime d, DateTime h, int? ci, int? ca, int? o)
         {
             var dt = acceso.Leer(
@@ -160,12 +177,14 @@ namespace DAL
                 " ISNULL((SELECT COUNT(*) FROM ListaEspera le JOIN Experiencia e ON e.IdExperiencia=le.IdExperiencia " +
                 "         WHERE le.MotivoRetiro='Vencida' AND " + FiltroExp("e") + "),0) AS Vencidas, " +
                 " ISNULL((SELECT COUNT(*) FROM Reserva r JOIN Experiencia e ON e.IdExperiencia=r.IdExperiencia " +
-                "         WHERE r.Estado=2 AND r.CancelacionATiempo=1 AND " + FiltroExp("e") + "),0) AS CancATiempo, " +
+                "         WHERE r.Estado=2 AND r.CancelacionATiempo=1 AND NOT " + EsCascadaExp("r", "e") + " AND " + FiltroExp("e") + "),0) AS CancATiempo, " +
                 " ISNULL((SELECT COUNT(*) FROM Reserva r JOIN Experiencia e ON e.IdExperiencia=r.IdExperiencia " +
-                "         WHERE r.Estado=2 AND ISNULL(r.CancelacionATiempo,0)=0 AND " + FiltroExp("e") + "),0) AS CancTardia, " +
+                "         WHERE r.Estado=2 AND ISNULL(r.CancelacionATiempo,0)=0 AND NOT " + EsCascadaExp("r", "e") + " AND " + FiltroExp("e") + "),0) AS CancTardia, " +
+                " ISNULL((SELECT COUNT(*) FROM Reserva r JOIN Experiencia e ON e.IdExperiencia=r.IdExperiencia " +
+                "         WHERE r.Estado=2 AND " + EsCascadaExp("r", "e") + " AND " + FiltroExp("e") + "),0) AS CancPorExp, " +
                 " ISNULL((SELECT COUNT(*) FROM Reserva r JOIN Experiencia e ON e.IdExperiencia=r.IdExperiencia " +
                 "         WHERE r.Estado=4 AND " + FiltroExp("e") + "),0) AS Inasis",
-                Params(d, h, ci, ca, o));
+                Params(d, h, ci, ca, o).Concat(ParamsCascada()).ToArray());
             if (dt.Rows.Count > 0)
             {
                 var row = dt.Rows[0];
@@ -173,6 +192,7 @@ namespace DAL
                 t.OfertasVencidas     = Convert.ToInt32(row["Vencidas"]);
                 t.CancelacionesATiempo= Convert.ToInt32(row["CancATiempo"]);
                 t.CancelacionesTardias= Convert.ToInt32(row["CancTardia"]);
+                t.CanceladasPorExperiencia = Convert.ToInt32(row["CancPorExp"]);
                 t.Inasistencias       = Convert.ToInt32(row["Inasis"]);
             }
 

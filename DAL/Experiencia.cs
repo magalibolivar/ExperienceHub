@@ -178,7 +178,8 @@ namespace DAL
 
         /// <summary>
         /// CU01-COO — Cancela una experiencia EN CASCADA, todo en UNA transacción atómica:
-        ///   1. cancela cada reserva activa (Estado=Cancelada, fecha + motivo);
+        ///   1. cancela cada reserva activa (Estado=Cancelada, fecha + motivo con prefijo de origen,
+        ///      CancelacionATiempo=1: no es tardía, la cancela la empresa);
         ///   2. devuelve el beneficio mensual del plan de cada reserva (no es culpa del cliente);
         ///   3. graba el historial (ReservaHistorial) de cada cancelación;
         ///   4. cierra la lista de espera (Esperando/Ofrecido → Retirado);
@@ -189,17 +190,22 @@ namespace DAL
         public void CancelarEnCascada(int idExperiencia, string motivo,
             List<(int IdReserva, int IdSuscripcion, List<BE.ReservaHistorial> Historial)> reservas)
         {
+            // El motivo de cada reserva lleva el prefijo de "cancelación de la experiencia" (idempotente)
+            // para que la analítica distinga el origen: no es una cancelación del cliente.
+            string motivoReserva = BE.Reserva.MotivoCancelacionPorExperiencia(motivo);
             acceso.EjecutarTransaccion((conn, tx) =>
             {
                 foreach (var r in reservas)
                 {
+                    // CancelacionATiempo = 1: la cancela la empresa y se devuelve el beneficio del plan,
+                    // así que NUNCA es tardía. Entra al DVH → se re-sella abajo en la misma transacción.
                     using (var upd = new SqlCommand(
-                        "UPDATE Reserva SET Estado=@Cancel, FechaCancelacion=@Fecha, MotivoCancelacion=@Motivo " +
-                        "WHERE IdReserva=@Id", conn, tx))
+                        "UPDATE Reserva SET Estado=@Cancel, FechaCancelacion=@Fecha, MotivoCancelacion=@Motivo, " +
+                        "CancelacionATiempo=1 WHERE IdReserva=@Id", conn, tx))
                     {
                         upd.Parameters.AddWithValue("@Cancel", (int)BE.EstadoReserva.Cancelada);
                         upd.Parameters.AddWithValue("@Fecha", DateTime.Now);
-                        upd.Parameters.AddWithValue("@Motivo", (object)motivo ?? DBNull.Value);
+                        upd.Parameters.AddWithValue("@Motivo", motivoReserva);
                         upd.Parameters.AddWithValue("@Id", r.IdReserva);
                         upd.ExecuteNonQuery();
                     }

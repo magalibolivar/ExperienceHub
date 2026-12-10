@@ -692,6 +692,241 @@ namespace Tests
             }
         }
 
+        // ── Bug PN02/PN03 — cancelación en cascada NO es "tardía" ──────────────
+
+        /// <summary>Puro: el motivo de la cascada lleva el prefijo de origen, es idempotente y
+        /// respeta el largo de la columna (NVARCHAR(300)).</summary>
+        [TestMethod]
+        public void MotivoCascada_LlevaPrefijo_EsIdempotente_YRespetaLargo()
+        {
+            string m = BE.Reserva.MotivoCancelacionPorExperiencia("  Lluvia intensa  ");
+            Assert.AreEqual(BE.Reserva.PrefijoMotivoCancelacionExperiencia + "Lluvia intensa", m);
+            Assert.IsTrue(BE.Reserva.EsCancelacionPorExperiencia(m));
+            Assert.AreEqual(m, BE.Reserva.MotivoCancelacionPorExperiencia(m), "No debe duplicar el prefijo.");
+
+            Assert.IsFalse(BE.Reserva.EsCancelacionPorExperiencia("Me enfermé"));
+            Assert.IsFalse(BE.Reserva.EsCancelacionPorExperiencia(null));
+
+            string largo = BE.Reserva.MotivoCancelacionPorExperiencia(new string('x', 400));
+            Assert.AreEqual(BE.Reserva.LargoMaximoMotivoCancelacion, largo.Length);
+            Assert.IsTrue(BE.Reserva.EsCancelacionPorExperiencia(largo));
+        }
+
+        /// <summary>
+        /// Integración: cancelar una experiencia con reservas activas deja TODAS con
+        /// CancelacionATiempo=1 y motivo con prefijo; el KPI de tardías (y el de a tiempo) NO las
+        /// cuenta, sí el de "canceladas por experiencia"; y la integridad DV de Reserva y Experiencia
+        /// sigue íntegra SIN re-sellar después (el recálculo ocurre dentro de la transacción).
+        /// </summary>
+        [TestMethod]
+        public void CancelarExperiencia_SellaATiempo_NoCuentaTardia_YDVQuedaIntegro()
+        {
+            if (!_acceso.VerificarConexion())
+                Assert.Inconclusive("Sin conexión a ExperienceHubDB — se omite el test de integración.");
+
+            var dalExp = new DAL.Experiencia();
+            var dalCli = new DAL.Cliente();
+            var dalSus = new DAL.Suscripcion();
+            var dalRes = new DAL.Reserva();
+            var dalAna = new DAL.AnaliticaDAL();
+            var bllExp = new BLL.Experiencia();
+
+            int idCiudad = new DAL.Ciudad().ObtenerActivas().First().IdCiudad;
+            int idCat    = new DAL.Categoria().ObtenerActivas().First().IdCategoria;
+            int idOrg    = new DAL.Organizador().ObtenerActivos().First().IdOrganizador;
+            int idPlan   = new DAL.PlanSuscripcion().ObtenerActivos().First().IdPlan;
+            DateTime fecha = DateTime.Today.AddMonths(2);
+
+            int idExp = 0, idA = 0, idB = 0, idSusA = 0, idSusB = 0, idResA = 0, idResB = 0;
+
+            Seguridad.SessionManager.Logout();
+            Seguridad.SessionManager.Login(new BE.Usuario { Id = 1, Username = "admin-test", Perfil = BE.Roles.Administrador });
+            try
+            {
+                idExp = dalExp.Alta(new BE.Experiencia
+                {
+                    Nombre = "TEST-PN03 CascadaATiempo", IdCategoria = idCat, IdCiudad = idCiudad, IdOrganizador = idOrg,
+                    Fecha = fecha, HoraInicio = TimeSpan.FromHours(19), DuracionMinutos = 90,
+                    CupoMaximo = 3, CupoDisponible = 3, EdadMinima = 0, Premium = false,
+                    Estado = BE.EstadoExperiencia.Programada
+                });
+                idA = dalCli.Alta(new BE.Cliente { Nombre = "TEST", Apellido = "CatA", DNI = "99999921", Email = "cata@test.com", IdCiudad = idCiudad, FechaAlta = DateTime.Now, FechaNacimiento = DateTime.Today.AddYears(-30) });
+                idB = dalCli.Alta(new BE.Cliente { Nombre = "TEST", Apellido = "CatB", DNI = "99999922", Email = "catb@test.com", IdCiudad = idCiudad, FechaAlta = DateTime.Now, FechaNacimiento = DateTime.Today.AddYears(-30) });
+                idSusA = dalSus.Alta(new BE.Suscripcion { IdCliente = idA, IdPlan = idPlan, FechaInicio = DateTime.Today, FechaVencimiento = DateTime.Today.AddMonths(1), Estado = BE.EstadoSuscripcion.Activa, ReservasConsumidasMes = 0 });
+                idSusB = dalSus.Alta(new BE.Suscripcion { IdCliente = idB, IdPlan = idPlan, FechaInicio = DateTime.Today, FechaVencimiento = DateTime.Today.AddMonths(1), Estado = BE.EstadoSuscripcion.Activa, ReservasConsumidasMes = 0 });
+                idResA = dalRes.CrearConCupo(new BE.Reserva { IdCliente = idA, IdExperiencia = idExp, Estado = BE.EstadoReserva.Confirmada, FechaReserva = DateTime.Now }, 1, idSuscripcionAConsumir: idSusA);
+                idResB = dalRes.CrearConCupo(new BE.Reserva { IdCliente = idB, IdExperiencia = idExp, Estado = BE.EstadoReserva.Pendiente,  FechaReserva = DateTime.Now }, 1, idSuscripcionAConsumir: idSusB);
+
+                // Línea de base de integridad: Reserva y Experiencia selladas (otros tests borran filas).
+                dalRes.RecalcularDV();
+                dalExp.RecalcularDVPublico();
+
+                var antes = new BE.TableroPeriodo();
+                dalAna.Globales(antes, fecha, fecha, idCiudad, idCat, idOrg);
+
+                bllExp.CancelarExperiencia("TEST", dalExp.ObtenerPorId(idExp), "El organizador suspendió la actividad.");
+
+                // 1) Todas las reservas de la cascada: Cancelada + CancelacionATiempo=1 + motivo con prefijo.
+                var dt = _acceso.Leer(
+                    "SELECT IdReserva, Estado, CancelacionATiempo, MotivoCancelacion FROM Reserva WHERE IdExperiencia=@e",
+                    new[] { new SqlParameter("@e", idExp) });
+                Assert.AreEqual(2, dt.Rows.Count);
+                foreach (System.Data.DataRow row in dt.Rows)
+                {
+                    Assert.AreEqual((int)BE.EstadoReserva.Cancelada, Convert.ToInt32(row["Estado"]));
+                    Assert.AreNotEqual(DBNull.Value, row["CancelacionATiempo"], "CancelacionATiempo no debe quedar NULL.");
+                    Assert.IsTrue(Convert.ToBoolean(row["CancelacionATiempo"]), "La cascada debe sellar CancelacionATiempo=1.");
+                    Assert.IsTrue(BE.Reserva.EsCancelacionPorExperiencia(row["MotivoCancelacion"].ToString()),
+                        "El motivo debe llevar el prefijo de cancelación de la experiencia.");
+                }
+
+                // 2) KPI: ni tardías ni a tiempo; sí "canceladas por experiencia".
+                var despues = new BE.TableroPeriodo();
+                dalAna.Globales(despues, fecha, fecha, idCiudad, idCat, idOrg);
+                Assert.AreEqual(antes.CancelacionesTardias, despues.CancelacionesTardias, "La cascada NO debe sumar cancelaciones tardías.");
+                Assert.AreEqual(antes.CancelacionesATiempo, despues.CancelacionesATiempo, "La cascada NO es una cancelación del cliente.");
+                Assert.AreEqual(antes.CanceladasPorExperiencia + 2, despues.CanceladasPorExperiencia,
+                    "Las 2 reservas deben contarse como canceladas por experiencia.");
+
+                // 3) Integridad DV: el diagnóstico (solo lectura) no marca Reserva ni Experiencia.
+                var diag = BLL.Configuracion.ObtenerDiagnostico();
+                Assert.IsFalse(diag.TablasAdicionalesCorruptas.Contains("Reserva"), "Reserva debe seguir ÍNTEGRA tras la cascada.");
+                Assert.IsFalse(diag.TablasAdicionalesCorruptas.Contains("Experiencia"), "Experiencia debe seguir ÍNTEGRA tras la cascada.");
+            }
+            finally
+            {
+                Exec("DELETE FROM BitacoraNegocio WHERE IdExperiencia=@e OR IdReserva IN (SELECT IdReserva FROM Reserva WHERE IdExperiencia=@e)", "@e", idExp);
+                Exec("DELETE FROM ReservaHistorial WHERE IdReserva IN (SELECT IdReserva FROM Reserva WHERE IdExperiencia=@e)", "@e", idExp);
+                Exec("DELETE FROM ListaEspera WHERE IdExperiencia=@e", "@e", idExp);
+                Exec("DELETE FROM Reserva WHERE IdExperiencia=@e", "@e", idExp);
+                Exec("DELETE FROM Suscripcion WHERE IdSuscripcion=@s", "@s", idSusA);
+                Exec("DELETE FROM Suscripcion WHERE IdSuscripcion=@s", "@s", idSusB);
+                Exec("DELETE FROM Experiencia WHERE IdExperiencia=@e", "@e", idExp);
+                Exec("DELETE FROM ClienteInteres WHERE IdCliente=@c", "@c", idA);
+                Exec("DELETE FROM ClienteInteres WHERE IdCliente=@c", "@c", idB);
+                Exec("DELETE FROM Cliente WHERE IdCliente=@c", "@c", idA);
+                Exec("DELETE FROM Cliente WHERE IdCliente=@c", "@c", idB);
+                try { dalRes.RecalcularDV(); dalExp.RecalcularDVPublico(); } catch { }
+                Seguridad.SessionManager.Logout();
+            }
+        }
+
+        /// <summary>
+        /// Integración: el script Scripts/28_Fix_Cancelacion_En_Cascada.sql corrige una reserva
+        /// cancelada en cascada ANTES del fix (CancelacionATiempo NULL, motivo sin prefijo), NO toca
+        /// una cancelación tardía hecha por el cliente, es idempotente (segunda corrida sin cambios) y
+        /// deja el marcador de re-sellado; tras re-sellar (como el arranque) Reserva queda íntegra.
+        /// </summary>
+        [TestMethod]
+        public void ScriptFixCascada_CorrigeLegado_EsIdempotente_YDejaMarcadorReseal()
+        {
+            if (!_acceso.VerificarConexion()) Assert.Inconclusive("Sin conexión a ExperienceHubDB.");
+            string script = BuscarScript("28_Fix_Cancelacion_En_Cascada.sql");
+            if (script == null) Assert.Inconclusive("No se encontró Scripts/28_Fix_Cancelacion_En_Cascada.sql.");
+
+            var dalExp = new DAL.Experiencia();
+            var dalCli = new DAL.Cliente();
+            var dalRes = new DAL.Reserva();
+            var dvDAL  = new DAL.DigitoVerificador();
+
+            int idCiudad = new DAL.Ciudad().ObtenerActivas().First().IdCiudad;
+            int idCat    = new DAL.Categoria().ObtenerActivas().First().IdCategoria;
+            int idOrg    = new DAL.Organizador().ObtenerActivos().First().IdOrganizador;
+
+            int idExp = 0, idA = 0, idB = 0, idCascada = 0, idCliente = 0;
+            const string motivoExp = "Lluvia intensa (legado)";
+            try
+            {
+                idExp = dalExp.Alta(new BE.Experiencia
+                {
+                    Nombre = "TEST-PN03 FixLegado", IdCategoria = idCat, IdCiudad = idCiudad, IdOrganizador = idOrg,
+                    Fecha = DateTime.Today.AddMonths(2), HoraInicio = TimeSpan.FromHours(19), DuracionMinutos = 90,
+                    CupoMaximo = 3, CupoDisponible = 3, EdadMinima = 0, Premium = false,
+                    Estado = BE.EstadoExperiencia.Programada
+                });
+                idA = dalCli.Alta(new BE.Cliente { Nombre = "TEST", Apellido = "LegA", DNI = "99999931", Email = "lega@test.com", IdCiudad = idCiudad, FechaAlta = DateTime.Now, FechaNacimiento = DateTime.Today.AddYears(-30) });
+                idB = dalCli.Alta(new BE.Cliente { Nombre = "TEST", Apellido = "LegB", DNI = "99999932", Email = "legb@test.com", IdCiudad = idCiudad, FechaAlta = DateTime.Now, FechaNacimiento = DateTime.Today.AddYears(-30) });
+                idCascada = dalRes.CrearConCupo(new BE.Reserva { IdCliente = idA, IdExperiencia = idExp, Estado = BE.EstadoReserva.Confirmada, FechaReserva = DateTime.Now }, 1);
+                idCliente = dalRes.CrearConCupo(new BE.Reserva { IdCliente = idB, IdExperiencia = idExp, Estado = BE.EstadoReserva.Confirmada, FechaReserva = DateTime.Now }, 1);
+
+                // Estado "como lo dejaba el bug": la cliente B canceló tarde ANTES (tardía legítima) y
+                // luego el Coordinador canceló la experiencia (reserva A con CancelacionATiempo NULL).
+                _acceso.Escribir("UPDATE Reserva SET Estado=2, FechaCancelacion=GETDATE(), MotivoCancelacion=N'Me enfermé', CancelacionATiempo=0 WHERE IdReserva=@r",
+                    new[] { new SqlParameter("@r", idCliente) });
+                _acceso.Escribir("UPDATE Reserva SET Estado=2, FechaCancelacion=GETDATE(), MotivoCancelacion=@m, CancelacionATiempo=NULL WHERE IdReserva=@r",
+                    new[] { new SqlParameter("@r", idCascada), new SqlParameter("@m", motivoExp) });
+                _acceso.Escribir("UPDATE Experiencia SET Estado=@c WHERE IdExperiencia=@e",
+                    new[] { new SqlParameter("@c", (int)BE.EstadoExperiencia.Cancelada), new SqlParameter("@e", idExp) });
+                _acceso.Escribir("INSERT INTO BitacoraNegocio (Fecha, Tipo, IdExperiencia, Descripcion) VALUES (GETDATE(), N'CancelacionExperiencia', @e, @d)",
+                    new[] { new SqlParameter("@e", idExp),
+                            new SqlParameter("@d", $"Experiencia 'TEST-PN03 FixLegado' (ID {idExp}) cancelada por el organizador — 1 reserva(s) devuelta(s) — Motivo: {motivoExp}") });
+                dalRes.RecalcularDV();
+                dvDAL.ConsumirMarcadorReseal("Reserva");
+
+                EjecutarScript(script);
+
+                var a = LeerReserva(idCascada);
+                Assert.IsTrue(a.ATiempo == true, "La reserva de la cascada debe quedar con CancelacionATiempo=1.");
+                Assert.AreEqual(BE.Reserva.PrefijoMotivoCancelacionExperiencia + motivoExp, a.Motivo);
+                var b = LeerReserva(idCliente);
+                Assert.IsTrue(b.ATiempo == false, "La tardía del cliente NO debe tocarse.");
+                Assert.AreEqual("Me enfermé", b.Motivo);
+                Assert.IsTrue(dvDAL.TieneMarcadorReseal("Reserva"), "El script debe dejar el marcador de re-sellado.");
+
+                // Idempotencia: segunda corrida sin cambios (no duplica prefijo).
+                dalRes.RecalcularDV();
+                dvDAL.ConsumirMarcadorReseal("Reserva");
+                EjecutarScript(script);
+                Assert.AreEqual(BE.Reserva.PrefijoMotivoCancelacionExperiencia + motivoExp, LeerReserva(idCascada).Motivo);
+                Assert.IsFalse(dvDAL.TieneMarcadorReseal("Reserva"), "Sin filas a corregir no debe dejar marcador.");
+
+                var diag = BLL.Configuracion.ObtenerDiagnostico();
+                Assert.IsFalse(diag.TablasAdicionalesCorruptas.Contains("Reserva"), "Reserva debe quedar ÍNTEGRA.");
+            }
+            finally
+            {
+                Exec("DELETE FROM BitacoraNegocio WHERE IdExperiencia=@e", "@e", idExp);
+                Exec("DELETE FROM ReservaHistorial WHERE IdReserva IN (SELECT IdReserva FROM Reserva WHERE IdExperiencia=@e)", "@e", idExp);
+                Exec("DELETE FROM Reserva WHERE IdExperiencia=@e", "@e", idExp);
+                Exec("DELETE FROM Experiencia WHERE IdExperiencia=@e", "@e", idExp);
+                Exec("DELETE FROM ClienteInteres WHERE IdCliente=@c", "@c", idA);
+                Exec("DELETE FROM ClienteInteres WHERE IdCliente=@c", "@c", idB);
+                Exec("DELETE FROM Cliente WHERE IdCliente=@c", "@c", idA);
+                Exec("DELETE FROM Cliente WHERE IdCliente=@c", "@c", idB);
+                try { dalRes.RecalcularDV(); dalExp.RecalcularDVPublico(); dvDAL.ConsumirMarcadorReseal("Reserva"); } catch { }
+            }
+        }
+
+        private (bool? ATiempo, string Motivo) LeerReserva(int idReserva)
+        {
+            var row = _acceso.Leer("SELECT CancelacionATiempo, MotivoCancelacion FROM Reserva WHERE IdReserva=@r",
+                new[] { new SqlParameter("@r", idReserva) }).Rows[0];
+            return (row["CancelacionATiempo"] == DBNull.Value ? (bool?)null : Convert.ToBoolean(row["CancelacionATiempo"]),
+                    row["MotivoCancelacion"] == DBNull.Value ? null : row["MotivoCancelacion"].ToString());
+        }
+
+        // Ejecuta un script T-SQL separando los lotes por GO (como sqlcmd/SSMS).
+        private void EjecutarScript(string ruta)
+        {
+            string sql = System.IO.File.ReadAllText(ruta, System.Text.Encoding.UTF8);
+            foreach (var lote in System.Text.RegularExpressions.Regex.Split(sql, @"^\s*GO\s*$",
+                         System.Text.RegularExpressions.RegexOptions.Multiline | System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+                if (!string.IsNullOrWhiteSpace(lote)) _acceso.Escribir(lote, null);
+        }
+
+        // Busca Scripts/<archivo> subiendo desde la carpeta de salida de los tests.
+        private static string BuscarScript(string archivo)
+        {
+            var dir = new System.IO.DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory);
+            while (dir != null)
+            {
+                string ruta = System.IO.Path.Combine(dir.FullName, "Scripts", archivo);
+                if (System.IO.File.Exists(ruta)) return ruta;
+                dir = dir.Parent;
+            }
+            return null;
+        }
+
         private void Exec(string sql, string p, int val)
         {
             if (val <= 0) return;
