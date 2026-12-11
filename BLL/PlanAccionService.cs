@@ -104,7 +104,10 @@ namespace BLL
                     break;
             }
             _dal.MarcarEjecutada(rec.IdRecomendacion);
-            _bitacora.Registrar(MODULO, $"Recomendación #{rec.IdRecomendacion} ejecutada ({rec.AccionSugerida})", BE.Criticidad.Media);
+            _bitacora.Registrar(MODULO,
+                $"Recomendación #{rec.IdRecomendacion} ejecutada ({rec.AccionSugerida})" +
+                (BE.AccionSugeridaExtensiones.ModificaCatalogo(rec.AccionSugerida) ? "" : " — sin cambios en el catálogo"),
+                BE.Criticidad.Media);
         }
 
         public void MarcarEnEjecucion(int idPlan)

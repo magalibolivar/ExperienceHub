@@ -45,6 +45,7 @@
     <Compile Include="Bitacora.cs" />
     <Compile Include="BitacoraNegocio.cs" />
     <Compile Include="Exportacion\SerializadorCsv.cs" />
+    <Compile Include="Serializacion\SerializadorClientesXml.cs" />
     <Compile Include="Serializacion\SerializadorInformes.cs" />
     <Compile Include="GeneradorCredenciales.cs" />
     <Compile Include="Multiidioma\Etiqueta.cs" />

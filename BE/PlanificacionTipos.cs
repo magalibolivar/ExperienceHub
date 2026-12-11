@@ -23,6 +23,15 @@ namespace BE
         RevisarPlan = 5          // tarea para el Administrador
     }
 
+    /// <summary>PN03 — Criterio único sobre el efecto de cada acción sugerida.</summary>
+    public static class AccionSugeridaExtensiones
+    {
+        /// <summary>True si ejecutar la acción cambia el catálogo (experiencias, cupos u organizadores).
+        /// RevisarPlan y NoReprogramar son tareas de decisión: se registran como ejecutadas sin tocar nada.</summary>
+        public static bool ModificaCatalogo(this AccionSugerida accion)
+            => accion != AccionSugerida.RevisarPlan && accion != AccionSugerida.NoReprogramar;
+    }
+
     /// <summary>PN03 — Decisión del Gerente sobre una recomendación.</summary>
     public enum DecisionRecomendacion { Pendiente = 0, Aprobada = 1, Descartada = 2 }
 

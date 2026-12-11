@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Security.Cryptography;
@@ -32,7 +32,7 @@ namespace Seguridad
         /// <summary>
         /// Clasifica un valor contra el conjunto de claves disponibles. Puro, sin efectos secundarios.
         /// Un valor se considera "cifrado" solo si tiene la FORMA de un blob del <see cref="Encriptador"/>
-        /// (IV[16] + texto cifrado múltiplo de 16, al menos un bloque). Caso contrario es texto plano/legacy.
+        /// (IV[16] + bloques de 16, con o sin tag HMAC de 32 al final). Caso contrario es texto plano/legacy.
         /// </summary>
         public static EstadoDni Clasificar(string valor, IReadOnlyList<byte[]> clavesDisponibles)
         {
@@ -54,25 +54,11 @@ namespace Seguridad
             return EstadoDni.CifradoNoDescifrable;
         }
 
-        // Intenta descifrar el blob con una clave. true = descifra (padding PKCS7 válido).
+        // Intenta descifrar el blob con una clave (formato actual con tag verificado, o el anterior).
+        // Reutiliza la primitiva pura (no carga key.dat) para no duplicar el criterio de formato.
         private static bool IntentarDescifrar(byte[] blob, byte[] clave)
         {
-            try
-            {
-                using (var aes = Aes.Create())
-                {
-                    aes.KeySize = 128;
-                    aes.Mode = CipherMode.CBC;
-                    aes.Padding = PaddingMode.PKCS7;
-                    aes.Key = clave;
-                    var iv = new byte[16];
-                    Array.Copy(blob, 0, iv, 0, 16);
-                    aes.IV = iv;
-                    using (var dec = aes.CreateDecryptor())
-                        dec.TransformFinalBlock(blob, 16, blob.Length - 16);
-                }
-                return true;
-            }
+            try { CifradoAutenticado.Descifrar(blob, clave); return true; }
             catch (CryptographicException) { return false; }
         }
 

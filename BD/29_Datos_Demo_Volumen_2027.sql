@@ -2812,8 +2812,8 @@ BEGIN TRY
     DECLARE @mRes TABLE (k INT PRIMARY KEY, Id INT);
 
     MERGE Cliente AS t USING (SELECT c.*, ci.IdCiudad FROM @cli c JOIN Ciudad ci ON ci.Nombre = c.Ciudad) AS s ON 1 = 0
-    WHEN NOT MATCHED THEN INSERT (Nombre, Apellido, DNI, Email, MetodoPago, IdCiudad, FechaAlta, FechaNacimiento, Activo)
-        VALUES (s.Nombre, s.Apellido, s.DNI, s.Email, 'N/A', s.IdCiudad, s.FechaAlta, s.FechaNac, 1)
+    WHEN NOT MATCHED THEN INSERT (Nombre, Apellido, DNI, Email, IdCiudad, FechaAlta, FechaNacimiento, Activo)
+        VALUES (s.Nombre, s.Apellido, s.DNI, s.Email, s.IdCiudad, s.FechaAlta, s.FechaNac, 1)
     OUTPUT s.k, inserted.IdCliente INTO @mCli;
 
     MERGE Suscripcion AS t USING (SELECT s.*, m.Id AS IdCli, p.IdPlan FROM @sus s JOIN @mCli m ON m.k = s.kCli

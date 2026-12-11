@@ -101,8 +101,7 @@ IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = 'FK_Cliente_Ciudad')
     ALTER TABLE Cliente ADD CONSTRAINT FK_Cliente_Ciudad
         FOREIGN KEY (IdCiudad) REFERENCES Ciudad(IdCiudad);
 GO
--- MetodoPago ya no aplica; se deja la columna por compatibilidad de datos, opcional dropear:
--- IF COL_LENGTH('Cliente','MetodoPago') IS NOT NULL ALTER TABLE Cliente DROP COLUMN MetodoPago;
+-- MetodoPago ya no aplica (el medio de pago vive en Contratacion): la columna la elimina el 32.
 
 -- Relación N:M Cliente-Interes
 IF OBJECT_ID('ClienteInteres','U') IS NULL
@@ -134,8 +133,9 @@ IF COL_LENGTH('PlanSuscripcion','CantidadInvitados') IS NULL
     ALTER TABLE PlanSuscripcion ADD CantidadInvitados INT NOT NULL DEFAULT 0;
 GO
 -- Migrar el viejo LimitePrendas a ReservasMensuales si venía cargado y aún existe:
+-- SQL dinámico: la columna puede no existir (la elimina el 32) y una referencia directa no compila.
 IF COL_LENGTH('PlanSuscripcion','LimitePrendas') IS NOT NULL
-    UPDATE PlanSuscripcion SET ReservasMensuales = LimitePrendas WHERE ReservasMensuales = 4;
+    EXEC(N'UPDATE PlanSuscripcion SET ReservasMensuales = LimitePrendas WHERE ReservasMensuales = 4;');
 GO
 
 /* ----------------------------------------------------------------------------

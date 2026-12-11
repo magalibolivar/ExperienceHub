@@ -85,11 +85,9 @@ namespace DAL
 
         public int Alta(BE.Cliente cliente)
         {
-            // MetodoPago quedó como columna legacy NOT NULL; se la satisface con 'N/A'
-            // (el concepto de método de pago no aplica en ExperienceHub).
             DataTable tabla = acceso.Leer(
-                "INSERT INTO Cliente (Nombre, Apellido, DNI, Email, MetodoPago, IdCiudad, FechaAlta, FechaNacimiento, Activo) " +
-                "VALUES (@Nombre, @Apellido, @DNI, @Email, 'N/A', @IdCiudad, @FechaAlta, @FechaNacimiento, 1); " +
+                "INSERT INTO Cliente (Nombre, Apellido, DNI, Email, IdCiudad, FechaAlta, FechaNacimiento, Activo) " +
+                "VALUES (@Nombre, @Apellido, @DNI, @Email, @IdCiudad, @FechaAlta, @FechaNacimiento, 1); " +
                 "SELECT SCOPE_IDENTITY() AS IdNuevo",
                 Params(cliente, incluirId: false));
 

@@ -34,6 +34,9 @@
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Runtime.Serialization" />
     <Reference Include="Microsoft.VisualStudio.QualityTools.UnitTestFramework">
       <HintPath>C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\PublicAssemblies\Microsoft.VisualStudio.QualityTools.UnitTestFramework.dll</HintPath>
       <Private>False</Private>
@@ -79,6 +82,11 @@
     <Compile Include="Fakes\FakeBackupDAL.cs" />
     <Compile Include="Fakes\FakePermisoDAL.cs" />
     <Compile Include="Fakes\FakeUsuarioDAL.cs" />
+    <Compile Include="CifradoAutenticadoTests.cs" />
+    <Compile Include="CifradoDniArranqueTests.cs" />
+    <Compile Include="SeleccionGrillaTests.cs" />
+    <Compile Include="ExportacionClientesXmlTests.cs" />
+    <Compile Include="ExperienciaHistorialTests.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
@@ -97,6 +105,10 @@
     <ProjectReference Include="..\BLL\BLL.csproj">
       <Project>{4a9b520a-b2fe-4e78-9989-1c7fa5746dd9}</Project>
       <Name>BLL</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\GUI\GUI.csproj">
+      <Project>{EAB99289-C035-40BF-9866-DCC247B7C9DF}</Project>
+      <Name>GUI</Name>
     </ProjectReference>
     <ProjectReference Include="..\Servicios\Servicios.csproj">
       <Project>{F41A7A3A-8AC1-4036-9FCA-B81EE8812B8E}</Project>

@@ -90,6 +90,7 @@ namespace DAL
                     cmd.Parameters.AddRange(parametros);
 
                 conexion.Open();
+                PublicarUsuarioSesion(conexion, null);
                 return cmd.ExecuteNonQuery();
             }
         }
@@ -133,6 +134,7 @@ namespace DAL
                 {
                     try
                     {
+                        PublicarUsuarioSesion(conexion, tx);
                         accion(conexion, tx);
                         tx.Commit();
                     }
@@ -146,5 +148,31 @@ namespace DAL
         }
 
         public void CerrarConexion() { /* no-op: cada operación gestiona su propia conexión */ }
+
+        /// <summary>
+        /// Publica el usuario de la sesión de la app en SESSION_CONTEXT('usuario') de la conexión,
+        /// para que los triggers de auditoría (TR_Experiencia_Historial) registren QUIÉN hizo el
+        /// cambio y no la cuenta de Windows/SQL del servicio. Se llama en cada escritura (el pool
+        /// limpia el contexto al reutilizar la conexión). Sin sesión, o en un motor sin
+        /// SESSION_CONTEXT, no hace nada y no interrumpe la operación.
+        /// </summary>
+        private static void PublicarUsuarioSesion(SqlConnection conexion, SqlTransaction tx)
+        {
+            try
+            {
+                if (!Seguridad.SessionManager.IsLoggedIn) return;
+                string usuario = Seguridad.SessionManager.GetInstance().Usuario?.Username;
+                if (string.IsNullOrEmpty(usuario)) return;
+                using (var cmd = new SqlCommand("EXEC sp_set_session_context @key = N'usuario', @value = @u;", conexion, tx))
+                {
+                    cmd.Parameters.AddWithValue("@u", usuario);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceWarning("[Acceso.PublicarUsuarioSesion] " + ex.Message);
+            }
+        }
     }
 }

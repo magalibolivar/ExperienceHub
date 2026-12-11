@@ -1125,12 +1125,18 @@ namespace GUI.Planificacion
         private void Ejecutar(BE.RecomendacionPlan rec)
         {
             if (_accionEnCurso) return;
-            if (!Estilo.Confirmar(this, I18n.T("eh.btn.ejecutar", "Ejecutar tarea"), string.Format(I18n.T("eh.plan.ejecconfirm", "Se ejecutará: {0} sobre '{1}'. ¿Continuar?"), T.Accion(rec.AccionSugerida), rec.NombreEntidad))) return;
+            bool cambiaCatalogo = BE.AccionSugeridaExtensiones.ModificaCatalogo(rec.AccionSugerida);
+            string pregunta = cambiaCatalogo
+                ? string.Format(I18n.T("eh.plan.ejecconfirm", "Se ejecutará: {0} sobre '{1}'. ¿Continuar?"), T.Accion(rec.AccionSugerida), rec.NombreEntidad)
+                : string.Format(I18n.T("eh.plan.ejecconfirm.sincambios", "Se registrará como ejecutada: {0} sobre '{1}'. Esta tarea no modifica el catálogo. ¿Continuar?"), T.Accion(rec.AccionSugerida), rec.NombreEntidad);
+            if (!Estilo.Confirmar(this, I18n.T("eh.btn.ejecutar", "Ejecutar tarea"), pregunta)) return;
             _accionEnCurso = true;
             try
             {
                 _svc.EjecutarRecomendacion(rec);
-                Ok(I18n.T("eh.plan.ejecutada", "Tarea ejecutada."));
+                Ok(cambiaCatalogo
+                    ? I18n.T("eh.plan.ejecutada", "Tarea ejecutada.")
+                    : I18n.T("eh.plan.ejecutada.sincambios", "Tarea registrada como ejecutada. No hubo cambios en el catálogo."));
                 RenderDetalle(); ActualizarPasoBar();
             }
             finally { _accionEnCurso = false; }

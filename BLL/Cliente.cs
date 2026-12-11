@@ -21,6 +21,40 @@ namespace BLL
         public Cliente(DAL.Interfaces.IClienteDAL dalCliente) { this.dalCliente = dalCliente; }
 
         public List<BE.Cliente> ObtenerTodos()      => dalCliente.ObtenerTodos();
+
+        /// <summary>
+        /// A03 — Exporta a XML la lista VISIBLE de clientes (la que deja el filtro de la pantalla),
+        /// con DataContractSerializer y SIN DNI en claro (enmascarado como en la grilla). El archivo va
+        /// a %LOCALAPPDATA%\ExperienceHub\Exportaciones\Clientes_yyyyMMdd_HHmmss.xml. Exige la patente
+        /// propia (fallback a ver Clientes en una base sin migrar) y deja constancia en la bitácora.
+        /// </summary>
+        public string ExportarXml(string modulo, IEnumerable<BE.Cliente> clientes) => ExportarXml(modulo, clientes, null);
+
+        /// <summary>Igual que <see cref="ExportarXml(string, IEnumerable{BE.Cliente})"/>, en la carpeta
+        /// indicada (null = la carpeta de exportaciones del usuario). Lo usan las pruebas.</summary>
+        public string ExportarXml(string modulo, IEnumerable<BE.Cliente> clientes, string carpeta)
+        {
+            PermisosAccion.Exigir(BE.Patentes.ClientesExportar, BE.Patentes.Clientes);
+            var lista = (clientes ?? Enumerable.Empty<BE.Cliente>()).Where(c => c != null).ToList();
+            if (lista.Count == 0)
+                throw new BE.AppException("err.bll.cliente.exportar_vacio", "No hay clientes para exportar.");
+
+            var exportacion = new BE.ExportacionClientes
+            {
+                Generado = DateTime.Now,
+                Usuario  = Seguridad.SessionManager.IsLoggedIn ? Seguridad.SessionManager.GetInstance().Usuario?.Username : null,
+                Cantidad = lista.Count,
+                Clientes = lista.Select(BE.ClienteExportado.Desde).ToList()
+            };
+            string ruta = carpeta == null
+                ? Servicios.Serializacion.SerializadorClientesXml.Guardar(exportacion)
+                : Servicios.Serializacion.SerializadorClientesXml.Guardar(exportacion, carpeta);
+
+            bitacora.Registrar(modulo,
+                $"Exportar Clientes a XML: {lista.Count} cliente(s) → {System.IO.Path.GetFileName(ruta)}",
+                BE.Criticidad.Media);
+            return ruta;
+        }
         public BE.Cliente ObtenerPorId(int id)      => dalCliente.ObtenerPorId(id);
 
         // Busca un cliente activo por DNI exacto, para orientar al usuario cuando el DNI que está
@@ -39,7 +73,7 @@ namespace BLL
             Validar(cliente, esAlta: true);
 
             if (dalCliente.ExisteDNI(cliente.DNI))
-                throw new BE.AppException("err.bll.cliente.dni_duplicado", "Ya existe un cliente con DNI {0}.", cliente.DNI);
+                throw new BE.AppException("err.bll.cliente.dni_duplicado", "Ya existe un cliente con DNI {0}.", BE.Cliente.EnmascararDni(cliente.DNI));
 
             cliente.FechaAlta = DateTime.Now;
             int idNuevo = dalCliente.Alta(cliente);
@@ -47,9 +81,9 @@ namespace BLL
 
             GuardarIntereses(cliente);
 
-            bitacora.Registrar(modulo, $"Alta Cliente: {cliente.NombreCompleto} (DNI {cliente.DNI})", BE.Criticidad.Baja);
+            bitacora.Registrar(modulo, $"Alta Cliente: {cliente.NombreCompleto} (DNI {BE.Cliente.EnmascararDni(cliente.DNI)})", BE.Criticidad.Baja);
             bitacoraNeg.Registrar(BE.TipoEventoNegocio.AltaCliente,
-                $"Nuevo cliente: {cliente.NombreCompleto} — DNI {cliente.DNI} — Ciudad: {cliente.NombreCiudad ?? "-"}",
+                $"Nuevo cliente: {cliente.NombreCompleto} — DNI {BE.Cliente.EnmascararDni(cliente.DNI)} — Ciudad: {cliente.NombreCiudad ?? "-"}",
                 idCliente: idNuevo);
         }
 
@@ -60,14 +94,14 @@ namespace BLL
 
             if (dalCliente.ExisteDNIParaOtro(cliente.DNI, cliente.IdCliente))
                 throw new BE.AppException("err.bll.cliente.dni_duplicado_otro",
-                    "El DNI {0} ya está registrado para otro cliente.", cliente.DNI);
+                    "El DNI {0} ya está registrado para otro cliente.", BE.Cliente.EnmascararDni(cliente.DNI));
 
             dalCliente.Modificar(cliente);
             GuardarIntereses(cliente);
 
             bitacora.Registrar(modulo, $"Modificar Cliente ID {cliente.IdCliente}: {cliente.NombreCompleto}", BE.Criticidad.Baja);
             bitacoraNeg.Registrar(BE.TipoEventoNegocio.ModificacionCliente,
-                $"Modificación cliente: {cliente.NombreCompleto} — DNI {cliente.DNI}", idCliente: cliente.IdCliente);
+                $"Modificación cliente: {cliente.NombreCompleto} — DNI {BE.Cliente.EnmascararDni(cliente.DNI)}", idCliente: cliente.IdCliente);
         }
 
         // Baja lógica. No se permite si el cliente tiene reservas activas (Pendiente/Confirmada).
@@ -84,7 +118,7 @@ namespace BLL
             dalCliente.Baja(cliente.IdCliente);
             bitacora.Registrar(modulo, $"Baja Cliente ID {cliente.IdCliente}: {cliente.NombreCompleto}", BE.Criticidad.Media);
             bitacoraNeg.Registrar(BE.TipoEventoNegocio.BajaCliente,
-                $"Baja cliente: {cliente.NombreCompleto} — DNI {cliente.DNI}", idCliente: cliente.IdCliente);
+                $"Baja cliente: {cliente.NombreCompleto} — DNI {BE.Cliente.EnmascararDni(cliente.DNI)}", idCliente: cliente.IdCliente);
         }
 
         // Evalúa si un cliente puede reservar. DTO listo para la GUI (sin reglas de negocio en la vista).

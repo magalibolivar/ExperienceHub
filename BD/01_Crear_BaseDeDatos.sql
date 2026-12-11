@@ -86,7 +86,6 @@ BEGIN
     CREATE TABLE PlanSuscripcion (
         IdPlan        INT            IDENTITY(1,1) PRIMARY KEY,
         Nombre        NVARCHAR(100)  NOT NULL,
-        LimitePrendas INT            NOT NULL DEFAULT 0,
         Precio        DECIMAL(10, 2) NOT NULL DEFAULT 0,
         Estado        BIT            NOT NULL DEFAULT 1
     );
@@ -214,7 +213,6 @@ BEGIN
         Apellido         NVARCHAR(100) NOT NULL,
         DNI              NVARCHAR(200) NOT NULL,  -- T03: almacena el DNI CIFRADO (AES Base64)
         Email            NVARCHAR(200) NULL,
-        MetodoPago       NVARCHAR(100) NULL,
         IdPlan           INT           NULL REFERENCES PlanSuscripcion(IdPlan),
         FechaAlta        DATETIME      NOT NULL DEFAULT GETDATE(),
         FechaNacimiento  DATE          NOT NULL,  -- obligatoria: validar mayoría de edad
@@ -856,8 +854,8 @@ GO
 -- ============================================================
 
 -- Planes de suscripción
-INSERT INTO PlanSuscripcion (Nombre, LimitePrendas, Precio, Estado)
-SELECT v.Nombre, v.Limite, v.Precio, 1
+INSERT INTO PlanSuscripcion (Nombre, Precio, Estado)
+SELECT v.Nombre, v.Precio, 1
 FROM (VALUES
     (N'Básico',   5,  8000.00),
     (N'Estándar', 15, 15000.00),
@@ -881,8 +879,8 @@ PRINT 'Demo: empleados.';
 GO
 
 -- Clientes (todos mayores de edad; FechaNacimiento obligatoria)
-INSERT INTO Cliente (Nombre, Apellido, DNI, Email, MetodoPago, IdPlan, FechaAlta, FechaNacimiento, Activo, DVH)
-SELECT v.Nombre, v.Apellido, v.DNI, v.Email, v.MetodoPago,
+INSERT INTO Cliente (Nombre, Apellido, DNI, Email, IdPlan, FechaAlta, FechaNacimiento, Activo, DVH)
+SELECT v.Nombre, v.Apellido, v.DNI, v.Email,
        (SELECT TOP 1 IdPlan FROM PlanSuscripcion p WHERE p.Nombre = v.PlanNom),
        GETDATE(), v.FechaNac, 1, 0
 FROM (VALUES

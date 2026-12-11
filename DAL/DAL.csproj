@@ -43,6 +43,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Acceso.cs" />
+    <Compile Include="CifradoDni.cs" />
     <Compile Include="BaseDAL.cs" />
     <Compile Include="Interfaces\IPermisoDAL.cs" />
     <Compile Include="Interfaces\IControlMapeadoDAL.cs" />
@@ -86,6 +87,15 @@
     </EmbeddedResource>
     <EmbeddedResource Include="..\BD\21_PN03_Planificacion.sql">
       <LogicalName>DAL.Migracion.Planificacion.sql</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\BD\32_Eliminar_Columnas_Legacy.sql">
+      <LogicalName>DAL.Migracion.ColumnasLegacy.sql</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\BD\33_Exportar_Clientes_XML.sql">
+      <LogicalName>DAL.Migracion.ExportarClientes.sql</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\BD\34_Historial_Experiencia.sql">
+      <LogicalName>DAL.Migracion.HistorialExperiencia.sql</LogicalName>
     </EmbeddedResource>
     <Compile Include="Calificacion.cs" />
     <Compile Include="Permiso.cs" />

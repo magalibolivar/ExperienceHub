@@ -105,6 +105,8 @@
     <Compile Include="FilaUsuarioDV.cs" />
     <Compile Include="FilaDV.cs" />
     <Compile Include="Roles.cs" />
+    <Compile Include="ExportacionClientes.cs" />
+    <Compile Include="ExperienciaCambio.cs" />
     <Compile Include="Patentes.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>

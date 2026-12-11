@@ -14,7 +14,8 @@ namespace GUI
         private DataGridView _grid;
         private TextBox _txtNombre, _txtContacto, _txtTelefono, _txtMail;
         private Label _lblFormTitulo;
-        private int _idSel;
+        private int _idSel;   // siempre = la fila seleccionada (0 = alta nueva); lo mantiene _sel
+        private SincronizadorSeleccion<BE.Organizador> _sel;
 
         public Organizadores()
         {
@@ -26,7 +27,7 @@ namespace GUI
         private void ConstruirUI()
         {
             _grid = UI.Grilla();
-            _grid.SelectionChanged += (s, e) => CargarSeleccion();
+            _sel = new SincronizadorSeleccion<BE.Organizador>(_grid, x => x.IdOrganizador, MostrarEnPanel, LimpiarPanel);
             UI.ConectarEstadoVacio(_grid, "No hay organizadores cargados todavía.\nCreá el primero con «Guardar».", "eh.empty.organizadores");
 
             var panel = UI.PanelEdicion(340);
@@ -86,33 +87,33 @@ namespace GUI
             Traducir();
         }
 
-        private void Cargar()
+        // Recarga y vuelve a seleccionar idASeleccionar (0 = ninguna; null = la actual).
+        private void Cargar(int? idASeleccionar = null)
         {
             try
             {
-                _grid.DataSource = _bll.ObtenerTodos();
-                UI.Columnas(_grid, ("Nombre", 26), ("Contacto", 22), ("Telefono", 18), ("Mail", 24), ("Estado", 10));
-                Limpiar();
+                _sel.Recargar(_bll.ObtenerTodos(), idASeleccionar ?? _idSel,
+                    () => UI.Columnas(_grid, ("Nombre", 26), ("Contacto", 22), ("Telefono", 18), ("Mail", 24), ("Estado", 10)));
             }
             catch (Exception ex) { MostrarError(ex); }
         }
 
-        private void CargarSeleccion()
+        // Lo llama SOLO el sincronizador, con la entidad de la fila seleccionada.
+        private void MostrarEnPanel(BE.Organizador o)
         {
-            if (_grid.CurrentRow?.DataBoundItem is BE.Organizador o)
-            {
-                _idSel = o.IdOrganizador;
-                _txtNombre.Text = o.Nombre; _txtContacto.Text = o.Contacto;
-                _txtTelefono.Text = o.Telefono; _txtMail.Text = o.Mail;
-                if (_lblFormTitulo != null) _lblFormTitulo.Text = I18n.T("eh.lbl.editar", "Editar: ") + o.Nombre;
-            }
+            _idSel = o.IdOrganizador;
+            _txtNombre.Text = o.Nombre; _txtContacto.Text = o.Contacto;
+            _txtTelefono.Text = o.Telefono; _txtMail.Text = o.Mail;
+            if (_lblFormTitulo != null) _lblFormTitulo.Text = I18n.T("eh.lbl.editar", "Editar: ") + o.Nombre;
         }
 
-        private void Limpiar()
+        // «Nueva»: sin fila seleccionada y panel vacío (el sincronizador llama a LimpiarPanel).
+        private void Limpiar() => _sel.Deseleccionar();
+
+        private void LimpiarPanel()
         {
             _idSel = 0; _txtNombre.Clear(); _txtContacto.Clear(); _txtTelefono.Clear(); _txtMail.Clear();
             if (_lblFormTitulo != null) _lblFormTitulo.Text = "Nuevo organizador";
-            _grid.ClearSelection();
         }
 
         private void Guardar()
@@ -125,9 +126,10 @@ namespace GUI
                     IdOrganizador = _idSel, Nombre = _txtNombre.Text.Trim(), Contacto = _txtContacto.Text.Trim(),
                     Telefono = _txtTelefono.Text.Trim(), Mail = _txtMail.Text.Trim(), Estado = true
                 };
-                if (_idSel == 0) _bll.Alta(MODULO, o); else _bll.Modificar(MODULO, o);
-                MostrarOk(_idSel == 0 ? "Organizador creado." : "Organizador actualizado.");
-                Cargar();
+                bool esAlta = _idSel == 0;
+                if (esAlta) _bll.Alta(MODULO, o); else _bll.Modificar(MODULO, o);   // el alta completa o.IdOrganizador
+                MostrarOk(esAlta ? "Organizador creado." : "Organizador actualizado.");
+                Cargar(o.IdOrganizador);   // vuelve a seleccionar la entidad guardada, no la primera fila
             }
             catch (Exception ex) { MostrarError(ex); }
         }

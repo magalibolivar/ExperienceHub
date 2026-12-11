@@ -421,12 +421,7 @@ namespace GUI
 
         /// <summary>DNI enmascarado para mostrar en pantalla («••• 222»): solo los últimos 3 dígitos.
         /// El DNI completo se usa para buscar y se ve únicamente al editar el cliente.</summary>
-        public static string EnmascararDni(string dni)
-        {
-            if (string.IsNullOrWhiteSpace(dni)) return "—";
-            string d = dni.Trim();
-            return d.Length <= 3 ? d : "••• " + d.Substring(d.Length - 3);
-        }
+        public static string EnmascararDni(string dni) => BE.Cliente.EnmascararDni(dni);   // regla única (también la usa la exportación XML)
 
         /// <summary>Etiqueta i18n del tipo de contratación (Alta / Renovación), compartida por las
         /// pantallas de Cobros y Formalización para no duplicar el texto.</summary>

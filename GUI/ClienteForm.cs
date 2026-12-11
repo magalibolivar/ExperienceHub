@@ -120,7 +120,7 @@ namespace GUI
             UI.Campo(campos, "Fecha de nacimiento", dtpFechaNacimiento, true);
             UI.Seccion(campos, "Contacto");
             UI.Campo(campos, "Email",               txtEmail,           false);
-            UI.Campo(campos, "Ciudad",              cmbMetodoPago,      true);
+            UI.Campo(campos, "Ciudad",              cmbCiudad,      true);
             UI.Seccion(campos, "Suscripción");
             UI.Campo(campos, "Plan",                cmbPlan,            false);
             var venc = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0) };
@@ -191,7 +191,7 @@ namespace GUI
             lblDNI.Text             = T("lbl.cli.dni",         "DNI * (7-8 dígitos)");
             lblEmail.Text           = T("lbl.cli.email",       "Email");
             lblFechaNacimiento.Text = T("lbl.cli.fechanac",    "Fecha de Nacimiento *");
-            lblMetodoPago.Text      = T("lbl.cli.ciudad",      "Ciudad *");
+            lblCiudad.Text      = T("lbl.cli.ciudad",      "Ciudad *");
             lblPlan.Text            = T("lbl.cli.plan",        "Plan de Suscripción *");
             chkVencimiento.Text     = T("lbl.cli.vencimiento", "Fecha de Vencimiento");
 
@@ -206,11 +206,11 @@ namespace GUI
             try
             {
                 var ciudades = new BLL.Ciudad().ObtenerActivas();
-                cmbMetodoPago.DataSource    = null;
-                cmbMetodoPago.DisplayMember = "Nombre";
-                cmbMetodoPago.ValueMember   = "IdCiudad";
-                cmbMetodoPago.DataSource    = ciudades;
-                if (ciudades.Count > 0) cmbMetodoPago.SelectedIndex = 0;
+                cmbCiudad.DataSource    = null;
+                cmbCiudad.DisplayMember = "Nombre";
+                cmbCiudad.ValueMember   = "IdCiudad";
+                cmbCiudad.DataSource    = ciudades;
+                if (ciudades.Count > 0) cmbCiudad.SelectedIndex = 0;
             }
             catch { }
         }
@@ -264,7 +264,7 @@ namespace GUI
 
             // Seleccionar la ciudad del cliente
             if (_clienteOriginal.IdCiudad.HasValue)
-                cmbMetodoPago.SelectedValue = _clienteOriginal.IdCiudad.Value;
+                cmbCiudad.SelectedValue = _clienteOriginal.IdCiudad.Value;
 
             // Seleccionar el plan de la suscripción actual
             var sus = _clienteOriginal.Suscripcion;
@@ -306,7 +306,7 @@ namespace GUI
                 if (cmbPlan.SelectedIndex > 0 && _planes != null && _planes.Count >= cmbPlan.SelectedIndex)
                     idPlan = _planes[cmbPlan.SelectedIndex - 1].IdPlan;
 
-                int? idCiudad = cmbMetodoPago.SelectedValue as int?;
+                int? idCiudad = cmbCiudad.SelectedValue as int?;
                 DateTime? venc = chkVencimiento.Checked ? dtpVencimiento.Value.Date : (DateTime?)null;
 
                 ClienteEditado = new BE.Cliente

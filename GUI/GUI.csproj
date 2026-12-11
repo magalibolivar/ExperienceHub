@@ -121,6 +121,7 @@
     </Compile>
     <Compile Include="I18n.cs" />
     <Compile Include="Estilo.cs" />
+    <Compile Include="SincronizadorSeleccion.cs" />
     <Compile Include="UI.cs" />
     <Compile Include="TarjetaPanel.cs">
       <SubType>Component</SubType>
@@ -135,6 +136,9 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="InputDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ExperienciaHistorialForm.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="CambioClaveObligatorioForm.cs">

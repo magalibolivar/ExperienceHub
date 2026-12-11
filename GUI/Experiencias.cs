@@ -25,7 +25,8 @@ namespace GUI
         private ComboBox _cboFiltroEstado;
         private Label _lblContador;
         private Button _btnCancelarExp;
-        private int _idSel;
+        private int _idSel;   // siempre = experiencia de la fila seleccionada (0 = alta nueva); lo mantiene _sel
+        private SincronizadorSeleccion<BE.Experiencia> _sel;
         private System.Collections.Generic.List<BE.Experiencia> _todas = new System.Collections.Generic.List<BE.Experiencia>();
 
         public Experiencias()
@@ -41,7 +42,7 @@ namespace GUI
         {
             // ── Grilla (listado, izquierda) ──────────────────────────────────────
             _grid = UI.Grilla();
-            _grid.SelectionChanged += (s, e) => CargarSeleccion();
+            _sel = new SincronizadorSeleccion<BE.Experiencia>(_grid, x => x.IdExperiencia, MostrarEnPanel, LimpiarPanel);
             _grid.CellFormatting += FormatearCategoria;
             UI.ConectarEstadoVacio(_grid, "No hay experiencias en el catálogo todavía.\nCreá la primera con «Guardar».", "eh.empty.experiencias");
 
@@ -96,6 +97,7 @@ namespace GUI
                 UI.Primario("Guardar",         "eh.btn.guardar",       (s, e) => Guardar()),
                 UI.Secundario("Nueva",         "eh.btn.nueva",         (s, e) => Limpiar()),
                 UI.Secundario("Cambiar estado","eh.btn.cambiarestado", (s, e) => CambiarEstado()),
+                UI.Secundario("Historial de cambios", "eh.btn.historialcambios", (s, e) => VerHistorialCambios()),
                 _btnCancelarExp);
             barra.BackColor = Color.White;
             // Cuatro acciones no entran en una fila del panel (390 px): pasan a dos filas.
@@ -208,29 +210,39 @@ namespace GUI
                 _cboOrganizador.DataSource = _bllOrg.ObtenerActivos(); _cboOrganizador.DisplayMember = "Nombre"; _cboOrganizador.ValueMember = "IdOrganizador";
             }
             catch (Exception ex) { MostrarError(ex); }
-            Cargar();
-            Limpiar();
+            Cargar(0);
             Traducir();
         }
 
-        private void Cargar()
+        // Recarga el catálogo y vuelve a seleccionar idASeleccionar (0 = ninguna; null = la actual).
+        private void Cargar(int? idASeleccionar = null)
         {
             try
             {
                 _todas = _bll.ObtenerTodos();
-                AplicarFiltro();
+                AplicarFiltro(idASeleccionar);
             }
             catch (Exception ex) { MostrarError(ex); }
         }
 
-        private void AplicarFiltro()
+        // Aplica el filtro de estado manteniendo la selección (si la experiencia sigue visible).
+        private void AplicarFiltro(int? idASeleccionar = null)
         {
             try
             {
                 var estado = UI.EstadoSeleccionado<BE.EstadoExperiencia>(_cboFiltroEstado);
                 var lista = estado.HasValue ? _todas.FindAll(x => x.Estado == estado.Value) : _todas;
 
-                _grid.DataSource = lista;
+                _sel.Recargar(lista, idASeleccionar ?? _idSel, ConfigurarColumnas);
+
+                if (_lblContador != null)
+                    _lblContador.Text = string.Format(I18n.T("eh.lbl.mostrando", "Mostrando {0} de {1}"), lista.Count, _todas.Count);
+            }
+            catch (Exception ex) { MostrarError(ex); }
+        }
+
+        private void ConfigurarColumnas()
+        {
                 UI.Columnas(_grid,
                     ("Nombre", 26), ("NombreCategoria", 18), ("NombreCiudad", 12),
                     ("Fecha", 13), ("HoraInicio", 9), ("CupoDisponible", 8), ("Estado", 15));
@@ -250,9 +262,17 @@ namespace GUI
                     _grid.Columns["CupoDisponible"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
                     _grid.Columns["CupoDisponible"].HeaderText = I18n.T("eh.lbl.cupo", "Cupo");   // título corto
                 }
+        }
 
-                if (_lblContador != null)
-                    _lblContador.Text = string.Format(I18n.T("eh.lbl.mostrando", "Mostrando {0} de {1}"), lista.Count, _todas.Count);
+        // Control de cambios: historial (solo lectura) de la experiencia seleccionada.
+        private void VerHistorialCambios()
+        {
+            if (_idSel <= 0)
+            { MostrarError(I18n.T("eh.exp.hist.sinsel", "Seleccioná una experiencia para ver su historial de cambios.")); return; }
+            try
+            {
+                using (var f = new ExperienciaHistorialForm(_idSel, _txtNombre.Text, _bll))
+                    f.ShowDialog(this);
             }
             catch (Exception ex) { MostrarError(ex); }
         }
@@ -266,23 +286,24 @@ namespace GUI
                 && ex.Estado != BE.EstadoExperiencia.Cancelada;
         }
 
-        private void CargarSeleccion()
+        // Lo llama SOLO el sincronizador, con la experiencia de la fila seleccionada.
+        private void MostrarEnPanel(BE.Experiencia ex)
         {
-            if (_grid.CurrentRow?.DataBoundItem is BE.Experiencia ex)
-            {
-                _idSel = ex.IdExperiencia;
-                _txtNombre.Text = ex.Nombre; _txtUbicacion.Text = ex.Ubicacion;
-                _cboCategoria.SelectedValue = ex.IdCategoria; _cboCiudad.SelectedValue = ex.IdCiudad; _cboOrganizador.SelectedValue = ex.IdOrganizador;
-                _dtpFecha.Value = ex.Fecha == default(DateTime) ? DateTime.Today : ex.Fecha;
-                _dtpHora.Value  = DateTime.Today + ex.HoraInicio;
-                _numDuracion.Value = Math.Max(1, ex.DuracionMinutos); _numCupo.Value = Math.Max(1, ex.CupoMaximo); _numEdad.Value = ex.EdadMinima;
-                _chkPremium.Checked = ex.Premium; _cboEstado.SelectedItem = ex.Estado;
-                if (_lblFormTitulo != null) _lblFormTitulo.Text = I18n.T("eh.lbl.editar", "Editar: ") + ex.Nombre;
-                ActualizarBotonCancelar(ex);
-            }
+            _idSel = ex.IdExperiencia;
+            _txtNombre.Text = ex.Nombre; _txtUbicacion.Text = ex.Ubicacion;
+            _cboCategoria.SelectedValue = ex.IdCategoria; _cboCiudad.SelectedValue = ex.IdCiudad; _cboOrganizador.SelectedValue = ex.IdOrganizador;
+            _dtpFecha.Value = ex.Fecha == default(DateTime) ? DateTime.Today : ex.Fecha;
+            _dtpHora.Value  = DateTime.Today + ex.HoraInicio;
+            _numDuracion.Value = Math.Max(1, ex.DuracionMinutos); _numCupo.Value = Math.Max(1, ex.CupoMaximo); _numEdad.Value = ex.EdadMinima;
+            _chkPremium.Checked = ex.Premium; _cboEstado.SelectedItem = ex.Estado;
+            if (_lblFormTitulo != null) _lblFormTitulo.Text = I18n.T("eh.lbl.editar", "Editar: ") + ex.Nombre;
+            ActualizarBotonCancelar(ex);
         }
 
-        private void Limpiar()
+        // «Nueva»: sin fila seleccionada y panel vacío (el sincronizador llama a LimpiarPanel).
+        private void Limpiar() => _sel.Deseleccionar();
+
+        private void LimpiarPanel()
         {
             _idSel = 0; _txtNombre.Clear(); _txtUbicacion.Clear();
             _dtpFecha.Value = DateTime.Today.AddDays(1); _dtpHora.Value = DateTime.Today.AddHours(19);
@@ -290,7 +311,6 @@ namespace GUI
             if (_cboEstado.Items.Count > 0) _cboEstado.SelectedIndex = 0;
             if (_lblFormTitulo != null) _lblFormTitulo.Text = "Nueva experiencia";
             if (_scrollEdicion != null) _scrollEdicion.AutoScrollPosition = new Point(0, 0);
-            _grid.ClearSelection();
             ActualizarBotonCancelar(null);
         }
 
@@ -328,9 +348,12 @@ namespace GUI
                 string err = Validar(ex);
                 if (err != null) { MostrarError(err); return; }
 
-                if (_idSel == 0) _bll.Alta(MODULO, ex); else _bll.Modificar(MODULO, ex);
-                MostrarOk(_idSel == 0 ? "Experiencia creada correctamente." : "Experiencia actualizada.");
-                Cargar(); Limpiar();
+                bool esAlta = _idSel == 0;
+                if (esAlta) _bll.Alta(MODULO, ex); else _bll.Modificar(MODULO, ex);   // el alta completa ex.IdExperiencia
+                MostrarOk(esAlta ? "Experiencia creada correctamente." : "Experiencia actualizada.");
+                // Vuelve a seleccionar LA experiencia guardada (no la primera fila): un segundo
+                // Guardar modifica la misma. Si el filtro la oculta, queda sin selección.
+                Cargar(ex.IdExperiencia);
             }
             catch (Exception ex) { MostrarError(ex); }
         }
@@ -381,7 +404,7 @@ namespace GUI
                 }
 
                 MostrarOk($"Experiencia cancelada. Se cancelaron {impacto.ReservasActivas} reserva(s) con devolución y se cerró la lista de espera.");
-                Cargar(); Limpiar();
+                Cargar(0);
             }
             catch (Exception ex) { MostrarError(ex); }
         }

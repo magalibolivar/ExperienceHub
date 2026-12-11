@@ -598,13 +598,16 @@ namespace BLL
             var dvDAL = new DAL.DigitoVerificador();
             var svc   = Seguridad.CalculadorDV.Crear();
             var corruptas = new List<string>();
+            var conDniVerificadas = new List<string>();   // tablas con DNI que quedaron íntegras
 
-            VerificarUnaTabla(dvDAL, svc, DAL.Cliente.DV_Tabla,
+            if (VerificarUnaTabla(dvDAL, svc, DAL.Cliente.DV_Tabla,
                 () => dvDAL.ObtenerFilas(DAL.Cliente.DV_Tabla, DAL.Cliente.DV_Pk, DAL.Cliente.DV_Columnas),
-                () => dvDAL.RecalcularTabla(DAL.Cliente.DV_Tabla, DAL.Cliente.DV_Pk, DAL.Cliente.DV_Columnas), corruptas);
-            VerificarUnaTabla(dvDAL, svc, DAL.Empleado.DV_Tabla,
+                () => dvDAL.RecalcularTabla(DAL.Cliente.DV_Tabla, DAL.Cliente.DV_Pk, DAL.Cliente.DV_Columnas), corruptas))
+                conDniVerificadas.Add(DAL.Cliente.DV_Tabla);
+            if (VerificarUnaTabla(dvDAL, svc, DAL.Empleado.DV_Tabla,
                 () => dvDAL.ObtenerFilas(DAL.Empleado.DV_Tabla, DAL.Empleado.DV_Pk, DAL.Empleado.DV_Columnas),
-                () => dvDAL.RecalcularTabla(DAL.Empleado.DV_Tabla, DAL.Empleado.DV_Pk, DAL.Empleado.DV_Columnas), corruptas);
+                () => dvDAL.RecalcularTabla(DAL.Empleado.DV_Tabla, DAL.Empleado.DV_Pk, DAL.Empleado.DV_Columnas), corruptas))
+                conDniVerificadas.Add(DAL.Empleado.DV_Tabla);
             VerificarUnaTabla(dvDAL, svc, DAL.Reserva.DV_Tabla,
                 () => dvDAL.ObtenerFilas(DAL.Reserva.DV_Tabla, DAL.Reserva.DV_Pk, DAL.Reserva.DV_Columnas),
                 () => dvDAL.RecalcularTabla(DAL.Reserva.DV_Tabla, DAL.Reserva.DV_Pk, DAL.Reserva.DV_Columnas), corruptas);
@@ -614,6 +617,10 @@ namespace BLL
             VerificarUnaTabla(dvDAL, svc, DAL.Organizador.DV_Tabla,
                 () => dvDAL.ObtenerFilas(DAL.Organizador.DV_Tabla, DAL.Organizador.DV_Pk, DAL.Organizador.DV_Columnas),
                 () => dvDAL.RecalcularTabla(DAL.Organizador.DV_Tabla, DAL.Organizador.DV_Pk, DAL.Organizador.DV_Columnas), corruptas);
+
+            // DNI al formato autenticado, SOLO en las tablas recién verificadas (o re-selladas por
+            // migración): sobre una tabla comprometida, cifrar y re-sellar ocultaría la manipulación.
+            CifrarDnisPendientes(conDniVerificadas);
 
             if (corruptas.Count == 0) return true;
 
@@ -627,7 +634,37 @@ namespace BLL
             return false;
         }
 
-        private static void VerificarUnaTabla(DAL.DigitoVerificador dvDAL, Seguridad.ICalculadorDV svc,
+        /// <summary>
+        /// Cifrado de DNI al arranque (instalación nueva: los scripts semilla dejan DNI planos porque
+        /// la clave recién existe en la app). Lleva al formato autenticado los DNI de las tablas
+        /// indicadas que no lo están y re-sella sus DV. Idempotente; deja UNA constancia en la
+        /// bitácora con la cantidad, solo cuando cifró algo. Nunca impide el arranque.
+        /// </summary>
+        private static void CifrarDnisPendientes(List<string> tablasVerificadas)
+        {
+            if (tablasVerificadas.Count == 0) return;
+            try
+            {
+                var r = CifradoDniArranque.CifrarPendientes(tablasVerificadas);
+                if (r.Total > 0 || r.TablasConError.Count > 0)
+                    new Servicios.Bitacora().RegistrarSinSesion(
+                        modulo:     "Arranque",
+                        actividad:  $"Cifrado de DNI al arranque: {r.Total} DNI llevados al formato autenticado",
+                        criticidad: r.TablasConError.Count > 0 ? BE.Criticidad.Alta : BE.Criticidad.Media,
+                        detalle:    r.Detalle());
+                if (r.Ilegibles > 0)
+                    System.Diagnostics.Trace.TraceWarning(
+                        $"[Configuracion] {r.Ilegibles} DNI ilegibles con la clave actual: no se modificaron.");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceError("[Configuracion.CifrarDnisPendientes] " + ex.Message);
+            }
+        }
+
+        // Devuelve true si la tabla quedó VERIFICADA (íntegra, re-sellada por migración o vacía);
+        // false si está comprometida, no verificable o con el esquema sin migrar.
+        private static bool VerificarUnaTabla(DAL.DigitoVerificador dvDAL, Seguridad.ICalculadorDV svc,
             string tabla, System.Func<List<BE.FilaDV>> obtenerFilas, System.Action recalcular, List<string> corruptas)
         {
             List<BE.FilaDV> filas;
@@ -638,13 +675,13 @@ namespace BLL
                 if (EsErrorEsquemaNoMigrado(ex))
                 {
                     LogearVerificacion(tabla, null, 0, true, 0, "Arranque (sin migrar)");
-                    return;
+                    return false;
                 }
                 // Cualquier otro error NO puede pasar como íntegro: tabla NO VERIFICABLE → COMPROMETIDO.
                 corruptas.Add(tabla + " (no verificable)");
                 LogearIntegridadNegocio(tabla, "Tabla no verificable (DV)", "error al verificar la integridad: " + ex.Message);
                 LogearVerificacion(tabla, null, 0, false, 0, "Arranque (no verificable)");
-                return;
+                return false;
             }
 
             bool hayMarcador = dvDAL.TieneMarcadorReseal(tabla);
@@ -666,7 +703,7 @@ namespace BLL
             {
                 case EstadoVerificacionDV.SinDatos:
                     if (hayMarcador) dvDAL.ConsumirMarcadorReseal(tabla);
-                    return;
+                    return true;
 
                 case EstadoVerificacionDV.PendienteReseal:
                     // (Re)sellado AUTORIZADO por una migración (instalación limpia o cambio de formato
@@ -676,11 +713,11 @@ namespace BLL
                     LogearIntegridadNegocio(tabla, "Re-sellado de DV por migración",
                         "re-sellado autorizado (marcador de migración); DVH/DVV recalculados");
                     LogearVerificacion(tabla, dvDAL.ObtenerDVV(tabla), 0, true, 0, "Arranque (re-sellado por migración)");
-                    return;
+                    return true;
 
                 case EstadoVerificacionDV.Integro:
                     LogearVerificacion(tabla, dvvAlm, dvvCalc, true, 0, "Arranque");
-                    return;
+                    return true;
 
                 default: // Comprometido — NO se auto-repara: queda COMPROMETIDO y se bloquea (Alta).
                     corruptas.Add(tabla);
@@ -688,7 +725,7 @@ namespace BLL
                         todosNull ? "DVH en NULL sin marcador de re-sellado (posible manipulación)"
                                   : "discrepancia de DVH/DVV sin marcador de re-sellado (posible manipulación)");
                     LogearVerificacion(tabla, dvvAlm, dvvCalc, false, 0, "Arranque (comprometido)");
-                    return;
+                    return false;
             }
         }
 

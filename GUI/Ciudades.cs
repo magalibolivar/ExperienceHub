@@ -14,7 +14,8 @@ namespace GUI
         private DataGridView _grid;
         private TextBox _txtNombre, _txtProvincia;
         private Label _lblFormTitulo;
-        private int _idSel;
+        private int _idSel;   // siempre = la fila seleccionada (0 = alta nueva); lo mantiene _sel
+        private SincronizadorSeleccion<BE.Ciudad> _sel;
 
         public Ciudades()
         {
@@ -26,7 +27,7 @@ namespace GUI
         private void ConstruirUI()
         {
             _grid = UI.Grilla();
-            _grid.SelectionChanged += (s, e) => CargarSeleccion();
+            _sel = new SincronizadorSeleccion<BE.Ciudad>(_grid, x => x.IdCiudad, MostrarEnPanel, LimpiarPanel);
             UI.ConectarEstadoVacio(_grid, "No hay ciudades cargadas todavía.\nCreá la primera con «Guardar».", "eh.empty.ciudades");
 
             var panel = UI.PanelEdicion(330);
@@ -81,31 +82,31 @@ namespace GUI
             Traducir();
         }
 
-        private void Cargar()
+        // Recarga y vuelve a seleccionar idASeleccionar (0 = ninguna; null = la actual).
+        private void Cargar(int? idASeleccionar = null)
         {
             try
             {
-                _grid.DataSource = _bll.ObtenerTodos();
-                UI.Columnas(_grid, ("Nombre", 42), ("Provincia", 43), ("Estado", 15));
-                Limpiar();
+                _sel.Recargar(_bll.ObtenerTodos(), idASeleccionar ?? _idSel,
+                    () => UI.Columnas(_grid, ("Nombre", 42), ("Provincia", 43), ("Estado", 15)));
             }
             catch (Exception ex) { MostrarError(ex); }
         }
 
-        private void CargarSeleccion()
+        // Lo llama SOLO el sincronizador, con la entidad de la fila seleccionada.
+        private void MostrarEnPanel(BE.Ciudad c)
         {
-            if (_grid.CurrentRow?.DataBoundItem is BE.Ciudad c)
-            {
-                _idSel = c.IdCiudad; _txtNombre.Text = c.Nombre; _txtProvincia.Text = c.Provincia;
-                if (_lblFormTitulo != null) _lblFormTitulo.Text = I18n.T("eh.lbl.editar", "Editar: ") + c.Nombre;
-            }
+            _idSel = c.IdCiudad; _txtNombre.Text = c.Nombre; _txtProvincia.Text = c.Provincia;
+            if (_lblFormTitulo != null) _lblFormTitulo.Text = I18n.T("eh.lbl.editar", "Editar: ") + c.Nombre;
         }
 
-        private void Limpiar()
+        // «Nueva»: sin fila seleccionada y panel vacío (el sincronizador llama a LimpiarPanel).
+        private void Limpiar() => _sel.Deseleccionar();
+
+        private void LimpiarPanel()
         {
             _idSel = 0; _txtNombre.Clear(); _txtProvincia.Clear();
             if (_lblFormTitulo != null) _lblFormTitulo.Text = "Nueva ciudad";
-            _grid.ClearSelection();
         }
 
         private void Guardar()
@@ -114,9 +115,10 @@ namespace GUI
             try
             {
                 var c = new BE.Ciudad { IdCiudad = _idSel, Nombre = _txtNombre.Text.Trim(), Provincia = _txtProvincia.Text.Trim(), Estado = true };
-                if (_idSel == 0) _bll.Alta(MODULO, c); else _bll.Modificar(MODULO, c);
-                MostrarOk(_idSel == 0 ? "Ciudad creada." : "Ciudad actualizada.");
-                Cargar();
+                bool esAlta = _idSel == 0;
+                if (esAlta) _bll.Alta(MODULO, c); else _bll.Modificar(MODULO, c);   // el alta completa c.IdCiudad
+                MostrarOk(esAlta ? "Ciudad creada." : "Ciudad actualizada.");
+                Cargar(c.IdCiudad);   // vuelve a seleccionar la entidad guardada, no la primera fila
             }
             catch (Exception ex) { MostrarError(ex); }
         }

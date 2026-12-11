@@ -26,5 +26,8 @@ namespace BLL.Interfaces
 
         // Evalúa si un cliente puede reservar la cantidad de experiencias indicada.
         BE.EstadoComercialCliente ObtenerEstadoComercial(BE.Cliente cliente, int prendasSolicitadas);
+
+        // A03 — Exporta a XML la lista visible de clientes (DNI enmascarado). Devuelve la ruta del archivo.
+        string ExportarXml(string modulo, IEnumerable<BE.Cliente> clientes);
     }
 }

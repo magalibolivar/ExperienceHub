@@ -2,13 +2,14 @@
    13 - USUARIOS CANONICOS ExperienceHub (un usuario por rol)
    ----------------------------------------------------------------------------
    Normaliza la tabla Usuario al set definitivo del sistema, dejando EXACTAMENTE
-   5 usuarios (uno por rol) con clave = usuario + "1!":
+   6 usuarios canonicos (uno por rol) con clave = usuario + "1!":
 
      admin / admin1!             -> Administrador
      agente / agente1!           -> Agente de Reservas
      coordinador / coordinador1! -> Coordinador de Experiencias
      caja / caja1!               -> Caja
      auditor / auditor1!         -> Auditor
+     gerente / gerente1!         -> Gerente de Operaciones (PN03 - Planificacion)
 
    Reemplaza los usuarios heredados (vendedor/gcomercial/ginventario/operador/
    stock/logistico/encargado/supervisor) del andamiaje WardrobeFlow. admin2 y los
@@ -18,7 +19,7 @@
    (salt+hash Base64); fueron verificados con VerificarContrasena.
 
    Idempotente y determinista: se puede correr varias veces y siempre converge a
-   los 5 usuarios. Ejecutar AL FINAL (despues de 06/08 y del seed base).
+   los 6 usuarios. Ejecutar AL FINAL (despues de 06/08 y del seed base).
    ============================================================================ */
 SET NOCOUNT ON;
 GO
@@ -31,17 +32,18 @@ IF EXISTS (SELECT 1 FROM Usuario WHERE Username='encargado') AND NOT EXISTS (SEL
     UPDATE Usuario SET Username='coordinador' WHERE Username='encargado';
 GO
 
-/* 2) Asegurar que existan los 5 canonicos (insertar los que falten). La clave real
+/* 2) Asegurar que existan los 6 canonicos (insertar los que falten). La clave real
       se fija en el paso 3; aca va un placeholder. */
 INSERT INTO Usuario (Username, Clave, Rol, Perfil, Estado, IntentosFallidos, DVH, IdIdioma, Activo)
 SELECT v.U, '-', v.R, v.R, 1, 0, 0, 'ES', 1
 FROM (VALUES ('admin','Administrador'), ('agente','Agente de Reservas'),
-             ('coordinador','Coordinador de Experiencias'), ('caja','Caja'), ('auditor','Auditor')) AS v(U, R)
+             ('coordinador','Coordinador de Experiencias'), ('caja','Caja'), ('auditor','Auditor'),
+             ('gerente','Gerente de Operaciones')) AS v(U, R)
 WHERE NOT EXISTS (SELECT 1 FROM Usuario u WHERE u.Username = v.U);
 GO
 
 /* 3) Fijar Rol/Perfil + clave (hash real) + estado limpio (activo, sin bloqueos,
-      sin cambio forzado) en los 5 canonicos. */
+      sin cambio forzado) en los 6 canonicos. */
 UPDATE Usuario SET Rol='Administrador', Perfil='Administrador',
     Clave='/uRWTqyZXDCEcN9brt2JJpHzr4YVzlW6nLZ58fvxdvV21ax6sCilXwplAscXjrTK',
     Activo=1, IntentosFallidos=0, CantidadBloqueos=0, FechaBloqueo=NULL, RequiereCambioClave=0 WHERE Username='admin';
@@ -57,6 +59,11 @@ UPDATE Usuario SET Rol='Caja', Perfil='Caja',
 UPDATE Usuario SET Rol='Auditor', Perfil='Auditor',
     Clave='nK1gJIHA4+8FJqwcISUgD1wHPKl9e+hlwGVO7c+L0EGR64gP5QPix+L1WBlId1+r',
     Activo=1, IntentosFallidos=0, CantidadBloqueos=0, FechaBloqueo=NULL, RequiereCambioClave=0 WHERE Username='auditor';
+-- PN03: el Gerente de Operaciones (rol creado en el 22) planifica la oferta: tablero, planes de
+-- acción, aprobación y cierre. Mismo mecanismo que el resto de los canónicos.
+UPDATE Usuario SET Rol='Gerente de Operaciones', Perfil='Gerente de Operaciones',
+    Clave='NV2Vk0UD5Aobi0p/e0azbq1PsePQqUIFrdzBoFHjjtPnJEVMwb4I3l9/pL7rqSHq',
+    Activo=1, IntentosFallidos=0, CantidadBloqueos=0, FechaBloqueo=NULL, RequiereCambioClave=0 WHERE Username='gerente';
 GO
 
 /* 4) Vincular Empleados a los operativos (el Agente necesita Empleado para reservar). */
@@ -102,5 +109,5 @@ ELSE
     INSERT INTO DVVertical (NombreTabla, DVV, FechaCalculo) VALUES ('__FormatoDVUsuario__', 1, GETDATE());
 GO
 
-PRINT 'Usuarios canonicos: admin, agente, coordinador, caja, auditor (clave = usuario + 1!).';
+PRINT 'Usuarios canonicos: admin, agente, coordinador, caja, auditor, gerente (clave = usuario + 1!).';
 GO

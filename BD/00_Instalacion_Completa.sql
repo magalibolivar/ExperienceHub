@@ -116,7 +116,6 @@ BEGIN
     CREATE TABLE PlanSuscripcion (
         IdPlan        INT            IDENTITY(1,1) PRIMARY KEY,
         Nombre        NVARCHAR(100)  NOT NULL,
-        LimitePrendas INT            NOT NULL DEFAULT 0,
         Precio        DECIMAL(10, 2) NOT NULL DEFAULT 0,
         Estado        BIT            NOT NULL DEFAULT 1
     );
@@ -244,7 +243,6 @@ BEGIN
         Apellido         NVARCHAR(100) NOT NULL,
         DNI              NVARCHAR(200) NOT NULL,  -- T03: almacena el DNI CIFRADO (AES Base64)
         Email            NVARCHAR(200) NULL,
-        MetodoPago       NVARCHAR(100) NULL,
         IdPlan           INT           NULL REFERENCES PlanSuscripcion(IdPlan),
         FechaAlta        DATETIME      NOT NULL DEFAULT GETDATE(),
         FechaNacimiento  DATE          NOT NULL,  -- obligatoria: validar mayoría de edad
@@ -886,8 +884,8 @@ GO
 -- ============================================================
 
 -- Planes de suscripción
-INSERT INTO PlanSuscripcion (Nombre, LimitePrendas, Precio, Estado)
-SELECT v.Nombre, v.Limite, v.Precio, 1
+INSERT INTO PlanSuscripcion (Nombre, Precio, Estado)
+SELECT v.Nombre, v.Precio, 1
 FROM (VALUES
     (N'Básico',   5,  8000.00),
     (N'Estándar', 15, 15000.00),
@@ -911,8 +909,8 @@ PRINT 'Demo: empleados.';
 GO
 
 -- Clientes (todos mayores de edad; FechaNacimiento obligatoria)
-INSERT INTO Cliente (Nombre, Apellido, DNI, Email, MetodoPago, IdPlan, FechaAlta, FechaNacimiento, Activo, DVH)
-SELECT v.Nombre, v.Apellido, v.DNI, v.Email, v.MetodoPago,
+INSERT INTO Cliente (Nombre, Apellido, DNI, Email, IdPlan, FechaAlta, FechaNacimiento, Activo, DVH)
+SELECT v.Nombre, v.Apellido, v.DNI, v.Email,
        (SELECT TOP 1 IdPlan FROM PlanSuscripcion p WHERE p.Nombre = v.PlanNom),
        GETDATE(), v.FechaNac, 1, 0
 FROM (VALUES
@@ -1074,7 +1072,6 @@ BEGIN
     CREATE TABLE PlanSuscripcion (
         IdPlan        INT            IDENTITY(1,1) PRIMARY KEY,
         Nombre        NVARCHAR(100)  NOT NULL,
-        LimitePrendas INT            NOT NULL DEFAULT 0,
         Precio        DECIMAL(10, 2) NOT NULL DEFAULT 0,
         Estado        BIT            NOT NULL DEFAULT 1
     );
@@ -1202,7 +1199,6 @@ BEGIN
         Apellido    NVARCHAR(100) NOT NULL,
         DNI         NVARCHAR(200) NOT NULL,  -- T03: almacena el DNI CIFRADO (AES Base64)
         Email       NVARCHAR(200) NULL,
-        MetodoPago  NVARCHAR(100) NULL,
         IdPlan      INT           NULL REFERENCES PlanSuscripcion(IdPlan),
         FechaAlta   DATETIME      NOT NULL DEFAULT GETDATE(),
         Activo      BIT           NOT NULL DEFAULT 1,
@@ -1942,8 +1938,8 @@ GO
 -- ============================================================
 
 -- Planes de suscripción
-INSERT INTO PlanSuscripcion (Nombre, LimitePrendas, Precio, Estado)
-SELECT v.Nombre, v.Limite, v.Precio, 1
+INSERT INTO PlanSuscripcion (Nombre, Precio, Estado)
+SELECT v.Nombre, v.Precio, 1
 FROM (VALUES
     (N'Básico',   5,  8000.00),
     (N'Estándar', 15, 15000.00),
@@ -1967,8 +1963,8 @@ PRINT 'Demo: empleados.';
 GO
 
 -- Clientes (todos mayores de edad; FechaNacimiento obligatoria)
-INSERT INTO Cliente (Nombre, Apellido, DNI, Email, MetodoPago, IdPlan, FechaAlta, FechaNacimiento, Activo, DVH)
-SELECT v.Nombre, v.Apellido, v.DNI, v.Email, v.MetodoPago,
+INSERT INTO Cliente (Nombre, Apellido, DNI, Email, IdPlan, FechaAlta, FechaNacimiento, Activo, DVH)
+SELECT v.Nombre, v.Apellido, v.DNI, v.Email,
        (SELECT TOP 1 IdPlan FROM PlanSuscripcion p WHERE p.Nombre = v.PlanNom),
        GETDATE(), v.FechaNac, 1, 0
 FROM (VALUES
@@ -2203,8 +2199,7 @@ IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = 'FK_Cliente_Ciudad')
     ALTER TABLE Cliente ADD CONSTRAINT FK_Cliente_Ciudad
         FOREIGN KEY (IdCiudad) REFERENCES Ciudad(IdCiudad);
 GO
--- MetodoPago ya no aplica; se deja la columna por compatibilidad de datos, opcional dropear:
--- IF COL_LENGTH('Cliente','MetodoPago') IS NOT NULL ALTER TABLE Cliente DROP COLUMN MetodoPago;
+-- MetodoPago ya no aplica (el medio de pago vive en Contratacion): la columna la elimina el 32.
 
 -- Relación N:M Cliente-Interes
 IF OBJECT_ID('ClienteInteres','U') IS NULL
@@ -2236,8 +2231,9 @@ IF COL_LENGTH('PlanSuscripcion','CantidadInvitados') IS NULL
     ALTER TABLE PlanSuscripcion ADD CantidadInvitados INT NOT NULL DEFAULT 0;
 GO
 -- Migrar el viejo LimitePrendas a ReservasMensuales si venía cargado y aún existe:
+-- SQL dinámico: la columna puede no existir (la elimina el 32) y una referencia directa no compila.
 IF COL_LENGTH('PlanSuscripcion','LimitePrendas') IS NOT NULL
-    UPDATE PlanSuscripcion SET ReservasMensuales = LimitePrendas WHERE ReservasMensuales = 4;
+    EXEC(N'UPDATE PlanSuscripcion SET ReservasMensuales = LimitePrendas WHERE ReservasMensuales = 4;');
 GO
 
 /* ----------------------------------------------------------------------------
@@ -2841,8 +2837,8 @@ GO
    3) Clientes nuevos para la demo (Nicolás y Valeria — para la lista de espera).
       Los 5 clientes semilla (Lucía, Martín, Sofía, Diego, Camila) ya existen.
    ---------------------------------------------------------------------------- */
-INSERT INTO Cliente (Nombre, Apellido, DNI, Email, MetodoPago, IdPlan, FechaAlta, FechaNacimiento, Activo, DVH)
-SELECT v.Nombre, v.Apellido, v.DNI, v.Email, v.MetodoPago,
+INSERT INTO Cliente (Nombre, Apellido, DNI, Email, IdPlan, FechaAlta, FechaNacimiento, Activo, DVH)
+SELECT v.Nombre, v.Apellido, v.DNI, v.Email,
        (SELECT TOP 1 IdPlan FROM PlanSuscripcion p WHERE p.Nombre = v.PlanNom),
        GETDATE(), v.FechaNac, 1, 0
 FROM (VALUES
@@ -3091,13 +3087,14 @@ GO
    13 - USUARIOS CANONICOS ExperienceHub (un usuario por rol)
    ----------------------------------------------------------------------------
    Normaliza la tabla Usuario al set definitivo del sistema, dejando EXACTAMENTE
-   5 usuarios (uno por rol) con clave = usuario + "1!":
+   6 usuarios canonicos (uno por rol) con clave = usuario + "1!":
 
      admin / admin1!             -> Administrador
      agente / agente1!           -> Agente de Reservas
      coordinador / coordinador1! -> Coordinador de Experiencias
      caja / caja1!               -> Caja
      auditor / auditor1!         -> Auditor
+     gerente / gerente1!         -> Gerente de Operaciones (PN03 - Planificacion)
 
    Reemplaza los usuarios heredados (vendedor/gcomercial/ginventario/operador/
    stock/logistico/encargado/supervisor) del andamiaje WardrobeFlow. admin2 y los
@@ -3107,7 +3104,7 @@ GO
    (salt+hash Base64); fueron verificados con VerificarContrasena.
 
    Idempotente y determinista: se puede correr varias veces y siempre converge a
-   los 5 usuarios. Ejecutar AL FINAL (despues de 06/08 y del seed base).
+   los 6 usuarios. Ejecutar AL FINAL (despues de 06/08 y del seed base).
    ============================================================================ */
 SET NOCOUNT ON;
 GO
@@ -3120,17 +3117,18 @@ IF EXISTS (SELECT 1 FROM Usuario WHERE Username='encargado') AND NOT EXISTS (SEL
     UPDATE Usuario SET Username='coordinador' WHERE Username='encargado';
 GO
 
-/* 2) Asegurar que existan los 5 canonicos (insertar los que falten). La clave real
+/* 2) Asegurar que existan los 6 canonicos (insertar los que falten). La clave real
       se fija en el paso 3; aca va un placeholder. */
 INSERT INTO Usuario (Username, Clave, Rol, Perfil, Estado, IntentosFallidos, DVH, IdIdioma, Activo)
 SELECT v.U, '-', v.R, v.R, 1, 0, 0, 'ES', 1
 FROM (VALUES ('admin','Administrador'), ('agente','Agente de Reservas'),
-             ('coordinador','Coordinador de Experiencias'), ('caja','Caja'), ('auditor','Auditor')) AS v(U, R)
+             ('coordinador','Coordinador de Experiencias'), ('caja','Caja'), ('auditor','Auditor'),
+             ('gerente','Gerente de Operaciones')) AS v(U, R)
 WHERE NOT EXISTS (SELECT 1 FROM Usuario u WHERE u.Username = v.U);
 GO
 
 /* 3) Fijar Rol/Perfil + clave (hash real) + estado limpio (activo, sin bloqueos,
-      sin cambio forzado) en los 5 canonicos. */
+      sin cambio forzado) en los 6 canonicos. */
 UPDATE Usuario SET Rol='Administrador', Perfil='Administrador',
     Clave='/uRWTqyZXDCEcN9brt2JJpHzr4YVzlW6nLZ58fvxdvV21ax6sCilXwplAscXjrTK',
     Activo=1, IntentosFallidos=0, CantidadBloqueos=0, FechaBloqueo=NULL, RequiereCambioClave=0 WHERE Username='admin';
@@ -3146,6 +3144,11 @@ UPDATE Usuario SET Rol='Caja', Perfil='Caja',
 UPDATE Usuario SET Rol='Auditor', Perfil='Auditor',
     Clave='nK1gJIHA4+8FJqwcISUgD1wHPKl9e+hlwGVO7c+L0EGR64gP5QPix+L1WBlId1+r',
     Activo=1, IntentosFallidos=0, CantidadBloqueos=0, FechaBloqueo=NULL, RequiereCambioClave=0 WHERE Username='auditor';
+-- PN03: el Gerente de Operaciones (rol creado en el 22) planifica la oferta: tablero, planes de
+-- acción, aprobación y cierre. Mismo mecanismo que el resto de los canónicos.
+UPDATE Usuario SET Rol='Gerente de Operaciones', Perfil='Gerente de Operaciones',
+    Clave='NV2Vk0UD5Aobi0p/e0azbq1PsePQqUIFrdzBoFHjjtPnJEVMwb4I3l9/pL7rqSHq',
+    Activo=1, IntentosFallidos=0, CantidadBloqueos=0, FechaBloqueo=NULL, RequiereCambioClave=0 WHERE Username='gerente';
 GO
 
 /* 4) Vincular Empleados a los operativos (el Agente necesita Empleado para reservar). */
@@ -3191,7 +3194,7 @@ ELSE
     INSERT INTO DVVertical (NombreTabla, DVV, FechaCalculo) VALUES ('__FormatoDVUsuario__', 1, GETDATE());
 GO
 
-PRINT 'Usuarios canonicos: admin, agente, coordinador, caja, auditor (clave = usuario + 1!).';
+PRINT 'Usuarios canonicos: admin, agente, coordinador, caja, auditor, gerente (clave = usuario + 1!).';
 GO
 
 /* ============================================================================
@@ -3493,9 +3496,9 @@ INSERT INTO @nuevos VALUES
  ('40100024', N'Rocío',     N'Herrera',   3, '1994-09-16'),
  ('40100025', N'Emiliano',  N'Paz',       1, '1990-12-01');
 
-INSERT INTO Cliente (Nombre, Apellido, DNI, Email, MetodoPago, IdCiudad, FechaAlta, FechaNacimiento, Activo, DVH)
+INSERT INTO Cliente (Nombre, Apellido, DNI, Email, IdCiudad, FechaAlta, FechaNacimiento, Activo, DVH)
 SELECT n.Nombre, n.Apellido, n.DNI,
-       LOWER(n.Nombre) + '.' + LOWER(n.Apellido) + '@mail.com', 'N/A', n.IdCiudad, GETDATE(), n.FechaNac, 1, 0
+       LOWER(n.Nombre) + '.' + LOWER(n.Apellido) + '@mail.com', n.IdCiudad, GETDATE(), n.FechaNac, 1, 0
 FROM @nuevos n
 WHERE NOT EXISTS (SELECT 1 FROM Cliente c WHERE c.DNI = n.DNI);
 GO
@@ -7880,8 +7883,8 @@ BEGIN TRY
     DECLARE @mRes TABLE (k INT PRIMARY KEY, Id INT);
 
     MERGE Cliente AS t USING (SELECT c.*, ci.IdCiudad FROM @cli c JOIN Ciudad ci ON ci.Nombre = c.Ciudad) AS s ON 1 = 0
-    WHEN NOT MATCHED THEN INSERT (Nombre, Apellido, DNI, Email, MetodoPago, IdCiudad, FechaAlta, FechaNacimiento, Activo)
-        VALUES (s.Nombre, s.Apellido, s.DNI, s.Email, 'N/A', s.IdCiudad, s.FechaAlta, s.FechaNac, 1)
+    WHEN NOT MATCHED THEN INSERT (Nombre, Apellido, DNI, Email, IdCiudad, FechaAlta, FechaNacimiento, Activo)
+        VALUES (s.Nombre, s.Apellido, s.DNI, s.Email, s.IdCiudad, s.FechaAlta, s.FechaNac, 1)
     OUTPUT s.k, inserted.IdCliente INTO @mCli;
 
     MERGE Suscripcion AS t USING (SELECT s.*, m.Id AS IdCli, p.IdPlan FROM @sus s JOIN @mCli m ON m.k = s.kCli
@@ -9312,5 +9315,166 @@ PRINT CONCAT('Limpieza de datos de demo: ', @nTot, ' cambio(s).');
 DROP TABLE #cambiosDemo;
 GO
 
-PRINT '=== Instalacion consolidada completa (hasta el modulo 31). ===';
+-- ============================================================================
+-- MODULO: 32_Eliminar_Columnas_Legacy.sql (anexado al instalador consolidado)
+-- ============================================================================
+/* ============================================================================
+   32 - Eliminar columnas LEGACY heredadas de WardrobeFlow
+   ----------------------------------------------------------------------------
+   - PlanSuscripcion.LimitePrendas  (reemplazada por ReservasMensuales en el 05)
+   - Cliente.MetodoPago              (el método de pago vive en Contratacion.MedioPago)
+   Si existen, se eliminan junto con sus DEFAULT, CHECK e índices. Ningún código ni
+   script posterior las usa (DAL.Cliente ya no las inserta; 01/02/12/19/29 tampoco).
+   DVH/DVV: ninguna de las dos entra al cálculo (Cliente usa Nombre, Apellido, DNI,
+   Email e IdCiudad; PlanSuscripcion no tiene DV), así que no hace falta re-sellar.
+   IDEMPOTENTE. Embebido también en la migración post-restauración (DAL.Migracion).
+   ============================================================================ */
+SET NOCOUNT ON;
+GO
+DECLARE @cols TABLE (Tabla SYSNAME, Columna SYSNAME);
+INSERT INTO @cols VALUES (N'PlanSuscripcion', N'LimitePrendas'), (N'Cliente', N'MetodoPago');
+
+DECLARE @t SYSNAME, @c SYSNAME, @sql NVARCHAR(MAX);
+DECLARE cCols CURSOR LOCAL FAST_FORWARD FOR SELECT Tabla, Columna FROM @cols;
+OPEN cCols;
+FETCH NEXT FROM cCols INTO @t, @c;
+WHILE @@FETCH_STATUS = 0
+BEGIN
+    IF COL_LENGTH(@t, @c) IS NOT NULL
+    BEGIN
+        SET @sql = N'';
+        -- DEFAULT de la columna
+        SELECT @sql += N'ALTER TABLE ' + QUOTENAME(@t) + N' DROP CONSTRAINT ' + QUOTENAME(dc.name) + N'; '
+        FROM sys.default_constraints dc
+        JOIN sys.columns col ON col.object_id = dc.parent_object_id AND col.column_id = dc.parent_column_id
+        WHERE dc.parent_object_id = OBJECT_ID(@t) AND col.name = @c;
+        -- CHECK de columna
+        SELECT @sql += N'ALTER TABLE ' + QUOTENAME(@t) + N' DROP CONSTRAINT ' + QUOTENAME(cc.name) + N'; '
+        FROM sys.check_constraints cc
+        JOIN sys.columns col ON col.object_id = cc.parent_object_id AND col.column_id = cc.parent_column_id
+        WHERE cc.parent_object_id = OBJECT_ID(@t) AND col.name = @c;
+        -- Índices que la incluyan (no PK)
+        SELECT @sql += N'DROP INDEX ' + QUOTENAME(i.name) + N' ON ' + QUOTENAME(@t) + N'; '
+        FROM sys.indexes i
+        WHERE i.object_id = OBJECT_ID(@t) AND i.is_primary_key = 0 AND i.name IS NOT NULL
+          AND EXISTS (SELECT 1 FROM sys.index_columns ic JOIN sys.columns col ON col.object_id = ic.object_id AND col.column_id = ic.column_id
+                      WHERE ic.object_id = i.object_id AND ic.index_id = i.index_id AND col.name = @c);
+        SET @sql += N'ALTER TABLE ' + QUOTENAME(@t) + N' DROP COLUMN ' + QUOTENAME(@c) + N';';
+        EXEC sp_executesql @sql;
+        PRINT CONCAT('Columna legacy eliminada: ', @t, '.', @c);
+    END
+    FETCH NEXT FROM cCols INTO @t, @c;
+END
+CLOSE cCols;
+DEALLOCATE cCols;
+GO
+
+-- ============================================================================
+-- MODULO: 33_Exportar_Clientes_XML.sql (anexado al instalador consolidado)
+-- ============================================================================
+/* ============================================================================
+   33 - A03: patente "Exportar Clientes (XML)" + mapeo del botón
+   ----------------------------------------------------------------------------
+   - Patente mnuClientesExportar (hoja del Composite).
+   - Se concede a los roles/familias que hoy ven Clientes DIRECTAMENTE (mismo criterio
+     "grandfather" que las patentes de edición): Administrador y Agente de Reservas.
+   - ControlMapeado Clientes.btnExportarXml -> la oculta a quien no tenga la patente
+     (la BLL además la exige al exportar).
+   IDEMPOTENTE. Embebido también en la migración post-restauración (DAL.Migracion).
+   ============================================================================ */
+SET NOCOUNT ON;
+GO
+IF NOT EXISTS (SELECT 1 FROM Permiso WHERE NombreMenu = N'mnuClientesExportar')
+    INSERT INTO Permiso (Nombre, NombreMenu, TipoComponente, Estado, EsFamilia, EsRol)
+    VALUES (N'Exportar Clientes (XML)', N'mnuClientesExportar', N'Acción', 1, 0, 0);
+
+INSERT INTO PermisoRelacion (IdPadre, IdHijo)
+SELECT DISTINCT r.IdPadre, e.IdPermiso
+FROM PermisoRelacion r
+JOIN Permiso v ON v.IdPermiso = r.IdHijo AND v.NombreMenu = N'mnuClientes'
+JOIN Permiso e ON e.NombreMenu = N'mnuClientesExportar' AND ISNULL(e.EsFamilia, 0) = 0 AND ISNULL(e.EsRol, 0) = 0
+WHERE NOT EXISTS (SELECT 1 FROM PermisoRelacion x WHERE x.IdPadre = r.IdPadre AND x.IdHijo = e.IdPermiso);
+
+INSERT INTO ControlMapeado (IdPermiso, Formulario, NombreControl)
+SELECT p.IdPermiso, N'Clientes', N'btnExportarXml'
+FROM Permiso p
+WHERE p.NombreMenu = N'mnuClientesExportar' AND ISNULL(p.EsFamilia, 0) = 0 AND ISNULL(p.EsRol, 0) = 0
+  AND NOT EXISTS (SELECT 1 FROM ControlMapeado x WHERE x.Formulario = N'Clientes' AND x.NombreControl = N'btnExportarXml');
+PRINT 'A03: patente Exportar Clientes (XML) y mapeo del botón verificados.';
+GO
+
+-- ============================================================================
+-- MODULO: 34_Historial_Experiencia.sql (anexado al instalador consolidado)
+-- ============================================================================
+/* ============================================================================
+   34 - Control de cambios por TRIGGER sobre Experiencia
+   ----------------------------------------------------------------------------
+   - Tabla ExperienciaHistorial: una fila por cambio, con operación, fecha, usuario y
+     los valores ANTERIORES y NUEVOS de las columnas relevantes (Nombre, Fecha, Hora,
+     Duración, Cupo máximo, Edad mínima, Premium, Estado, Organizador, Ubicación).
+   - Trigger TR_Experiencia_Historial AFTER UPDATE, DELETE:
+       UPDATE -> solo si cambió alguna columna relevante (no registra CupoDisponible
+                 ni DVH: varían con cada reserva y cada re-sellado).
+       DELETE -> los valores que tenía la experiencia.
+     Usuario = SESSION_CONTEXT('usuario') (lo publica DAL.Acceso con el usuario de la
+     app); si no hay, el login de SQL (scripts, instalador).
+   - Sin FK a Experiencia: el historial sobrevive al borrado de la experiencia.
+   La pantalla Experiencias lo muestra (botón "Historial de cambios", solo lectura).
+   IDEMPOTENTE. Embebido también en la migración post-restauración (DAL.Migracion).
+   ============================================================================ */
+SET NOCOUNT ON;
+GO
+IF OBJECT_ID(N'ExperienciaHistorial', N'U') IS NULL
+BEGIN
+    CREATE TABLE ExperienciaHistorial (
+        IdHistorial           INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_ExperienciaHistorial PRIMARY KEY,
+        IdExperiencia         INT            NOT NULL,
+        Operacion             NVARCHAR(10)   NOT NULL,   -- UPDATE / DELETE
+        Fecha                 DATETIME       NOT NULL CONSTRAINT DF_ExperienciaHistorial_Fecha DEFAULT (GETDATE()),
+        Usuario               NVARCHAR(128)  NULL,
+        NombreAnterior        NVARCHAR(150)  NULL, NombreNuevo        NVARCHAR(150) NULL,
+        FechaAnterior         DATE           NULL, FechaNueva         DATE          NULL,
+        HoraAnterior          TIME(0)        NULL, HoraNueva          TIME(0)       NULL,
+        DuracionAnterior      INT            NULL, DuracionNueva      INT           NULL,
+        CupoMaximoAnterior    INT            NULL, CupoMaximoNuevo    INT           NULL,
+        EdadMinimaAnterior    INT            NULL, EdadMinimaNueva    INT           NULL,
+        PremiumAnterior       BIT            NULL, PremiumNuevo       BIT           NULL,
+        EstadoAnterior        INT            NULL, EstadoNuevo        INT           NULL,
+        IdOrganizadorAnterior INT            NULL, IdOrganizadorNuevo INT           NULL,
+        UbicacionAnterior     NVARCHAR(250)  NULL, UbicacionNueva     NVARCHAR(250) NULL
+    );
+    CREATE INDEX IX_ExperienciaHistorial_Experiencia ON ExperienciaHistorial (IdExperiencia, Fecha DESC);
+    PRINT 'Tabla ExperienciaHistorial creada.';
+END
+GO
+CREATE OR ALTER TRIGGER dbo.TR_Experiencia_Historial
+ON dbo.Experiencia
+AFTER UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF NOT EXISTS (SELECT 1 FROM deleted) RETURN;
+    DECLARE @usuario NVARCHAR(128) = ISNULL(CAST(SESSION_CONTEXT(N'usuario') AS NVARCHAR(128)), SUSER_SNAME());
+
+    -- UPDATE: solo las filas en las que cambió alguna columna relevante (comparación sin
+    -- problemas con NULL vía EXCEPT).
+    INSERT INTO dbo.ExperienciaHistorial (IdExperiencia, Operacion, Fecha, Usuario, NombreAnterior, NombreNuevo, FechaAnterior, FechaNueva, HoraAnterior, HoraNueva, DuracionAnterior, DuracionNueva, CupoMaximoAnterior, CupoMaximoNuevo, EdadMinimaAnterior, EdadMinimaNueva, PremiumAnterior, PremiumNuevo, EstadoAnterior, EstadoNuevo, IdOrganizadorAnterior, IdOrganizadorNuevo, UbicacionAnterior, UbicacionNueva)
+    SELECT i.IdExperiencia, N'UPDATE', GETDATE(), @usuario, d.Nombre, i.Nombre, d.Fecha, i.Fecha, d.HoraInicio, i.HoraInicio, d.DuracionMinutos, i.DuracionMinutos, d.CupoMaximo, i.CupoMaximo, d.EdadMinima, i.EdadMinima, d.Premium, i.Premium, d.Estado, i.Estado, d.IdOrganizador, i.IdOrganizador, d.Ubicacion, i.Ubicacion
+    FROM inserted i
+    JOIN deleted d ON d.IdExperiencia = i.IdExperiencia
+    WHERE EXISTS (SELECT d.Nombre, d.Fecha, d.HoraInicio, d.DuracionMinutos, d.CupoMaximo, d.EdadMinima, d.Premium, d.Estado, d.IdOrganizador, d.Ubicacion
+                  EXCEPT
+                  SELECT i.Nombre, i.Fecha, i.HoraInicio, i.DuracionMinutos, i.CupoMaximo, i.EdadMinima, i.Premium, i.Estado, i.IdOrganizador, i.Ubicacion);
+
+    -- DELETE: los valores que tenía la experiencia.
+    IF NOT EXISTS (SELECT 1 FROM inserted)
+        INSERT INTO dbo.ExperienciaHistorial (IdExperiencia, Operacion, Fecha, Usuario, NombreAnterior, NombreNuevo, FechaAnterior, FechaNueva, HoraAnterior, HoraNueva, DuracionAnterior, DuracionNueva, CupoMaximoAnterior, CupoMaximoNuevo, EdadMinimaAnterior, EdadMinimaNueva, PremiumAnterior, PremiumNuevo, EstadoAnterior, EstadoNuevo, IdOrganizadorAnterior, IdOrganizadorNuevo, UbicacionAnterior, UbicacionNueva)
+        SELECT d.IdExperiencia, N'DELETE', GETDATE(), @usuario, d.Nombre, NULL, d.Fecha, NULL, d.HoraInicio, NULL, d.DuracionMinutos, NULL, d.CupoMaximo, NULL, d.EdadMinima, NULL, d.Premium, NULL, d.Estado, NULL, d.IdOrganizador, NULL, d.Ubicacion, NULL
+        FROM deleted d;
+END
+GO
+PRINT 'Control de cambios de Experiencia (tabla + trigger) verificado.';
+GO
+
+PRINT '=== Instalacion consolidada completa (hasta el modulo 34). ===';
 GO

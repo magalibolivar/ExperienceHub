@@ -28,6 +28,14 @@ namespace BLL
         public int ActualizarEstadosPorFecha() => dalExp.ActualizarEstadosPorFecha();
 
         public List<BE.Experiencia> ObtenerTodos()              => dalExp.ObtenerTodos();
+
+        /// <summary>Control de cambios: historial de la experiencia (ExperienciaHistorial, lo escribe el
+        /// trigger TR_Experiencia_Historial), del más reciente al más viejo. Solo lectura.</summary>
+        public List<BE.ExperienciaCambio> ObtenerHistorialCambios(int idExperiencia)
+        {
+            PermisosAccion.Exigir(BE.Patentes.Experiencias);
+            return dalExp.ObtenerHistorial(idExperiencia);
+        }
         public List<BE.Experiencia> ObtenerDisponibles()        => dalExp.ObtenerDisponibles();
         /// <summary>Programadas (con cupo) + Completas (candidatas a lista de espera), para el módulo de Reservas.</summary>
         public List<BE.Experiencia> ObtenerParaReserva()        => dalExp.ObtenerParaReserva();

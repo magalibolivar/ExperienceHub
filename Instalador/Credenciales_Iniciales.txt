@@ -3,8 +3,9 @@
 ===========================================================
 
 Un usuario por cada rol que interviene en los procesos de negocio
-PN01 (Comercializacion de la suscripcion) y PN02 (Reserva de
-experiencias). La clave sigue el patron: usuario + "1!".
+PN01 (Comercializacion de la suscripcion), PN02 (Reserva de
+experiencias) y PN03 (Planificacion de la oferta). La clave sigue
+el patron: usuario + "1!".
 
 Las claves se guardan HASHEADAS (PBKDF2-SHA256) en la base; este
 archivo es la unica copia en texto plano.
@@ -17,6 +18,7 @@ archivo es la unica copia en texto plano.
   Coordinador de Experiencias  coordinador   coordinador1!
   Caja                         caja          caja1!
   Auditor                      auditor       auditor1!
+  Gerente de Operaciones       gerente       gerente1!
 -----------------------------------------------------------
 
 Como probar los procesos:
@@ -25,6 +27,10 @@ Como probar los procesos:
   - PN02 (reservas): 'agente' (Agente de Reservas) reserva y gestiona
     la lista de espera; 'coordinador' (Coordinador de Experiencias)
     mantiene el catalogo (experiencias, categorias, ciudades).
+  - PN03 (planificacion): 'gerente' (Gerente de Operaciones) entra a
+    Planificacion, revisa el Resumen ejecutivo con el periodo que quiera
+    analizar, genera recomendaciones y arma/aprueba/cierra un plan de
+    accion; 'coordinador' ejecuta las tareas aprobadas.
   - Acceso total: 'admin'.
 
 IMPORTANTE

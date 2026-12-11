@@ -112,70 +112,40 @@ namespace Seguridad
         // El archivo nunca se sube al repositorio (.gitignore).
         private static readonly byte[] _claveAES = CargarClave();
 
+        // Cifrado AUTENTICADO (AES-128-CBC + HMAC-SHA256, encrypt-then-MAC): las primitivas puras
+        // viven en CifradoAutenticado (sin estado ni carga de clave); acá se usan con la clave de key.dat.
+
         /// <summary>
-        /// Cifra un texto con AES-128-CBC usando un IV aleatorio por operacion.
-        /// Formato: Base64( IV[16] + CipherText ).
+        /// Cifra un texto con AES-128-CBC (IV aleatorio por operación) y lo autentica con
+        /// HMAC-SHA256 (encrypt-then-MAC). Formato: Base64( IV[16] + CipherText + Tag[32] ).
         /// </summary>
         public static string Encriptar(string texto)
         {
             if (string.IsNullOrEmpty(texto)) return texto;
-
-            using (var aes = Aes.Create())
-            {
-                aes.KeySize = 128;
-                aes.Mode    = CipherMode.CBC;
-                aes.Padding = PaddingMode.PKCS7;
-                aes.Key     = _claveAES;
-                aes.GenerateIV();
-                byte[] iv = aes.IV;
-
-                using (var encryptor = aes.CreateEncryptor())
-                {
-                    byte[] textoBytes = Encoding.UTF8.GetBytes(texto);
-                    byte[] cifrado    = encryptor.TransformFinalBlock(textoBytes, 0, textoBytes.Length);
-
-                    byte[] resultado = new byte[iv.Length + cifrado.Length];
-                    Array.Copy(iv,      0, resultado, 0,         iv.Length);
-                    Array.Copy(cifrado, 0, resultado, iv.Length, cifrado.Length);
-
-                    return ConvertirBase64(resultado);
-                }
-            }
+            return ConvertirBase64(CifradoAutenticado.Cifrar(Encoding.UTF8.GetBytes(texto), _claveAES));
         }
 
-        /// <summary>Descifra un valor cifrado con AES-128-CBC.</summary>
+        /// <summary>
+        /// Descifra un valor del <see cref="Encriptador"/>. Formato actual: verifica el tag HMAC
+        /// (en tiempo constante) ANTES de descifrar; si no coincide, lanza CryptographicException.
+        /// Formato anterior (sin tag, 32 bytes): se sigue leyendo.
+        /// </summary>
         public static string Desencriptar(string cifrado)
         {
             if (string.IsNullOrEmpty(cifrado)) return cifrado;
 
             byte[] datos = Convert.FromBase64String(cifrado);
-
-            // Un blob AES válido es IV[16] + al menos un bloque de cifrado. Si el dato es más corto
-            // (p.ej. un DNI en texto plano que resulta ser Base64 válido), NO es nuestro cifrado:
-            // se trata como formato inválido para que TryDesencriptar devuelva el valor original.
-            if (datos.Length < 16)
+            // Más corto que un blob del Encriptador (p. ej. un DNI en texto plano que resulta ser
+            // Base64 válido): no es nuestro cifrado → formato inválido (TryDesencriptar devuelve el original).
+            if (datos.Length < CifradoAutenticado.LargoFormatoAnterior)
                 throw new FormatException("Longitud insuficiente para un valor cifrado con AES.");
 
-            byte[] iv           = new byte[16];
-            byte[] textoCifrado = new byte[datos.Length - 16];
-            Array.Copy(datos, 0,  iv,           0, 16);
-            Array.Copy(datos, 16, textoCifrado,  0, textoCifrado.Length);
-
-            using (var aes = Aes.Create())
-            {
-                aes.KeySize = 128;
-                aes.Mode    = CipherMode.CBC;
-                aes.Padding = PaddingMode.PKCS7;
-                aes.Key     = _claveAES;
-                aes.IV      = iv;
-
-                using (var decryptor = aes.CreateDecryptor())
-                {
-                    byte[] textoBytes = decryptor.TransformFinalBlock(textoCifrado, 0, textoCifrado.Length);
-                    return Encoding.UTF8.GetString(textoBytes);
-                }
-            }
+            return Encoding.UTF8.GetString(CifradoAutenticado.Descifrar(datos, _claveAES));
         }
+
+        /// <summary>True si el valor ya está en el formato actual (cifrado autenticado con tag).
+        /// No carga ninguna clave. Lo usa la migración que re-cifra los DNI.</summary>
+        public static bool EsFormatoAutenticado(string valor) => CifradoAutenticado.EsFormatoActual(valor);
 
         /// <summary>
         /// Intenta desencriptar. Si falla (dato en texto plano o formato invalido),

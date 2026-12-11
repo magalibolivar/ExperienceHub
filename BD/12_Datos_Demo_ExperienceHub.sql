@@ -52,8 +52,8 @@ GO
    3) Clientes nuevos para la demo (Nicolás y Valeria — para la lista de espera).
       Los 5 clientes semilla (Lucía, Martín, Sofía, Diego, Camila) ya existen.
    ---------------------------------------------------------------------------- */
-INSERT INTO Cliente (Nombre, Apellido, DNI, Email, MetodoPago, IdPlan, FechaAlta, FechaNacimiento, Activo, DVH)
-SELECT v.Nombre, v.Apellido, v.DNI, v.Email, v.MetodoPago,
+INSERT INTO Cliente (Nombre, Apellido, DNI, Email, IdPlan, FechaAlta, FechaNacimiento, Activo, DVH)
+SELECT v.Nombre, v.Apellido, v.DNI, v.Email,
        (SELECT TOP 1 IdPlan FROM PlanSuscripcion p WHERE p.Nombre = v.PlanNom),
        GETDATE(), v.FechaNac, 1, 0
 FROM (VALUES

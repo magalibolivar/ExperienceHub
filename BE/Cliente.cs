@@ -31,6 +31,15 @@ namespace BE
 
         public string NombreCompleto => $"{Nombre} {Apellido}";
 
+        /// <summary>DNI enmascarado para mostrar o exportar («••• 222»): solo los últimos 3 dígitos.
+        /// Única regla de enmascarado (la usan la grilla de Clientes y la exportación a XML).</summary>
+        public static string EnmascararDni(string dni)
+        {
+            if (string.IsNullOrWhiteSpace(dni)) return "—";
+            string d = dni.Trim();
+            return d.Length <= 3 ? d : "••• " + d.Substring(d.Length - 3);
+        }
+
         /// <summary>Edad en años cumplidos; 0 si no hay fecha de nacimiento.</summary>
         public int Edad()
         {

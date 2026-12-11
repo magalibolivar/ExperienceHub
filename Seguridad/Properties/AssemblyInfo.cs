@@ -30,3 +30,6 @@ using System.Runtime.InteropServices;
 //
 [assembly: AssemblyVersion("1.0.0.0")]
 [assembly: AssemblyFileVersion("1.0.0.0")]
+
+// Las pruebas ejercitan las primitivas de cifrado (formato anterior / tag alterado) sin exponerlas al resto.
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Tests")]

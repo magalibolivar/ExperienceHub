@@ -17,5 +17,8 @@ namespace BLL.Interfaces
         // CU01-COO — Cancelación de experiencia en cascada (reglas 6-8 de PN03).
         ImpactoCancelacion ObtenerImpactoCancelacion(int idExperiencia);
         void CancelarExperiencia(string modulo, BE.Experiencia experiencia, string motivo);
+
+        // Control de cambios: historial de la experiencia (lo registra el trigger; solo lectura).
+        List<BE.ExperienciaCambio> ObtenerHistorialCambios(int idExperiencia);
     }
 }

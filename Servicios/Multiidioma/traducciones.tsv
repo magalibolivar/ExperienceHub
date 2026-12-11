@@ -7958,3 +7958,131 @@ ES	err.bll.reserva.anticipacion	El plan '{0}' permite reservar con hasta {1} dí
 EN	err.bll.reserva.anticipacion	The '{0}' plan allows booking up to {1} days in advance; '{2}' is on {3:dd/MM/yyyy}.
 PT	err.bll.reserva.anticipacion	O plano '{0}' permite reservar com até {1} dias de antecedência; '{2}' é em {3:dd/MM/yyyy}.
 RU	err.bll.reserva.anticipacion	Тариф «{0}» позволяет бронировать не более чем за {1} дн.; «{2}» проходит {3:dd/MM/yyyy}.
+ES	eh.plan.ejecconfirm.sincambios	Se registrará como ejecutada: {0} sobre '{1}'. Esta tarea no modifica el catálogo. ¿Continuar?
+EN	eh.plan.ejecconfirm.sincambios	It will be recorded as done: {0} on '{1}'. This task does not change the catalog. Continue?
+PT	eh.plan.ejecconfirm.sincambios	Será registrada como executada: {0} em '{1}'. Esta tarefa não altera o catálogo. Continuar?
+RU	eh.plan.ejecconfirm.sincambios	Будет отмечено как выполненное: {0} для «{1}». Эта задача не изменяет каталог. Продолжить?
+ES	eh.plan.ejecutada.sincambios	Tarea registrada como ejecutada. No hubo cambios en el catálogo.
+EN	eh.plan.ejecutada.sincambios	Task recorded as done. No changes were made to the catalog.
+PT	eh.plan.ejecutada.sincambios	Tarefa registrada como executada. Não houve alterações no catálogo.
+RU	eh.plan.ejecutada.sincambios	Задача отмечена как выполненная. Каталог не изменился.
+ES	eh.cli.btn.exportarxml	Exportar a XML
+EN	eh.cli.btn.exportarxml	Export to XML
+PT	eh.cli.btn.exportarxml	Exportar para XML
+RU	eh.cli.btn.exportarxml	Экспорт в XML
+ES	eh.cli.exportxml.titulo	Exportación a XML
+EN	eh.cli.exportxml.titulo	XML export
+PT	eh.cli.exportxml.titulo	Exportação para XML
+RU	eh.cli.exportxml.titulo	Экспорт в XML
+ES	eh.cli.exportxml.ok	Se exportaron {0} cliente(s) (DNI enmascarado) a:\n{1}
+EN	eh.cli.exportxml.ok	{0} client(s) exported (ID number masked) to:\n{1}
+PT	eh.cli.exportxml.ok	{0} cliente(s) exportado(s) (documento mascarado) para:\n{1}
+RU	eh.cli.exportxml.ok	Экспортировано клиентов: {0} (номер документа скрыт) в:\n{1}
+ES	err.bll.cliente.exportar_vacio	No hay clientes para exportar.
+EN	err.bll.cliente.exportar_vacio	There are no clients to export.
+PT	err.bll.cliente.exportar_vacio	Não há clientes para exportar.
+RU	err.bll.cliente.exportar_vacio	Нет клиентов для экспорта.
+ES	err.exportxml.vacio	El archivo de exportación está vacío o no es válido.
+EN	err.exportxml.vacio	The export file is empty or not valid.
+PT	err.exportxml.vacio	O arquivo de exportação está vazio ou não é válido.
+RU	err.exportxml.vacio	Файл экспорта пуст или недействителен.
+ES	err.exportxml.corrupto	No se pudo leer la exportación de clientes: el archivo está dañado o es de una versión incompatible.
+EN	err.exportxml.corrupto	The client export could not be read: the file is damaged or from an incompatible version.
+PT	err.exportxml.corrupto	Não foi possível ler a exportação de clientes: o arquivo está danificado ou é de uma versão incompatível.
+RU	err.exportxml.corrupto	Не удалось прочитать экспорт клиентов: файл повреждён или относится к несовместимой версии.
+ES	eh.btn.historialcambios	Historial de cambios
+EN	eh.btn.historialcambios	Change history
+PT	eh.btn.historialcambios	Histórico de alterações
+RU	eh.btn.historialcambios	История изменений
+ES	eh.btn.cerrar	Cerrar
+EN	eh.btn.cerrar	Close
+PT	eh.btn.cerrar	Fechar
+RU	eh.btn.cerrar	Закрыть
+ES	eh.exp.hist.titulo	Historial de cambios
+EN	eh.exp.hist.titulo	Change history
+PT	eh.exp.hist.titulo	Histórico de alterações
+RU	eh.exp.hist.titulo	История изменений
+ES	eh.exp.hist.subtitulo	Cambios registrados automáticamente sobre esta experiencia (solo lectura).
+EN	eh.exp.hist.subtitulo	Changes recorded automatically for this experience (read-only).
+PT	eh.exp.hist.subtitulo	Alterações registradas automaticamente nesta experiência (somente leitura).
+RU	eh.exp.hist.subtitulo	Изменения, автоматически зарегистрированные для этого мероприятия (только просмотр).
+ES	eh.exp.hist.vacio	Esta experiencia todavía no tiene cambios registrados.
+EN	eh.exp.hist.vacio	This experience has no recorded changes yet.
+PT	eh.exp.hist.vacio	Esta experiência ainda não tem alterações registradas.
+RU	eh.exp.hist.vacio	Для этого мероприятия ещё нет зарегистрированных изменений.
+ES	eh.exp.hist.sinsel	Seleccioná una experiencia para ver su historial de cambios.
+EN	eh.exp.hist.sinsel	Select an experience to see its change history.
+PT	eh.exp.hist.sinsel	Selecione uma experiência para ver o histórico de alterações.
+RU	eh.exp.hist.sinsel	Выберите мероприятие, чтобы увидеть историю изменений.
+ES	eh.exp.hist.col.fecha	Fecha
+EN	eh.exp.hist.col.fecha	Date
+PT	eh.exp.hist.col.fecha	Data
+RU	eh.exp.hist.col.fecha	Дата
+ES	eh.exp.hist.col.usuario	Usuario
+EN	eh.exp.hist.col.usuario	User
+PT	eh.exp.hist.col.usuario	Usuário
+RU	eh.exp.hist.col.usuario	Пользователь
+ES	eh.exp.hist.col.operacion	Operación
+EN	eh.exp.hist.col.operacion	Operation
+PT	eh.exp.hist.col.operacion	Operação
+RU	eh.exp.hist.col.operacion	Операция
+ES	eh.exp.hist.col.campo	Campo
+EN	eh.exp.hist.col.campo	Field
+PT	eh.exp.hist.col.campo	Campo
+RU	eh.exp.hist.col.campo	Поле
+ES	eh.exp.hist.col.anterior	Valor anterior
+EN	eh.exp.hist.col.anterior	Previous value
+PT	eh.exp.hist.col.anterior	Valor anterior
+RU	eh.exp.hist.col.anterior	Прежнее значение
+ES	eh.exp.hist.col.nuevo	Valor nuevo
+EN	eh.exp.hist.col.nuevo	New value
+PT	eh.exp.hist.col.nuevo	Novo valor
+RU	eh.exp.hist.col.nuevo	Новое значение
+ES	eh.exp.hist.op.modificacion	Modificación
+EN	eh.exp.hist.op.modificacion	Update
+PT	eh.exp.hist.op.modificacion	Alteração
+RU	eh.exp.hist.op.modificacion	Изменение
+ES	eh.exp.hist.op.borrado	Eliminación
+EN	eh.exp.hist.op.borrado	Deletion
+PT	eh.exp.hist.op.borrado	Exclusão
+RU	eh.exp.hist.op.borrado	Удаление
+ES	eh.exp.hist.campo.nombre	Nombre
+EN	eh.exp.hist.campo.nombre	Name
+PT	eh.exp.hist.campo.nombre	Nome
+RU	eh.exp.hist.campo.nombre	Название
+ES	eh.exp.hist.campo.fecha	Fecha
+EN	eh.exp.hist.campo.fecha	Date
+PT	eh.exp.hist.campo.fecha	Data
+RU	eh.exp.hist.campo.fecha	Дата
+ES	eh.exp.hist.campo.hora	Hora de inicio
+EN	eh.exp.hist.campo.hora	Start time
+PT	eh.exp.hist.campo.hora	Hora de início
+RU	eh.exp.hist.campo.hora	Время начала
+ES	eh.exp.hist.campo.duracion	Duración (min)
+EN	eh.exp.hist.campo.duracion	Duration (min)
+PT	eh.exp.hist.campo.duracion	Duração (min)
+RU	eh.exp.hist.campo.duracion	Длительность (мин)
+ES	eh.exp.hist.campo.cupo	Cupo máximo
+EN	eh.exp.hist.campo.cupo	Maximum capacity
+PT	eh.exp.hist.campo.cupo	Capacidade máxima
+RU	eh.exp.hist.campo.cupo	Максимум мест
+ES	eh.exp.hist.campo.edad	Edad mínima
+EN	eh.exp.hist.campo.edad	Minimum age
+PT	eh.exp.hist.campo.edad	Idade mínima
+RU	eh.exp.hist.campo.edad	Минимальный возраст
+ES	eh.exp.hist.campo.premium	Premium
+EN	eh.exp.hist.campo.premium	Premium
+PT	eh.exp.hist.campo.premium	Premium
+RU	eh.exp.hist.campo.premium	Премиум
+ES	eh.exp.hist.campo.estado	Estado
+EN	eh.exp.hist.campo.estado	Status
+PT	eh.exp.hist.campo.estado	Status
+RU	eh.exp.hist.campo.estado	Статус
+ES	eh.exp.hist.campo.organizador	Organizador
+EN	eh.exp.hist.campo.organizador	Organizer
+PT	eh.exp.hist.campo.organizador	Organizador
+RU	eh.exp.hist.campo.organizador	Организатор
+ES	eh.exp.hist.campo.ubicacion	Ubicación
+EN	eh.exp.hist.campo.ubicacion	Location
+PT	eh.exp.hist.campo.ubicacion	Localização
+RU	eh.exp.hist.campo.ubicacion	Место

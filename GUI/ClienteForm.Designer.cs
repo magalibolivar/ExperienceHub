@@ -25,8 +25,8 @@ namespace GUI
             this.txtEmail             = new System.Windows.Forms.TextBox();
             this.lblFechaNacimiento   = new System.Windows.Forms.Label();
             this.dtpFechaNacimiento   = new System.Windows.Forms.DateTimePicker();
-            this.lblMetodoPago        = new System.Windows.Forms.Label();
-            this.cmbMetodoPago        = new System.Windows.Forms.ComboBox();
+            this.lblCiudad        = new System.Windows.Forms.Label();
+            this.cmbCiudad        = new System.Windows.Forms.ComboBox();
             this.lblPlan              = new System.Windows.Forms.Label();
             this.cmbPlan              = new System.Windows.Forms.ComboBox();
             this.chkVencimiento       = new System.Windows.Forms.CheckBox();
@@ -117,26 +117,26 @@ namespace GUI
             this.dtpFechaNacimiento.TabIndex = 9;
             this.dtpFechaNacimiento.Value = System.DateTime.Today.AddYears(-18);
             //
-            // lblMetodoPago
+            // lblCiudad
             //
-            this.lblMetodoPago.Location = new System.Drawing.Point(16, 280);
-            this.lblMetodoPago.Name = "lblMetodoPago";
-            this.lblMetodoPago.Size = new System.Drawing.Size(340, 15);
-            this.lblMetodoPago.TabIndex = 10;
-            this.lblMetodoPago.Text = "Método de Pago *";
+            this.lblCiudad.Location = new System.Drawing.Point(16, 280);
+            this.lblCiudad.Name = "lblCiudad";
+            this.lblCiudad.Size = new System.Drawing.Size(340, 15);
+            this.lblCiudad.TabIndex = 10;
+            this.lblCiudad.Text = "Ciudad *";
             //
-            // cmbMetodoPago
+            // cmbCiudad
             //
-            this.cmbMetodoPago.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbMetodoPago.Items.AddRange(new object[] {
+            this.cmbCiudad.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbCiudad.Items.AddRange(new object[] {
             "Efectivo",
             "Débito",
             "Crédito",
             "Transferencia"});
-            this.cmbMetodoPago.Location = new System.Drawing.Point(16, 298);
-            this.cmbMetodoPago.Name = "cmbMetodoPago";
-            this.cmbMetodoPago.Size = new System.Drawing.Size(340, 21);
-            this.cmbMetodoPago.TabIndex = 11;
+            this.cmbCiudad.Location = new System.Drawing.Point(16, 298);
+            this.cmbCiudad.Name = "cmbCiudad";
+            this.cmbCiudad.Size = new System.Drawing.Size(340, 21);
+            this.cmbCiudad.TabIndex = 11;
             //
             // lblPlan
             //
@@ -221,8 +221,8 @@ namespace GUI
             this.Controls.Add(this.txtEmail);
             this.Controls.Add(this.lblFechaNacimiento);
             this.Controls.Add(this.dtpFechaNacimiento);
-            this.Controls.Add(this.lblMetodoPago);
-            this.Controls.Add(this.cmbMetodoPago);
+            this.Controls.Add(this.lblCiudad);
+            this.Controls.Add(this.cmbCiudad);
             this.Controls.Add(this.lblPlan);
             this.Controls.Add(this.cmbPlan);
             this.Controls.Add(this.chkVencimiento);
@@ -253,8 +253,8 @@ namespace GUI
         private System.Windows.Forms.TextBox        txtEmail;
         private System.Windows.Forms.Label          lblFechaNacimiento;
         private System.Windows.Forms.DateTimePicker dtpFechaNacimiento;
-        private System.Windows.Forms.Label          lblMetodoPago;
-        private System.Windows.Forms.ComboBox       cmbMetodoPago;
+        private System.Windows.Forms.Label          lblCiudad;
+        private System.Windows.Forms.ComboBox       cmbCiudad;
         private System.Windows.Forms.Label          lblPlan;
         private System.Windows.Forms.ComboBox       cmbPlan;
         private System.Windows.Forms.CheckBox       chkVencimiento;

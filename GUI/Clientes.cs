@@ -47,6 +47,8 @@ namespace GUI
         // ── Filtros avanzados (plan / situación / ciudad) + exportación del listado ──
         private ComboBox _cboPlan, _cboSituacion, _cboCiudad;
         private Button   _btnExportar;
+        private Button   _btnExportarXml;
+        private List<BE.Cliente> _visibles = new List<BE.Cliente>();   // lo que muestra la grilla tras el filtro
         private Panel    _header;       // encabezado (ref. para fijar el z-order)
         private bool     _cargando;     // evita filtrar mientras se repueblan los combos
         private enum SitCli { Todas = 0, Activa, PorVencer, Vencida, Suspendida, SinSus }
@@ -117,6 +119,12 @@ namespace GUI
             fila.Controls.Add(UI.FiltroCampo(I18n.T("eh.nva.cli.situacion", "Situación"), _cboSituacion, 190, "eh.nva.cli.situacion"));
             fila.Controls.Add(UI.FiltroCampo(I18n.T("eh.cli.filtro.ciudad", "Ciudad"),    _cboCiudad,    170, "eh.cli.filtro.ciudad"));
             fila.Controls.Add(_btnExportar);
+            // A03 — Exportar a XML: nombre estable para que ManejadorSeguridad lo oculte a quien no
+            // tenga la patente mnuClientesExportar (la BLL además la exige).
+            _btnExportarXml = UI.Secundario("Exportar a XML", "eh.cli.btn.exportarxml", (s, e) => ExportarXml());
+            _btnExportarXml.Name = "btnExportarXml";
+            _btnExportarXml.Width = 150; _btnExportarXml.Height = 28; _btnExportarXml.Margin = new Padding(8, 20, 0, 0);
+            fila.Controls.Add(_btnExportarXml);
 
             panelTop.Controls.Add(fila);
         }
@@ -230,6 +238,23 @@ namespace GUI
             new Exportacion.ExportadorPdfUnificado(Tx("eh.frm.clientes", "Clientes")).Exportar(reporte, this);
         }
 
+        // A03 — Exporta a XML la lista VISIBLE (con el filtro aplicado), con el DNI enmascarado.
+        private void ExportarXml()
+        {
+            var t = Traductor.ObtenerTraducciones(_idioma);
+            string Tx(string k, string fb) => t.ContainsKey(k) ? t[k].Texto : fb;
+            if (_visibles == null || _visibles.Count == 0)
+            { MostrarError(Tx("eh.cli.export.vacio", "No hay clientes para exportar.")); return; }
+            try
+            {
+                string ruta = clienteBLL.ExportarXml(this.Text, _visibles);
+                Estilo.Exito(this, Tx("eh.cli.exportxml.titulo", "Exportación a XML"),
+                    string.Format(Tx("eh.cli.exportxml.ok", "Se exportaron {0} cliente(s) (DNI enmascarado) a:\n{1}"),
+                                  _visibles.Count, ruta));
+            }
+            catch (Exception ex) { MostrarError(ex); }
+        }
+
         // Panel "Suscripción" anclado abajo: estado + plan + vencimiento del cliente seleccionado y
         // las acciones del ciclo de vida. Suspender / Reactivar son manuales (según estado); "Renovar"
         // abre Nueva contratación con el cliente cargado (renovación COBRADA; sin fecha libre acá).
@@ -324,7 +349,6 @@ namespace GUI
             RH("Email",      "col.cli.email",      "Email");
             RH("Plan",       "col.cli.plan",       "Plan");
             RH("Reservas",   "col.cli.reservas",   "Reservas");
-            RH("MetodoPago", "col.cli.metodopago", "Método de Pago");
             RH("Alta",        "col.cli.alta",        "Alta");
             RH("Vencimiento", "col.cli.vencimiento", "Vencimiento");
             RH("Ciudad",      "eh.cli.filtro.ciudad", "Ciudad");
@@ -496,6 +520,7 @@ namespace GUI
                 && (planF   == null || string.Equals(c.Suscripcion?.NombrePlan, planF,   StringComparison.Ordinal))
                 && (ciudadF == null || string.Equals(c.NombreCiudad,            ciudadF, StringComparison.Ordinal))
                 && (sitF == SitCli.Todas || CategoriaCli(c) == sitF));
+            _visibles = lista;
 
             var t = Traductor.ObtenerTraducciones(_idioma);
             string sinPlan = t.ContainsKey("lbl.sinplan") ? t["lbl.sinplan"].Texto : "Sin plan";

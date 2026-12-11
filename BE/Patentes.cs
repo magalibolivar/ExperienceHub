@@ -40,6 +40,9 @@ namespace BE
         public const string ExperienciasEditar       = "mnuExperienciasEditar";
         public const string ClientesEditar           = "mnuClientesEditar";
 
+        // ── A03 — Exportar la lista de clientes a XML (Administrador + Agente de Reservas) ──
+        public const string ClientesExportar         = "mnuClientesExportar";
+
         // ── PN03 — Patentes de CANCELACIÓN separadas (regla 9) ───────────────────────
         // Gobiernan específicamente la cancelación, distinta del alta/edición genérica.
         // Se asignan: ReservasCancelar → Agente de Reservas + Administrador;

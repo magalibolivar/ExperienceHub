@@ -24,7 +24,10 @@ namespace DAL
         //   Legacy — elimina tablas/patentes/DV heredados de WardrobeFlow (limpia un backup viejo).
         private static readonly string[] Recursos =
             { "DAL.Migracion.PN03.sql", "DAL.Migracion.Legacy.sql", "DAL.Migracion.Renovacion.sql",
-              "DAL.Migracion.Planificacion.sql" };
+              "DAL.Migracion.Planificacion.sql",
+              // Columnas legacy eliminadas, patente de exportación a XML y control de cambios por trigger.
+              "DAL.Migracion.ColumnasLegacy.sql", "DAL.Migracion.ExportarClientes.sql",
+              "DAL.Migracion.HistorialExperiencia.sql" };
 
         /// <summary>
         /// Ejecuta los scripts de migración (PN03 + limpieza legacy) lote por lote. Devuelve la

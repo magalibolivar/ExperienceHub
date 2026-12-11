@@ -150,6 +150,52 @@ namespace DAL
 
         public void RecalcularDVPublico() => RecalcularDV();
 
+        /// <summary>
+        /// Control de cambios: historial de la experiencia (ExperienciaHistorial, lo escribe el trigger
+        /// TR_Experiencia_Historial), del más reciente al más viejo, con los nombres de organizador
+        /// resueltos. Solo lectura.
+        /// </summary>
+        public List<BE.ExperienciaCambio> ObtenerHistorial(int idExperiencia)
+        {
+            var lista = new List<BE.ExperienciaCambio>();
+            var dt = acceso.Leer(
+                "SELECT h.IdHistorial, h.IdExperiencia, h.Operacion, h.Fecha, h.Usuario, " +
+                "       h.NombreAnterior, h.NombreNuevo, h.FechaAnterior, h.FechaNueva, h.HoraAnterior, h.HoraNueva, " +
+                "       h.DuracionAnterior, h.DuracionNueva, h.CupoMaximoAnterior, h.CupoMaximoNuevo, " +
+                "       h.EdadMinimaAnterior, h.EdadMinimaNueva, h.PremiumAnterior, h.PremiumNuevo, " +
+                "       h.EstadoAnterior, h.EstadoNuevo, h.UbicacionAnterior, h.UbicacionNueva, " +
+                "       oa.Nombre AS OrgAnterior, onu.Nombre AS OrgNuevo " +
+                "FROM ExperienciaHistorial h " +
+                "LEFT JOIN Organizador oa  ON oa.IdOrganizador  = h.IdOrganizadorAnterior " +
+                "LEFT JOIN Organizador onu ON onu.IdOrganizador = h.IdOrganizadorNuevo " +
+                "WHERE h.IdExperiencia = @Id ORDER BY h.Fecha DESC, h.IdHistorial DESC",
+                new[] { new SqlParameter("@Id", idExperiencia) });
+
+            T? Val<T>(DataRow r, string col) where T : struct => r[col] == DBNull.Value ? (T?)null : (T)r[col];
+            string Txt(DataRow r, string col) => r[col] == DBNull.Value ? null : r[col].ToString();
+
+            foreach (DataRow r in dt.Rows)
+                lista.Add(new BE.ExperienciaCambio
+                {
+                    IdHistorial = Convert.ToInt32(r["IdHistorial"]),
+                    IdExperiencia = Convert.ToInt32(r["IdExperiencia"]),
+                    Operacion = r["Operacion"].ToString(),
+                    Fecha = Convert.ToDateTime(r["Fecha"]),
+                    Usuario = Txt(r, "Usuario"),
+                    NombreAnterior = Txt(r, "NombreAnterior"),        NombreNuevo = Txt(r, "NombreNuevo"),
+                    FechaAnterior = Val<DateTime>(r, "FechaAnterior"), FechaNueva = Val<DateTime>(r, "FechaNueva"),
+                    HoraAnterior = Val<TimeSpan>(r, "HoraAnterior"),   HoraNueva = Val<TimeSpan>(r, "HoraNueva"),
+                    DuracionAnterior = Val<int>(r, "DuracionAnterior"), DuracionNueva = Val<int>(r, "DuracionNueva"),
+                    CupoMaximoAnterior = Val<int>(r, "CupoMaximoAnterior"), CupoMaximoNuevo = Val<int>(r, "CupoMaximoNuevo"),
+                    EdadMinimaAnterior = Val<int>(r, "EdadMinimaAnterior"), EdadMinimaNueva = Val<int>(r, "EdadMinimaNueva"),
+                    PremiumAnterior = Val<bool>(r, "PremiumAnterior"), PremiumNuevo = Val<bool>(r, "PremiumNuevo"),
+                    EstadoAnterior = Val<int>(r, "EstadoAnterior"),   EstadoNuevo = Val<int>(r, "EstadoNuevo"),
+                    OrganizadorAnterior = Txt(r, "OrgAnterior"),      OrganizadorNuevo = Txt(r, "OrgNuevo"),
+                    UbicacionAnterior = Txt(r, "UbicacionAnterior"),  UbicacionNueva = Txt(r, "UbicacionNueva")
+                });
+            return lista;
+        }
+
         /// <summary>PN03 — Amplía el cupo: suma al CupoMaximo y al CupoDisponible la misma cantidad
         /// (los lugares nuevos quedan libres). Si estaba Completa y ahora hay cupo, vuelve a Programada.</summary>
         public void AmpliarCupo(int idExperiencia, int cantidad)
