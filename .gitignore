@@ -32,9 +32,9 @@ __pycache__/
 # ── Herramientas de sesión / IDE local ───────────────────────────────────
 .claude/
 
-# ── Sensible / respaldos locales (NO subir) ──────────────────────────────
-# Credenciales en texto plano para corrección: se entregan aparte, no al repo.
-Contrase*.txt
+# ── Respaldos locales (NO subir) ─────────────────────────────────────────
+# Contraseñas.txt SÍ se versiona: son las credenciales iniciales de demo (las
+# mismas de Instalador/Credenciales_Iniciales.txt) para la corrección.
 # Copias de respaldo de la documentación.
 *.bak.docx
 

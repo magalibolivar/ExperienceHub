@@ -1,0 +1,49 @@
+EXPERIENCEHUB — CREDENCIALES DE ACCESO
+Bolívar, Magali — Morana, Valentina · Ingeniería de Software · UAI 2026
+
+Las contraseñas se guardan en la base hasheadas con PBKDF2-SHA256 (nunca en texto
+plano). Este archivo lista las credenciales en claro SOLO para la corrección/defensa.
+Todas cumplen la política: mínimo 8 caracteres, con mayúscula, número y símbolo.
+
+El sistema tiene 6 usuarios canónicos, uno por rol (ver
+BD/13_Usuarios_Canonicos.sql). La clave de cada uno es: usuario + "1!".
+
+════════════════════════════════════════════════════════════════
+ADMINISTRADOR — Acceso total. Ve TODAS las pantallas, configura el sistema,
+gestiona usuarios, permisos, backup, integridad y la planificación (PN03).
+   Usuario:  admin          Clave:  admin1!
+
+════════════════════════════════════════════════════════════════
+AGENTE DE RESERVAS — Operación comercial: clientes, suscripciones, reservas,
+listas de espera, asistencias y calificaciones.
+   Usuario:  agente         Clave:  agente1!
+
+════════════════════════════════════════════════════════════════
+COORDINADOR DE EXPERIENCIAS — Catálogo de experiencias, organizadores,
+categorías y ciudades. Ejecuta las tareas aprobadas del plan de acción (PN03).
+(Los planes de suscripción son de comercialización: los ve el Agente y los
+edita el Administrador.)
+   Usuario:  coordinador    Clave:  coordinador1!
+
+════════════════════════════════════════════════════════════════
+CAJA — Cobro de las contrataciones y emisión del comprobante (PN01).
+   Usuario:  caja           Clave:  caja1!
+
+════════════════════════════════════════════════════════════════
+AUDITOR — Solo lectura de la bitácora de sistema y de negocio y de los reportes
+de auditoría. No opera sobre datos.
+   Usuario:  auditor        Clave:  auditor1!
+
+════════════════════════════════════════════════════════════════
+GERENTE DE OPERACIONES — Planificación de la oferta (PN03): tablero y Resumen
+ejecutivo del período, genera recomendaciones y arma, aprueba y cierra los
+planes de acción (el Coordinador ejecuta las tareas aprobadas).
+   Usuario:  gerente        Clave:  gerente1!
+
+════════════════════════════════════════════════════════════════
+NOTAS
+- Si una cuenta se bloquea por 3 intentos fallidos, se reactiva sola al expirar
+  el lapso (1 → 5 → 15 → 60 min) o el Administrador puede desbloquearla.
+- Para el desbloqueo de emergencia del Administrador, el sistema genera claves
+  de un solo uso en el primer arranque y las exporta a un archivo de credenciales
+  junto al ejecutable (Documentos\ExperienceHub\). No tienen clave fija.
