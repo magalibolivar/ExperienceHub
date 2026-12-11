@@ -28,8 +28,8 @@ using System.Runtime.InteropServices;
 //      Número de compilación
 //      Revisión
 //
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
 
 // Las pruebas ejercitan las primitivas de cifrado (formato anterior / tag alterado) sin exponerlas al resto.
 [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Tests")]

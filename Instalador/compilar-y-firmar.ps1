@@ -5,7 +5,7 @@
 .DESCRIPTION
     1. Descarga SQL Server 2022 Express LocalDB (Redist\SqlLocalDB.msi) si falta
        (va embebido para equipos sin ningun motor de SQL).
-    2. Compila ExperienceHub_Setup.iss  ->  Salida\Instalador_ExperienceHub_V1.exe
+    2. Compila ExperienceHub_Setup.iss  ->  Salida\Instalador_ExperienceHub_<version>.exe
     3. Si hay certificado .pfx, firma el .exe (SignTool SHA256 + sello de tiempo).
 
     REQUISITO PREVIO: compilar la solucion en modo Release (GUI y DbInstaller),
@@ -28,7 +28,9 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $dir = $PSScriptRoot
-$exe = Join-Path $dir 'Salida\Instalador_ExperienceHub_V1.exe'
+$version = ([regex]::Match((Get-Content (Join-Path $dir 'ExperienceHub_Setup.iss') -Raw), '#define MyAppVersion "([^"]+)"')).Groups[1].Value
+if (-not $version) { throw 'No se encontro MyAppVersion en ExperienceHub_Setup.iss.' }
+$exe = Join-Path $dir "Salida\Instalador_ExperienceHub_$version.exe"
 
 # -- 0) SQL Server 2022 Express LocalDB (va embebido para equipos sin SQL) -----
 $msi = Join-Path $dir 'Redist\SqlLocalDB.msi'

@@ -51,7 +51,7 @@
 ; =====================================================================
 
 #define MyAppName "ExperienceHub"
-#define MyAppVersion "1.1.0"
+#define MyAppVersion "1.2.0"
 #define MyAppPublisher "Magali Bolivar"
 #define MyAppExeName "GUI.exe"
 #define MyDatabaseName "ExperienceHubDB"
@@ -112,7 +112,7 @@ UseSetupLdr=x64
 CloseApplications=yes
 RestartApplications=no
 OutputDir=Salida
-OutputBaseFilename=Instalador_ExperienceHub_V1
+OutputBaseFilename=Instalador_ExperienceHub_{#MyAppVersion}
 Compression=lzma
 SolidCompression=yes
 WizardStyle=modern
@@ -160,7 +160,9 @@ Filename: "{app}\{#MyAppExeName}"; Description: "Abrir {#MyAppName}"; Flags: now
 ; seccion el desinstalador no borraria {app} por quedar archivos huerfanos.
 [UninstallDelete]
 Type: files; Name: "{app}\install.log"
+Type: files; Name: "{app}\install.log.out"
 Type: files; Name: "{app}\uninstall.log"
+Type: files; Name: "{app}\uninstall.log.out"
 
 [Code]
 var
