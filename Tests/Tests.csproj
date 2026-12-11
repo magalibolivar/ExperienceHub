@@ -86,6 +86,8 @@
     <Compile Include="CifradoDniArranqueTests.cs" />
     <Compile Include="SeleccionGrillaTests.cs" />
     <Compile Include="ExportacionClientesXmlTests.cs" />
+    <Compile Include="PlanAccionTransicionesGerenteTests.cs" />
+    <Compile Include="AltaClientesAgenteTests.cs" />
     <Compile Include="ExperienciaHistorialTests.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>

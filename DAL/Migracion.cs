@@ -27,7 +27,8 @@ namespace DAL
               "DAL.Migracion.Planificacion.sql",
               // Columnas legacy eliminadas, patente de exportación a XML y control de cambios por trigger.
               "DAL.Migracion.ColumnasLegacy.sql", "DAL.Migracion.ExportarClientes.sql",
-              "DAL.Migracion.HistorialExperiencia.sql" };
+              "DAL.Migracion.HistorialExperiencia.sql",
+              "DAL.Migracion.TransicionesPlanGerente.sql", "DAL.Migracion.AltaClientesAgente.sql" };
 
         /// <summary>
         /// Ejecuta los scripts de migración (PN03 + limpieza legacy) lote por lote. Devuelve la

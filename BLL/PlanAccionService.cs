@@ -112,7 +112,7 @@ namespace BLL
 
         public void MarcarEnEjecucion(int idPlan)
         {
-            PermisosAccion.Exigir(BE.Patentes.PlanAccionEjecutar);
+            PermisosAccion.Exigir(BE.Patentes.PlanAccionAprobar);
             // Solo un plan Aprobado pasa a En ejecución (antes cambiaba el estado sin validar: un plan en
             // Borrador se salteaba la aprobación y uno Cerrado volvía a abrirse). Queda en la bitácora.
             var p = _dal.ObtenerPlan(idPlan);

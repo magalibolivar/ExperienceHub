@@ -579,17 +579,16 @@ namespace GUI.Planificacion
             _franjaAccion.Controls.Add(tarjeta);
         }
 
-        // Patente REAL que exige cada transición en BLL.PlanAccionService — "Marcar en ejecución" usa
-        // PlanAccionEjecutar; las otras tres usan PlanAccionAprobar. Tal cual están hoy las guardas de
-        // BLL (AprobarPlan/MarcarEnEjecucion/CerrarPlan/EvaluarResultados): no se inventa ninguna nueva.
+        // Patente REAL que exige cada transición en BLL.PlanAccionService: las cuatro son del Gerente
+        // (CU03-GER) y usan PlanAccionAprobar, igual que AprobarPlan/MarcarEnEjecucion/CerrarPlan/EvaluarResultados.
         private static string PatenteDeTransicion(string tagBoton)
         {
             switch (tagBoton)
             {
                 case "eh.btn.aprobarplan":
+                case "eh.btn.enejecucion":
                 case "eh.btn.cerrarplan":
                 case "eh.btn.evaluarresultados": return BE.Patentes.PlanAccionAprobar;
-                case "eh.btn.enejecucion":       return BE.Patentes.PlanAccionEjecutar;
                 default:                          return null;   // sin botón → no hay permiso que validar
             }
         }

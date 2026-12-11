@@ -23,8 +23,8 @@ namespace BE
         // Gerente de Operaciones analiza y decide; Coordinador ejecuta; Admin todo.
         public const string Planificacion        = "mnuPlanificacion";        // ver tablero + generar recomendaciones
         public const string PlanAccion           = "mnuPlanAccion";           // ver/crear plan de acción
-        public const string PlanAccionAprobar    = "mnuPlanAccionAprobar";    // aprobar/descartar recomendaciones (Gerente)
-        public const string PlanAccionEjecutar   = "mnuPlanAccionEjecutar";   // ejecutar tareas del plan (Coordinador)
+        public const string PlanAccionAprobar    = "mnuPlanAccionAprobar";    // decidir recomendaciones y aprobar / poner en ejecución / cerrar el plan (Gerente)
+        public const string PlanAccionEjecutar   = "mnuPlanAccionEjecutar";   // ejecutar las recomendaciones aprobadas (Coordinador)
 
         // ── PN01 Comercialización — separación de funciones Venta / Caja ─────────────
         // Dos patentes distintas para que el backend distinga quién crea/formaliza la
