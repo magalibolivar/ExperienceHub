@@ -49,7 +49,7 @@ INSERT INTO @nuevos VALUES
 
 INSERT INTO Cliente (Nombre, Apellido, DNI, Email, MetodoPago, IdCiudad, FechaAlta, FechaNacimiento, Activo, DVH)
 SELECT n.Nombre, n.Apellido, n.DNI,
-       LOWER(n.Nombre) + '.' + LOWER(n.Apellido) + '@demo.com', 'N/A', n.IdCiudad, GETDATE(), n.FechaNac, 1, 0
+       LOWER(n.Nombre) + '.' + LOWER(n.Apellido) + '@mail.com', 'N/A', n.IdCiudad, GETDATE(), n.FechaNac, 1, 0
 FROM @nuevos n
 WHERE NOT EXISTS (SELECT 1 FROM Cliente c WHERE c.DNI = n.DNI);
 GO

@@ -13,15 +13,79 @@ namespace BLL
     /// </summary>
     public static class SeedDesarrollo
     {
-        // Marcadores NO VISIBLES: los nombres de experiencias y clientes son reales (sin prefijo), para
-        // que la UI no muestre ninguna etiqueta técnica. Los datos de prueba se identifican por campos
-        // que el usuario no ve destacados:
-        //   • Experiencia → Descripcion exacta DESC_SEED.
-        //   • Cliente      → Email con dominio EMAIL_SEED_DOM (y DNI en rango reservado 90000000+).
-        //   • Plan         → nombre exacto PLAN_SEED.
-        private const string DESC_SEED      = "Dato de demostración (ExperienceHub).";
-        private const string EMAIL_SEED_DOM = "@demo.experiencehub";
-        private const string PLAN_SEED      = "Plan Demostración Interno";
+        // Sin marcas visibles: nombres, descripciones, ubicaciones y emails son reales. Los datos de
+        // prueba se identifican por criterios que no muestran ninguna etiqueta técnica:
+        //   • Experiencia → organizador propio ORG_SEED (todas las del sembrado son de ese organizador).
+        //   • Cliente      → dominio de email EMAIL_SEED_DOM (y DNI en rango reservado 90000000+).
+        // Los clientes usan los planes REALES (Básico / Estándar / Premium), rotados.
+        private const string ORG_SEED       = "Agenda Porteña";
+        private const string EMAIL_SEED_DOM = "@correoweb.com.ar";
+        private static readonly string[] PLANES_SEED = { "Básico", "Estándar", "Premium" };
+        // Criterios de versiones anteriores del sembrado: solo los usa Limpiar() para bases viejas
+        // (BD/31_Limpiar_Datos_Demo.sql convierte esos datos a los criterios actuales).
+        private const string DESC_SEED_LEGADO  = "Dato de demostración (ExperienceHub).";
+        private const string EMAIL_SEED_LEGADO = "@demo.experiencehub";
+        private static readonly string[] BARRIOS_CABA =
+            { "Palermo", "San Telmo", "Recoleta", "Belgrano", "Núñez", "Puerto Madero", "Villa Crespo", "Almagro", "Colegiales", "Caballito" };
+        private static readonly Dictionary<string, string> DESCRIPCIONES = new Dictionary<string, string>
+        {
+            { "Masterclass de Alta Cocina", "Menú de pasos junto a un chef invitado, con técnicas de cocina de autor." },
+            { "Taller de Vinos Naturales", "Introducción a los vinos naturales y de baja intervención, con degustación." },
+            { "Escape Room: La Bóveda", "Sesenta minutos para abrir la bóveda de un antiguo banco porteño." },
+            { "Noche de Jazz en Vivo", "Cuarteto de jazz en un club íntimo, con mesas a la luz de las velas." },
+            { "Tour Gastronómico Urbano", "Recorrido por bodegones y cafés notables con degustaciones en cada parada." },
+            { "Cata de Cafés de Especialidad", "Cata guiada de cafés de origen con un barista." },
+            { "Clase de Cerámica Artesanal", "Modelado en torno y esmaltado de una pieza propia." },
+            { "Senderismo Fotográfico", "Caminata con consignas de fotografía urbana y de paisaje." },
+            { "Degustación de Chocolates", "Chocolates de origen con maridajes de té y café." },
+            { "Taller de Coctelería", "Clásicos de coctelería preparados junto a un bartender." },
+            { "Ópera al Aire Libre", "Gala lírica al aire libre con arias y duetos del repertorio clásico." },
+            { "Experiencia Astronómica", "Observación del cielo con telescopios y un guía astronómico." },
+            { "Brunch Gourmet", "Brunch de autor con productos de estación." },
+            { "Yoga al Amanecer", "Práctica de yoga al aire libre al salir el sol." },
+            { "Paseo en Velero", "Navegación por el río con instructor y merienda a bordo." },
+            { "Clase de Pintura al Óleo", "Técnica de óleo para principiantes, con materiales incluidos." },
+            { "Teatro Inmersivo", "Obra en la que el público recorre la escena junto a los actores." },
+            { "Ruta de Cervezas Artesanales", "Tres cervecerías artesanales con maridaje en cada parada." },
+            { "Taller de Sushi", "Nigiris, makis y arroz de sushi desde cero." },
+            { "Concierto Acústico", "Concierto acústico en formato reducido." },
+            { "Catamarán Nocturno", "Paseo nocturno en catamarán con vista a la ciudad iluminada." },
+            { "Excursión de Montaña", "Salida de trekking de día completo con guía de montaña." },
+            { "Taller de Perfumería", "Creación de un perfume propio guiada por un perfumista." },
+            { "Cena a Ciegas", "Cena de pasos servida a oscuras, guiada por aromas y texturas." },
+            { "Carrera de Karting", "Carrera de karting con clasificación y podio." },
+            { "Caminata por la Reserva Ecológica", "Caminata guiada por la Reserva Ecológica Costanera Sur, con avistaje de aves." },
+            { "Bicicleteada por la Costanera Sur", "Recorrido en bicicleta por la Costanera Sur y Puerto Madero." },
+        };
+
+        // Nombre de la próxima edición LIBRE: "Base" si no existe; si no, "Base — ed. N" con el
+        // primer N (desde 2) que no esté usado. Se registra en el conjunto para las siguientes.
+        private static string NombreEdicionLibre(string baseNombre, HashSet<string> usados)
+        {
+            string nombre = baseNombre;
+            for (int n = 2; usados.Contains(nombre); n++) nombre = baseNombre + " — ed. " + n;
+            usados.Add(nombre);
+            return nombre;
+        }
+
+        private static string Slug(string s)
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (char ch in s.ToLowerInvariant().Normalize(System.Text.NormalizationForm.FormD))
+                if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(ch) != System.Globalization.UnicodeCategory.NonSpacingMark && ch != ' ')
+                    sb.Append(ch);
+            return sb.ToString();
+        }
+
+        private static int ObtenerOrganizadorSeed()
+        {
+            foreach (var o in _org.ObtenerTodos())
+                if (string.Equals(o.Nombre, ORG_SEED, StringComparison.Ordinal)) return o.IdOrganizador;
+            return 0;
+        }
+        // Plan que creaban versiones anteriores del sembrado: solo se usa en Limpiar() para quitarlo
+        // de bases viejas (el script BD/31_Limpiar_Datos_Demo.sql reasigna sus clientes).
+        private const string PLAN_SEED_LEGADO = "Plan Demostración Interno";
         private const string MODULO = "Seed DEV";
 
         private static readonly Experiencia     _exp    = new Experiencia();
@@ -36,8 +100,10 @@ namespace BLL
 
         public static bool YaSembrado()
         {
+            int idOrgSeed = ObtenerOrganizadorSeed();
             foreach (var e in _exp.ObtenerTodos())
-                if (string.Equals(e.Descripcion, DESC_SEED, StringComparison.Ordinal)) return true;
+                if ((idOrgSeed > 0 && e.IdOrganizador == idOrgSeed) ||
+                    string.Equals(e.Descripcion, DESC_SEED_LEGADO, StringComparison.Ordinal)) return true;
             return false;
         }
 
@@ -53,24 +119,33 @@ namespace BLL
             if (ciudades.Count == 0 || cats.Count == 0 || orgs.Count == 0)
                 return "Faltan catálogos (Ciudad / Categoría / Organizador). Cargá al menos uno de cada antes de sembrar.";
             int idCiudad = ciudades[0].IdCiudad;
-            int idOrg    = orgs[0].IdOrganizador;
-
-            // Plan de prueba generoso para que los clientes puedan reservar sin topes molestos.
-            _plan.Alta(new BE.PlanSuscripcion
+            // Organizador propio del sembrado (criterio de identificación no visible).
+            int idOrg = ObtenerOrganizadorSeed();
+            if (idOrg == 0)
             {
-                Nombre = PLAN_SEED, Precio = 1, Estado = true,
-                ReservasMensuales = 50, AnticipacionMaximaDias = 400, AccesoPremium = true, CantidadInvitados = 3
-            });
-            int idPlan = 0;
-            foreach (var p in _plan.ObtenerTodos()) if (p.Nombre == PLAN_SEED) { idPlan = p.IdPlan; break; }
-            if (idPlan == 0) return "No se pudo crear el plan de prueba.";
+                _org.Alta(MODULO, new BE.Organizador { Nombre = ORG_SEED, Contacto = "Lucía Benítez",
+                                                       Telefono = "11-4800-2200", Mail = "contacto@agendaportena.com.ar" });
+                idOrg = ObtenerOrganizadorSeed();
+                if (idOrg == 0) return "No se pudo crear el organizador del sembrado.";
+            }
+            var nombresUsados = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var e in _exp.ObtenerTodos()) nombresUsados.Add(e.Nombre);
 
-            // Clientes con suscripción vigente hasta fin de 2026, en la MISMA ciudad (para pasar la regla
-            // de ciudad al reservar).
+            // Planes reales existentes (los clientes de prueba se reparten entre los tres).
+            var planes = new List<BE.PlanSuscripcion>();
+            foreach (var nombrePlan in PLANES_SEED)
+                foreach (var p in _plan.ObtenerTodos())
+                    if (p.Estado && string.Equals(p.Nombre, nombrePlan, StringComparison.OrdinalIgnoreCase)) { planes.Add(p); break; }
+            if (planes.Count < PLANES_SEED.Length)
+                return "Faltan los planes Básico / Estándar / Premium. Cargalos antes de sembrar.";
+
+            // Clientes con suscripción vigente (un mes desde hoy), en la MISMA ciudad (para pasar la
+            // regla de ciudad al reservar). Plan rotativo: Básico, Estándar, Premium.
             string[] nombres   = { "Nicolás","Valeria","Martín","Sofía","Lucas","Camila","Diego","Julieta","Tomás","Florencia","Mateo","Agustina","Bruno","Carla","Facundo","Rocío","Ignacio","Paula" };
             string[] apellidos = { "Herrera","Soto","Giménez","Rossi","Peralta","Navarro","Ibáñez","Cabrera","Molina","Ferreyra","Acosta","Vega","Ramírez","Luna","Ortiz","Suárez","Benítez","Campos" };
-            var vto = new DateTime(2027, 1, 31);
+            var vto = DateTime.Today.AddMonths(1);
             var cliIds = new List<int>();
+            var anticipacionCli = new Dictionary<int, int>();   // IdCliente → anticipación máxima de su plan
             const int totalClientes = 50;   // pool amplio (nombres reales; marca por Email/DNI, no visible)
             for (int i = 0; i < totalClientes; i++)
             {
@@ -80,19 +155,34 @@ namespace BLL
                 var c = new BE.Cliente
                 {
                     Nombre = nombres[i % N], Apellido = apellidos[(i % N + i / N) % N],
-                    DNI = (90000000 + i).ToString(), Email = "cli" + i + EMAIL_SEED_DOM,   // marcador NO visible
+                    DNI = (90000000 + i).ToString(),
+                    Email = Slug(nombres[i % N]) + "." + Slug(apellidos[(i % N + i / N) % N]) + i + EMAIL_SEED_DOM,   // el dominio identifica al sembrado
                     FechaNacimiento = new DateTime(1990, 1, 1), IdCiudad = idCiudad
                 };
                 _cli.Alta(MODULO, c);
+                var plan = planes[i % planes.Count];
                 _dalSus.Alta(new BE.Suscripcion
                 {
-                    IdCliente = c.IdCliente, IdPlan = idPlan, FechaInicio = DateTime.Today,
+                    IdCliente = c.IdCliente, IdPlan = plan.IdPlan, FechaInicio = DateTime.Today,
                     FechaVencimiento = vto, Estado = BE.EstadoSuscripcion.Activa, ReservasConsumidasMes = 0
                 });
                 cliIds.Add(c.IdCliente);
+                anticipacionCli[c.IdCliente] = plan.AnticipacionMaximaDias;
             }
 
             int idxCli = 0;   // puntero rotativo de clientes (confirmamos cada reserva → quedan libres)
+            // Próximo cliente (rotativo) cuyo plan permite reservar esa fecha (anticipación máxima del
+            // plan, la misma regla que aplica BLL.Reserva). -1 si ninguno puede.
+            int SiguienteCliente(DateTime fechaExp)
+            {
+                double dias = (fechaExp.Date - DateTime.Today).TotalDays;
+                for (int intento = 0; intento < cliIds.Count; intento++)
+                {
+                    int id = cliIds[idxCli++ % cliIds.Count];
+                    if (dias <= anticipacionCli[id]) return id;
+                }
+                return -1;
+            }
             int nExp = 0, nRes = 0, nEsp = 0, nOfe = 0;
             var baseFutura = new DateTime(2026, 10, 22);
 
@@ -115,7 +205,7 @@ namespace BLL
             const int totalExp = 45;
             for (int i = 0; i < totalExp; i++)
             {
-                string nom = baseNom[i % baseNom.Length] + (i >= baseNom.Length ? " · ed. " + (i / baseNom.Length + 1) : "");
+                string nom = NombreEdicionLibre(baseNom[i % baseNom.Length], nombresUsados);
                 int cupo = 2 + (i % 3);                       // 2..4 (completo barato)
                 string rol; int cola;
                 if (i % 6 == 0)      { rol = "oferta";    cola = 4 + (i % 3); }   // ~8 ofertas vigentes, cola 4..6
@@ -130,11 +220,12 @@ namespace BLL
             {
                 try
                 {
+                    string baseNombre = d.nom.Contains(" — ed. ") ? d.nom.Substring(0, d.nom.IndexOf(" — ed. ", StringComparison.Ordinal)) : d.nom;
                     var exp = new BE.Experiencia
                     {
-                        Nombre = d.nom, Descripcion = DESC_SEED,
+                        Nombre = d.nom, Descripcion = DESCRIPCIONES.TryGetValue(baseNombre, out var desc) ? desc : null,
                         IdCategoria = cats[nExp % cats.Count].IdCategoria, IdCiudad = idCiudad, IdOrganizador = idOrg,
-                        Ubicacion = "Sede de prueba", Fecha = baseFutura.AddDays(d.dias).Date,
+                        Ubicacion = BARRIOS_CABA[nExp % BARRIOS_CABA.Length], Fecha = baseFutura.AddDays(d.dias).Date,
                         HoraInicio = new TimeSpan(d.hora, 0, 0), DuracionMinutos = 120,
                         CupoMaximo = d.cupo, EdadMinima = 0, Premium = false
                     };
@@ -150,7 +241,8 @@ namespace BLL
                     {
                         try
                         {
-                            int idCli = cliIds[idxCli++ % cliIds.Count];
+                            int idCli = SiguienteCliente(exp.Fecha);
+                            if (idCli < 0) break;   // ningún plan permite reservar con tanta anticipación
                             int idR = _res.CrearReserva(MODULO, idCli, idExp, 0); nRes++;
                             var r = _res.ObtenerPorId(idR);
                             if (r != null && r.PuedeConfirmarse()) { _res.Confirmar(MODULO, r); confirmadas.Add(idR); }
@@ -198,7 +290,8 @@ namespace BLL
                         {
                             try
                             {
-                                int idCli = cliIds[idxCli++ % cliIds.Count];
+                                int idCli = SiguienteCliente(expAct.Fecha);
+                                if (idCli < 0) break;
                                 int idR = _res.CrearReserva(MODULO, idCli, idExp, 0); nRes++;
                                 var r = _res.ObtenerPorId(idR);
                                 if (r != null && r.PuedeConfirmarse()) _res.Confirmar(MODULO, r);
@@ -213,15 +306,16 @@ namespace BLL
 
             // Dos experiencias finalizadas (para la pestaña Historial). No se les cargan reservas
             // (una experiencia pasada no admite reservar); se marcan Finalizada vía el flujo existente.
-            for (int f = 0; f < 2; f++)
+            var pasadas = new[] { ("Caminata por la Reserva Ecológica", "Costanera Sur"), ("Bicicleteada por la Costanera Sur", "Puerto Madero") };
+            for (int f = 0; f < pasadas.Length; f++)
             {
                 try
                 {
                     var exp = new BE.Experiencia
                     {
-                        Nombre = "Evento Pasado " + (f + 1), Descripcion = DESC_SEED,
+                        Nombre = NombreEdicionLibre(pasadas[f].Item1, nombresUsados), Descripcion = DESCRIPCIONES[pasadas[f].Item1],
                         IdCategoria = cats[0].IdCategoria, IdCiudad = idCiudad, IdOrganizador = idOrg,
-                        Ubicacion = "Sede de prueba", Fecha = DateTime.Today.AddDays(5 + f),
+                        Ubicacion = pasadas[f].Item2, Fecha = DateTime.Today.AddDays(5 + f),
                         HoraInicio = new TimeSpan(19, 0, 0), DuracionMinutos = 120, CupoMaximo = 5, EdadMinima = 0, Premium = false
                     };
                     _exp.Alta(MODULO, exp); nExp++;
@@ -247,18 +341,21 @@ namespace BLL
         public static string Limpiar()
         {
             var acc = DAL.Acceso.GetInstance();
-            // Subconjuntos por MARCADORES NO VISIBLES (no por nombre): experiencia por Descripcion,
-            // cliente por dominio de Email, plan por nombre interno.
-            const string expSub  = "(SELECT IdExperiencia FROM Experiencia WHERE Descripcion = @desc)";
-            const string cliSub  = "(SELECT IdCliente FROM Cliente WHERE Email LIKE @mail)";
+            // Subconjuntos por criterios NO VISIBLES (no por nombre): experiencia por organizador propio,
+            // cliente por dominio de Email; más los criterios de versiones anteriores (bases viejas).
+            const string expSub  = "(SELECT IdExperiencia FROM Experiencia WHERE Descripcion = @desc OR IdOrganizador IN (SELECT IdOrganizador FROM Organizador WHERE Nombre = @org))";
+            const string cliSub  = "(SELECT IdCliente FROM Cliente WHERE Email LIKE @mail OR Email LIKE @mailLegado)";
+            // Plan propio de versiones anteriores del sembrado (si quedó en una base vieja).
             const string planSub = "(SELECT IdPlan FROM PlanSuscripcion WHERE Nombre = @plan)";
             const string susSub  = "(SELECT IdSuscripcion FROM Suscripcion WHERE IdCliente IN " + cliSub + " OR IdPlan IN " + planSub + ")";
             const string resSub  = "(SELECT IdReserva FROM Reserva WHERE IdExperiencia IN " + expSub + " OR IdCliente IN " + cliSub + " OR IdSuscripcion IN " + susSub + ")";
             SqlParameter[] P() => new[]
             {
-                new SqlParameter("@desc", DESC_SEED),
+                new SqlParameter("@desc", DESC_SEED_LEGADO),
+                new SqlParameter("@org",  ORG_SEED),
                 new SqlParameter("@mail", "%" + EMAIL_SEED_DOM),
-                new SqlParameter("@plan", PLAN_SEED)
+                new SqlParameter("@mailLegado", "%" + EMAIL_SEED_LEGADO),
+                new SqlParameter("@plan", PLAN_SEED_LEGADO)
             };
 
             acc.Escribir("UPDATE BitacoraNegocio SET IdCliente = NULL WHERE IdCliente IN " + cliSub, P());
@@ -269,14 +366,16 @@ namespace BLL
             acc.Escribir("DELETE FROM Contratacion WHERE IdCliente IN " + cliSub + " OR IdPlan IN " + planSub + " OR IdSuscripcion IN " + susSub, P());
             acc.Escribir("DELETE FROM Suscripcion WHERE IdCliente IN " + cliSub + " OR IdPlan IN " + planSub, P());
             acc.Escribir("UPDATE Cliente SET IdPlan = NULL WHERE IdPlan IN " + planSub, P());
-            acc.Escribir("DELETE FROM Cliente WHERE Email LIKE @mail", P());
-            acc.Escribir("DELETE FROM Experiencia WHERE Descripcion = @desc", P());
+            acc.Escribir("DELETE FROM Cliente WHERE Email LIKE @mail OR Email LIKE @mailLegado", P());
+            acc.Escribir("DELETE FROM Experiencia WHERE IdExperiencia IN " + expSub, P());
             acc.Escribir("DELETE FROM PlanSuscripcion WHERE Nombre = @plan", P());
+            acc.Escribir("DELETE FROM Organizador WHERE Nombre = @org AND NOT EXISTS (SELECT 1 FROM Experiencia e WHERE e.IdOrganizador = Organizador.IdOrganizador)", P());
 
             var dv = new DAL.DigitoVerificador();
             dv.RecalcularTabla(DAL.Cliente.DV_Tabla,     DAL.Cliente.DV_Pk,     DAL.Cliente.DV_Columnas);
             dv.RecalcularTabla(DAL.Experiencia.DV_Tabla, DAL.Experiencia.DV_Pk, DAL.Experiencia.DV_Columnas);
             dv.RecalcularTabla(DAL.Reserva.DV_Tabla,     DAL.Reserva.DV_Pk,     DAL.Reserva.DV_Columnas);
+            dv.RecalcularTabla(DAL.Organizador.DV_Tabla, DAL.Organizador.DV_Pk, DAL.Organizador.DV_Columnas);
             return "Datos de prueba eliminados (solo los de demostración).";
         }
     }
