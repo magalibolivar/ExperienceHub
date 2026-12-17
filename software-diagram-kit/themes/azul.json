@@ -1,0 +1,25 @@
+{
+  "name": "azul",
+  "font_family": "Inter",
+  "colors": {
+    "ink": "#1F2933",
+    "sub": "#52606D",
+    "line": "#7B8794",
+    "flow": "#7B8794",
+    "accent": "#1D4E89",
+    "hdr": "#DCE9F7",
+    "act": "#F2F7FC",
+    "bd": "#B6CDE6",
+    "lane": "#DDE6EF",
+    "alt": "#F7FAFC",
+    "tbl": "#2F6FB3",
+    "tblText": "#FFFFFF",
+    "grey": "#E9EEF3",
+    "dash": "#AEB9C4",
+    "noteBg": "#FFF6D6",
+    "noteFold": "#F1DE97",
+    "noteTx": "#5C4A0E",
+    "noteLn": "#C9A93B",
+    "bg": "#FFFFFF"
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "type": "er",
+  "output": "06-der",
+  "title": "Préstamos",
+  "subtitle": "Diagrama entidad-relación",
+  "tables": [
+    {
+      "name": "Socio",
+      "columns": [
+        {
+          "name": "IdSocio",
+          "type": "int",
+          "key": "PK"
+        },
+        {
+          "name": "Numero",
+          "type": "varchar(10)",
+          "key": "UK"
+        },
+        {
+          "name": "Nombre",
+          "type": "varchar(100)"
+        },
+        {
+          "name": "Habilitado",
+          "type": "bit"
+        }
+      ]
+    },
+    {
+      "name": "Libro",
+      "columns": [
+        {
+          "name": "IdLibro",
+          "type": "int",
+          "key": "PK"
+        },
+        {
+          "name": "Isbn",
+          "type": "varchar(13)",
+          "key": "UK"
+        },
+        {
+          "name": "Titulo",
+          "type": "varchar(200)"
+        }
+      ]
+    },
+    {
+      "name": "Ejemplar",
+      "columns": [
+        {
+          "name": "IdEjemplar",
+          "type": "int",
+          "key": "PK"
+        },
+        {
+          "name": "IdLibro",
+          "type": "int",
+          "references": "Libro",
+          "verb": "tiene"
+        },
+        {
+          "name": "Codigo",
+          "type": "varchar(20)",
+          "key": "UK"
+        },
+        {
+          "name": "Estado",
+          "type": "varchar(15)"
+        }
+      ]
+    },
+    {
+      "name": "Prestamo",
+      "columns": [
+        {
+          "name": "IdPrestamo",
+          "type": "int",
+          "key": "PK"
+        },
+        {
+          "name": "IdSocio",
+          "type": "int",
+          "references": "Socio",
+          "verb": "solicita"
+        },
+        {
+          "name": "IdEjemplar",
+          "type": "int",
+          "references": "Ejemplar",
+          "verb": "incluye"
+        },
+        {
+          "name": "FechaInicio",
+          "type": "date"
+        },
+        {
+          "name": "FechaLimite",
+          "type": "date"
+        },
+        {
+          "name": "FechaDevolucion",
+          "type": "date",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "Multa",
+      "columns": [
+        {
+          "name": "IdMulta",
+          "type": "int",
+          "key": "PK"
+        },
+        {
+          "name": "IdPrestamo",
+          "type": "int",
+          "references": "Prestamo",
+          "unique": true,
+          "verb": "genera"
+        },
+        {
+          "name": "Monto",
+          "type": "decimal(10,2)"
+        }
+      ]
+    }
+  ],
+  "enums": [
+    {
+      "name": "EstadoEjemplar",
+      "values": [
+        "Disponible",
+        "Prestado",
+        "Reservado",
+        "De baja"
+      ]
+    }
+  ]
+}

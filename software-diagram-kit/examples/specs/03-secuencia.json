@@ -1,0 +1,105 @@
+{
+  "type": "sequence",
+  "output": "03-secuencia",
+  "title": "Registrar préstamo",
+  "subtitle": "Diagrama de secuencia",
+  "participants": [
+    {
+      "id": "B",
+      "name": "Bibliotecario",
+      "kind": "actor"
+    },
+    {
+      "id": "UI",
+      "name": "PantallaPrestamo"
+    },
+    {
+      "id": "SV",
+      "name": "ServicioPrestamos"
+    },
+    {
+      "id": "RP",
+      "name": "RepositorioPrestamos"
+    },
+    {
+      "id": "DB",
+      "name": "Base de datos",
+      "kind": "database"
+    }
+  ],
+  "steps": [
+    {
+      "from": "B",
+      "to": "UI",
+      "text": "ingresarDatos(socio, ejemplar)"
+    },
+    {
+      "from": "UI",
+      "to": "SV",
+      "text": "registrarPrestamo(idSocio, idEjemplar)"
+    },
+    {
+      "from": "SV",
+      "to": "SV",
+      "text": "validarSocioHabilitado(idSocio)"
+    },
+    {
+      "alt": [
+        {
+          "guard": "socio habilitado y ejemplar disponible",
+          "steps": [
+            {
+              "from": "SV",
+              "to": "RP",
+              "text": "guardar(prestamo)"
+            },
+            {
+              "from": "RP",
+              "to": "DB",
+              "text": "INSERT Prestamo"
+            },
+            {
+              "from": "DB",
+              "to": "RP",
+              "text": "id",
+              "return": true
+            },
+            {
+              "from": "RP",
+              "to": "SV",
+              "text": "prestamo",
+              "return": true
+            },
+            {
+              "from": "SV",
+              "to": "UI",
+              "text": "comprobante",
+              "return": true
+            }
+          ]
+        },
+        {
+          "guard": "no se puede prestar",
+          "steps": [
+            {
+              "from": "SV",
+              "to": "UI",
+              "text": "error(motivo)",
+              "return": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "from": "UI",
+      "to": "B",
+      "text": "mostrarResultado()",
+      "return": true
+    },
+    {
+      "note": "El cálculo de la fecha de devolución depende del tipo de socio.",
+      "right": "SV"
+    }
+  ]
+}

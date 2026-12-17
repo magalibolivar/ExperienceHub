@@ -1,0 +1,96 @@
+{
+  "type": "usecase",
+  "output": "01-casos-de-uso",
+  "title": "Préstamos de la biblioteca",
+  "subtitle": "Diagrama de casos de uso",
+  "system": "Sistema de biblioteca",
+  "actors": [
+    {
+      "id": "socio",
+      "name": "Socio"
+    },
+    {
+      "id": "bib",
+      "name": "Bibliotecario"
+    },
+    {
+      "id": "mail",
+      "name": "Servicio de correo",
+      "side": "right"
+    }
+  ],
+  "usecases": [
+    {
+      "id": "buscar",
+      "name": "Buscar libro"
+    },
+    {
+      "id": "reservar",
+      "name": "Reservar libro"
+    },
+    {
+      "id": "prestar",
+      "name": "Registrar préstamo"
+    },
+    {
+      "id": "devolver",
+      "name": "Registrar devolución"
+    },
+    {
+      "id": "socio_ok",
+      "name": "Verificar estado del socio"
+    },
+    {
+      "id": "multa",
+      "name": "Aplicar multa por atraso"
+    },
+    {
+      "id": "aviso",
+      "name": "Notificar vencimiento"
+    }
+  ],
+  "relations": [
+    {
+      "from": "socio",
+      "to": "buscar"
+    },
+    {
+      "from": "socio",
+      "to": "reservar"
+    },
+    {
+      "from": "bib",
+      "to": "prestar"
+    },
+    {
+      "from": "bib",
+      "to": "devolver"
+    },
+    {
+      "from": "prestar",
+      "to": "socio_ok",
+      "kind": "include"
+    },
+    {
+      "from": "multa",
+      "to": "devolver",
+      "kind": "extend",
+      "label": "«extend» si hay atraso"
+    },
+    {
+      "from": "aviso",
+      "to": "mail"
+    },
+    {
+      "from": "reservar",
+      "to": "buscar",
+      "kind": "include"
+    }
+  ],
+  "notes": [
+    {
+      "target": "multa",
+      "text": "Se aplica solo si la devolución supera la fecha límite."
+    }
+  ]
+}

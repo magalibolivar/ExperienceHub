@@ -1,0 +1,145 @@
+{
+  "type": "activity",
+  "output": "02-actividad",
+  "title": "Registrar préstamo",
+  "subtitle": "Diagrama de actividad",
+  "lanes": [
+    "Socio",
+    "Bibliotecario",
+    "Sistema"
+  ],
+  "nodes": [
+    {
+      "id": "i",
+      "kind": "start",
+      "lane": "Socio",
+      "row": 0
+    },
+    {
+      "id": "pide",
+      "kind": "action",
+      "lane": "Socio",
+      "label": "Pedir el libro en el mostrador",
+      "row": 1
+    },
+    {
+      "id": "id",
+      "kind": "action",
+      "lane": "Bibliotecario",
+      "label": "Identificar al socio",
+      "sub": "Por número de socio",
+      "row": 2
+    },
+    {
+      "id": "hab",
+      "kind": "decision",
+      "lane": "Sistema",
+      "label": "¿El socio está habilitado?",
+      "row": 3
+    },
+    {
+      "id": "rech",
+      "kind": "action",
+      "lane": "Bibliotecario",
+      "label": "Informar el motivo del rechazo",
+      "row": 4
+    },
+    {
+      "id": "f1",
+      "kind": "end",
+      "lane": "Bibliotecario",
+      "row": 5
+    },
+    {
+      "id": "disp",
+      "kind": "decision",
+      "lane": "Sistema",
+      "label": "¿Hay un ejemplar disponible?",
+      "row": 6
+    },
+    {
+      "id": "res",
+      "kind": "action",
+      "lane": "Socio",
+      "label": "Dejar una reserva",
+      "row": 7
+    },
+    {
+      "id": "f2",
+      "kind": "end",
+      "lane": "Socio",
+      "row": 8
+    },
+    {
+      "id": "reg",
+      "kind": "action",
+      "lane": "Sistema",
+      "label": "Registrar el préstamo",
+      "sub": "Calcula la fecha de devolución",
+      "row": 7
+    },
+    {
+      "id": "ent",
+      "kind": "action",
+      "lane": "Bibliotecario",
+      "label": "Entregar el libro y el comprobante",
+      "row": 8
+    },
+    {
+      "id": "f3",
+      "kind": "end",
+      "lane": "Bibliotecario",
+      "row": 9
+    }
+  ],
+  "flows": [
+    {
+      "from": "i",
+      "to": "pide"
+    },
+    {
+      "from": "pide",
+      "to": "id"
+    },
+    {
+      "from": "id",
+      "to": "hab"
+    },
+    {
+      "from": "hab",
+      "to": "rech",
+      "label": "No"
+    },
+    {
+      "from": "rech",
+      "to": "f1"
+    },
+    {
+      "from": "hab",
+      "to": "disp",
+      "label": "Sí"
+    },
+    {
+      "from": "disp",
+      "to": "res",
+      "label": "No"
+    },
+    {
+      "from": "res",
+      "to": "f2"
+    },
+    {
+      "from": "disp",
+      "to": "reg",
+      "label": "Sí"
+    },
+    {
+      "from": "reg",
+      "to": "ent"
+    },
+    {
+      "from": "ent",
+      "to": "f3"
+    }
+  ]
+}

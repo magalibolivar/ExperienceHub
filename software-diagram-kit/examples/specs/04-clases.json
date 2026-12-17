@@ -1,0 +1,128 @@
+{
+  "type": "class",
+  "output": "04-clases",
+  "title": "Préstamos",
+  "subtitle": "Diagrama de clases",
+  "classes": [
+    {
+      "id": "Persona",
+      "name": "Persona",
+      "abstract": true,
+      "package": "Dominio",
+      "attributes": [
+        "- nombre: String",
+        "- documento: String"
+      ],
+      "methods": [
+        "+ nombreCompleto(): String"
+      ]
+    },
+    {
+      "id": "Socio",
+      "name": "Socio",
+      "package": "Dominio",
+      "attributes": [
+        "- numero: int",
+        "- habilitado: bool"
+      ],
+      "methods": [
+        "+ puedePedirPrestado(): bool"
+      ]
+    },
+    {
+      "id": "Prestamo",
+      "name": "Prestamo",
+      "package": "Dominio",
+      "attributes": [
+        "- fechaInicio: Date",
+        "- fechaLimite: Date",
+        "- devuelto: bool"
+      ],
+      "methods": [
+        "+ estaVencido(hoy: Date): bool",
+        "+ calcularMulta(): Money"
+      ]
+    },
+    {
+      "id": "Ejemplar",
+      "name": "Ejemplar",
+      "package": "Dominio",
+      "attributes": [
+        "- codigo: String"
+      ],
+      "methods": [
+        "+ estaDisponible(): bool"
+      ]
+    },
+    {
+      "id": "Libro",
+      "name": "Libro",
+      "package": "Dominio",
+      "attributes": [
+        "- isbn: String",
+        "- titulo: String"
+      ],
+      "methods": []
+    },
+    {
+      "id": "IRepo",
+      "name": "IRepositorioPrestamos",
+      "kind": "interface",
+      "package": "Servicios",
+      "methods": [
+        "+ guardar(p: Prestamo): void",
+        "+ activosDe(s: Socio): List<Prestamo>"
+      ],
+      "attributes": []
+    },
+    {
+      "id": "Serv",
+      "name": "ServicioPrestamos",
+      "package": "Servicios",
+      "attributes": [
+        "- repo: IRepositorioPrestamos"
+      ],
+      "methods": [
+        "+ registrarPrestamo(s: Socio, e: Ejemplar): Prestamo"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "from": "Socio",
+      "to": "Persona",
+      "kind": "inheritance"
+    },
+    {
+      "from": "Socio",
+      "to": "Prestamo",
+      "kind": "association",
+      "from_mult": "1",
+      "to_mult": "0..*"
+    },
+    {
+      "from": "Prestamo",
+      "to": "Ejemplar",
+      "kind": "association",
+      "from_mult": "0..*",
+      "to_mult": "1"
+    },
+    {
+      "from": "Libro",
+      "to": "Ejemplar",
+      "kind": "composition",
+      "from_mult": "1",
+      "to_mult": "1..*"
+    },
+    {
+      "from": "Serv",
+      "to": "IRepo",
+      "kind": "dependency"
+    },
+    {
+      "from": "Serv",
+      "to": "Prestamo",
+      "kind": "dependency"
+    }
+  ]
+}

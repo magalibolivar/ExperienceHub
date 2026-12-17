@@ -1,0 +1,5 @@
+# Medición de texto (si falta se usa una estimación)
+Pillow>=9.0
+# Exportación a PNG (opcional: sin esto se generan igual SVG y HTML)
+playwright>=1.40
+# Además: Graphviz instalado en el sistema (comando "dot"), https://graphviz.org/download/

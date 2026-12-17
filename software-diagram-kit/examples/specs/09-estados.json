@@ -1,0 +1,85 @@
+{
+  "type": "state",
+  "output": "09-estados",
+  "title": "Ejemplar",
+  "subtitle": "Diagrama de estados",
+  "states": [
+    {
+      "id": "disp",
+      "name": "Disponible"
+    },
+    {
+      "id": "res",
+      "name": "Reservado",
+      "entry": "avisar al socio"
+    },
+    {
+      "id": "pres",
+      "name": "Prestado",
+      "do": "controlar vencimiento"
+    },
+    {
+      "id": "rep",
+      "name": "En reparación"
+    },
+    {
+      "id": "baja",
+      "name": "De baja"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "[*]",
+      "to": "disp",
+      "event": "alta"
+    },
+    {
+      "from": "disp",
+      "to": "pres",
+      "event": "prestar"
+    },
+    {
+      "from": "disp",
+      "to": "res",
+      "event": "reservar"
+    },
+    {
+      "from": "res",
+      "to": "pres",
+      "event": "retirar",
+      "guard": "dentro de 48 h"
+    },
+    {
+      "from": "res",
+      "to": "disp",
+      "event": "vence la reserva"
+    },
+    {
+      "from": "pres",
+      "to": "disp",
+      "event": "devolver",
+      "guard": "en buen estado"
+    },
+    {
+      "from": "pres",
+      "to": "rep",
+      "event": "devolver",
+      "guard": "dañado"
+    },
+    {
+      "from": "rep",
+      "to": "disp",
+      "event": "reparado"
+    },
+    {
+      "from": "rep",
+      "to": "baja",
+      "event": "irrecuperable"
+    },
+    {
+      "from": "baja",
+      "to": "[*]"
+    }
+  ],
+  "direction": "TB"
+}

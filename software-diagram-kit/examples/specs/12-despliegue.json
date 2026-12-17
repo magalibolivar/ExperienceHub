@@ -1,0 +1,61 @@
+{
+  "type": "deployment",
+  "output": "12-despliegue",
+  "title": "Sistema de biblioteca",
+  "subtitle": "Diagrama de despliegue",
+  "nodes": [
+    {
+      "id": "pc",
+      "name": "PC del mostrador",
+      "stereotype": "device",
+      "artifacts": [
+        "Navegador web"
+      ]
+    }
+  ],
+  "zones": [
+    {
+      "name": "Centro de datos",
+      "nodes": [
+        {
+          "id": "app",
+          "name": "Servidor de aplicaciones",
+          "stereotype": "executionEnvironment",
+          "artifacts": [
+            "biblioteca-web.war"
+          ]
+        },
+        {
+          "id": "dbs",
+          "name": "Servidor de base de datos",
+          "stereotype": "device",
+          "artifacts": [
+            "Esquema de la biblioteca"
+          ]
+        },
+        {
+          "id": "mail",
+          "name": "Servidor de correo",
+          "stereotype": "device"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "pc",
+      "to": "app",
+      "label": "HTTPS"
+    },
+    {
+      "from": "app",
+      "to": "dbs",
+      "label": "TCP 5432"
+    },
+    {
+      "from": "app",
+      "to": "mail",
+      "label": "SMTP"
+    }
+  ]
+}
