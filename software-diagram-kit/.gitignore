@@ -1,0 +1,2 @@
+# El .gitignore de la raíz excluye *.md; en este kit la documentación sí se versiona.
+!*.md
