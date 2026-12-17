@@ -1,0 +1,45 @@
+{
+  "type": "roles",
+  "output": "07-roles",
+  "title": "Préstamos",
+  "subtitle": "Roles y responsabilidades",
+  "roles": [
+    {
+      "id": "socio",
+      "name": "Socio",
+      "description": "Pide, reserva y devuelve libros"
+    },
+    {
+      "id": "bib",
+      "name": "Bibliotecario",
+      "description": "Registra préstamos y devoluciones"
+    },
+    {
+      "id": "jefe",
+      "name": "Jefe de biblioteca",
+      "description": "Define políticas y revisa indicadores"
+    }
+  ],
+  "interactions": [
+    {
+      "from": "socio",
+      "to": "bib",
+      "label": "pide el libro / lo devuelve"
+    },
+    {
+      "from": "bib",
+      "to": "socio",
+      "label": "entrega el libro y el comprobante"
+    },
+    {
+      "from": "jefe",
+      "to": "bib",
+      "label": "fija plazos y montos de multa"
+    },
+    {
+      "from": "bib",
+      "to": "jefe",
+      "label": "informa atrasos y bajas"
+    }
+  ]
+}

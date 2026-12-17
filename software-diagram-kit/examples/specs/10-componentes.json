@@ -1,0 +1,97 @@
+{
+  "type": "component",
+  "output": "10-componentes",
+  "title": "Sistema de biblioteca",
+  "subtitle": "Diagrama de componentes",
+  "groups": [
+    {
+      "name": "Aplicación",
+      "elements": [
+        {
+          "id": "ui",
+          "kind": "component",
+          "name": "Interfaz web",
+          "description": "Pantallas del bibliotecario"
+        },
+        {
+          "id": "iprest",
+          "kind": "interface",
+          "name": "IPrestamos"
+        },
+        {
+          "id": "pres",
+          "kind": "component",
+          "name": "Préstamos",
+          "description": "Reglas de préstamo y multas"
+        },
+        {
+          "id": "cat",
+          "kind": "component",
+          "name": "Catálogo",
+          "description": "Libros y ejemplares"
+        },
+        {
+          "id": "not",
+          "kind": "component",
+          "name": "Notificaciones"
+        }
+      ]
+    },
+    {
+      "name": "Infraestructura",
+      "elements": [
+        {
+          "id": "db",
+          "kind": "datastore",
+          "name": "Base de datos"
+        },
+        {
+          "id": "smtp",
+          "kind": "component",
+          "name": "Servidor de correo",
+          "stereotype": "external"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "pres",
+      "to": "iprest",
+      "kind": "provides"
+    },
+    {
+      "from": "ui",
+      "to": "iprest",
+      "kind": "requires"
+    },
+    {
+      "from": "pres",
+      "to": "cat",
+      "kind": "uses",
+      "label": "consulta disponibilidad"
+    },
+    {
+      "from": "pres",
+      "to": "not",
+      "kind": "uses",
+      "label": "vencimientos"
+    },
+    {
+      "from": "pres",
+      "to": "db",
+      "kind": "uses"
+    },
+    {
+      "from": "cat",
+      "to": "db",
+      "kind": "uses"
+    },
+    {
+      "from": "not",
+      "to": "smtp",
+      "kind": "uses",
+      "label": "SMTP"
+    }
+  ]
+}

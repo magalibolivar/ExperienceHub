@@ -1,0 +1,93 @@
+{
+  "type": "architecture",
+  "output": "11-arquitectura",
+  "title": "Sistema de biblioteca",
+  "subtitle": "Arquitectura de software (capas)",
+  "elements": [
+    {
+      "id": "usr",
+      "kind": "actor",
+      "name": "Bibliotecario"
+    }
+  ],
+  "layers": [
+    {
+      "name": "Presentación",
+      "elements": [
+        {
+          "id": "web",
+          "name": "Aplicación web",
+          "description": "Formularios y vistas"
+        }
+      ]
+    },
+    {
+      "name": "Aplicación",
+      "elements": [
+        {
+          "id": "svc",
+          "name": "Servicios de aplicación",
+          "description": "Casos de uso"
+        },
+        {
+          "id": "auth",
+          "name": "Seguridad",
+          "description": "Autenticación y permisos"
+        }
+      ]
+    },
+    {
+      "name": "Dominio",
+      "elements": [
+        {
+          "id": "dom",
+          "name": "Modelo de dominio",
+          "description": "Entidades y reglas"
+        }
+      ]
+    },
+    {
+      "name": "Datos",
+      "elements": [
+        {
+          "id": "repo",
+          "name": "Repositorios",
+          "description": "Acceso a datos"
+        },
+        {
+          "id": "db",
+          "kind": "datastore",
+          "name": "Base de datos"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "usr",
+      "to": "web"
+    },
+    {
+      "from": "web",
+      "to": "svc",
+      "label": "HTTP"
+    },
+    {
+      "from": "web",
+      "to": "auth"
+    },
+    {
+      "from": "svc",
+      "to": "dom"
+    },
+    {
+      "from": "svc",
+      "to": "repo"
+    },
+    {
+      "from": "repo",
+      "to": "db",
+      "label": "SQL"
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "type": "conceptual",
+  "output": "05-modelo-conceptual",
+  "title": "Préstamos",
+  "subtitle": "Modelo conceptual",
+  "concepts": [
+    {
+      "id": "Socio",
+      "name": "Socio",
+      "attributes": [
+        "número",
+        "nombre",
+        "categoría"
+      ]
+    },
+    {
+      "id": "Libro",
+      "name": "Libro",
+      "attributes": [
+        "ISBN",
+        "título",
+        "autor"
+      ]
+    },
+    {
+      "id": "Ejemplar",
+      "name": "Ejemplar",
+      "attributes": [
+        "código",
+        "estado"
+      ]
+    },
+    {
+      "id": "Prestamo",
+      "name": "Préstamo",
+      "attributes": [
+        "fecha de inicio",
+        "fecha límite"
+      ]
+    },
+    {
+      "id": "Reserva",
+      "name": "Reserva",
+      "attributes": [
+        "fecha",
+        "vigencia"
+      ]
+    },
+    {
+      "id": "Multa",
+      "name": "Multa",
+      "attributes": [
+        "monto",
+        "motivo"
+      ]
+    }
+  ],
+  "associations": [
+    {
+      "from": "Socio",
+      "to": "Prestamo",
+      "verb": "solicita",
+      "from_mult": "1",
+      "to_mult": "0..*"
+    },
+    {
+      "from": "Prestamo",
+      "to": "Ejemplar",
+      "verb": "incluye",
+      "from_mult": "0..*",
+      "to_mult": "1"
+    },
+    {
+      "from": "Libro",
+      "to": "Ejemplar",
+      "verb": "tiene",
+      "from_mult": "1",
+      "to_mult": "1..*"
+    },
+    {
+      "from": "Socio",
+      "to": "Reserva",
+      "verb": "realiza",
+      "from_mult": "1",
+      "to_mult": "0..*"
+    },
+    {
+      "from": "Reserva",
+      "to": "Libro",
+      "verb": "es de",
+      "from_mult": "0..*",
+      "to_mult": "1"
+    },
+    {
+      "from": "Prestamo",
+      "to": "Multa",
+      "verb": "genera",
+      "from_mult": "1",
+      "to_mult": "0..1"
+    }
+  ]
+}

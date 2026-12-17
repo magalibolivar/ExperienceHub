@@ -1,0 +1,23 @@
+{
+  "type": "ibo",
+  "output": "08-entrada-comportamiento-salida",
+  "title": "Préstamos",
+  "subtitle": "Entrada, comportamiento y salida",
+  "inputs": [
+    "Pedido del socio",
+    "Datos del socio",
+    "Disponibilidad de ejemplares",
+    "Política de plazos"
+  ],
+  "behavior": [
+    "Verificar que el socio esté habilitado",
+    "Asignar un ejemplar disponible",
+    "Calcular la fecha límite",
+    "Registrar el préstamo"
+  ],
+  "outputs": [
+    "Préstamo registrado",
+    "Comprobante para el socio",
+    "Ejemplar marcado como prestado"
+  ]
+}

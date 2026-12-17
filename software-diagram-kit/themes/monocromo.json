@@ -1,0 +1,25 @@
+{
+  "name": "monocromo",
+  "font_family": "Inter",
+  "colors": {
+    "ink": "#111111",
+    "sub": "#444444",
+    "line": "#333333",
+    "flow": "#333333",
+    "accent": "#111111",
+    "hdr": "#E6E6E6",
+    "act": "#F7F7F7",
+    "bd": "#8C8C8C",
+    "lane": "#BDBDBD",
+    "alt": "#FAFAFA",
+    "tbl": "#3A3A3A",
+    "tblText": "#FFFFFF",
+    "grey": "#E6E6E6",
+    "dash": "#9E9E9E",
+    "noteBg": "#F0F0F0",
+    "noteFold": "#CFCFCF",
+    "noteTx": "#222222",
+    "noteLn": "#777777",
+    "bg": "#FFFFFF"
+  }
+}

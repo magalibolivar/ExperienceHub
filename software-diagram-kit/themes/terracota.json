@@ -1,0 +1,31 @@
+{
+  "name": "terracota",
+  "font_family": "Inter",
+  "font_file": null,
+  "colors": {
+    "ink": "#2B2B2B",
+    "sub": "#5F5B56",
+    "line": "#7A736B",
+    "flow": "#8C857D",
+    "accent": "#AC421D",
+    "hdr": "#F8E1D6",
+    "act": "#FDF3EE",
+    "bd": "#EDC6B4",
+    "lane": "#EFE4DC",
+    "alt": "#FBF7F4",
+    "tbl": "#C4512B",
+    "tblText": "#FFFFFF",
+    "grey": "#EDEAE6",
+    "dash": "#BDB3A8",
+    "noteBg": "#E4F0DC",
+    "noteFold": "#B9D3A6",
+    "noteTx": "#2F4A22",
+    "noteLn": "#7FA563",
+    "bg": "#FFFFFF"
+  },
+  "radius": 12,
+  "title_size": 26,
+  "subtitle_size": 14,
+  "padding": 48,
+  "scale": 2
+}
